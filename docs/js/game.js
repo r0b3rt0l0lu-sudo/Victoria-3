@@ -16324,7 +16324,7 @@ function bvSeparate(all, dt) {
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     const a = all[i], c = all[j]; if (a.side === c.side && ((a.d.cust && a.d.cust.fort) || (c.d.cust && c.d.cust.fort))) continue; if (a.side !== c.side && (a.mode === 'melee' || c.mode === 'melee' || a.mode === 'charge' || c.mode === 'charge' || a.mode === 'gallop')) continue;
     const ox = (a.dep + c.dep) / 2 - Math.abs(a.x - c.x), oy = (a.wid + c.wid) / 2 - Math.abs(a.y - c.y);
-    if (ox > 0 && oy > 0) { const push = Math.min(ox, oy) * 0.5 * Math.min(1, dt * 4); if (oy <= ox) { const s = a.y < c.y ? -1 : 1; a.y += s * push; c.y -= s * push; } else { const s = a.x < c.x ? -1 : 1; a.x += s * push * 0.6; c.x -= s * push * 0.6; } }
+    if (ox > 0 && oy > 0) { const push = Math.min(ox, oy) * 0.5 * Math.min(1, dt * 4) * (a.side === c.side ? 0.4 : 1); if (oy <= ox) { const s = a.y < c.y ? -1 : 1; a.y += s * push; c.y -= s * push; } else { const s = a.x < c.x ? -1 : 1; a.x += s * push * 0.6; c.x -= s * push * 0.6; } }
   }
 }
 function bvStepFigs(V, b, blk, dt, ghost) {
@@ -28372,7 +28372,7 @@ MANUAL.push({id: 'lote32', title: '★ Tropas de Claude Design en la batalla 3D'
 <h3>Artillería</h3><p>En fuego, cada pieza repite el servicio completo con su dotación; al marchar va enganchada con el avantrén y cuatro caballos.</p>`});
 MANUAL.push({id: 'lote34', title: '★ Ritmo y movimiento de la batalla 3D', html: `
 <h3>Ritmo</h3><p>Con el visor abierto, un día de batalla dura de 12 a 40 segundos (según la velocidad) y no corre hasta que hay contacto: infantería a menos de ~140 m o artillería a menos de 250 m. Antes de eso los ejércitos marchan y la artillería prepara el ataque; después hay fuego, asalto y combate cuerpo a cuerpo.</p>
-<h3>Movimiento</h3><p>La infantería marcha al paso ordinario, de carga o gimnástico según su velocidad, y corre a la bayoneta en la carga. Si el bloque se mueve en contra de su frente (retirada, flanqueo) los soldados se giran y caminan de frente. Las placas de los bloques siguen la pendiente del terreno y las piezas de artillería, su dotación y el tiro de caballos se apoyan cada uno en el suelo.</p>`});
+<h3>Movimiento</h3><p>La infantería marcha al paso ordinario, de carga o gimnástico según su velocidad, y corre a la bayoneta en la carga. Si el bloque se mueve en contra de su frente (retirada, flanqueo) los soldados se giran y caminan de frente. Ya no se dibujan cuadrados de colores bajo las unidades y los regimientos se mezclan un poco (cada soldado se desplaza de su hueco y los del mismo bando pueden rozarse). Las piezas de artillería, las piezas de artillería, su dotación y el tiro de caballos se apoyan cada uno en el suelo.</p>`});
 
 /* ===== REALISMO 3: pendiente, barro, incendios de bosque, hora del día, heridos y enfermedad =====
    BATALLA (visor táctico, 2D y 3D):
@@ -31423,7 +31423,10 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
   for (let j = 0; j < m; j++) {
     if (typeof b3Hid === 'function' && b3Hid(blk.id, f.i, j)) continue;          // soldado seguido o abatido (soldado3d.js)
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
-    let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y = b3H(tf, x, z);
+    let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y;
+    if (!tank && !R.lowEnd) { const hj = hash2(blk.id * 131 + f.i, j, 41), hk = hash2(blk.id * 131 + f.i, j, 43), amp = (blk.sp || 0) > 8 ? 0.55 : 1, wph = tU * 0.27 + hj * 40;          // las filas se desordenan: cada soldado se desplaza algo del hueco y deriva lentamente, así los regimientos se mezclan un poco
+      const ox = ((hj - 0.5) * 2.2 + Math.sin(wph) * 0.9) * amp, oz = ((hk - 0.5) * 2.6 + Math.cos(wph * 0.8 + 1.3) * 1.1) * amp; x += c * ox - s * oz; z += s * ox + c * oz; }
+    y = b3H(tf, x, z);
     const h1 = hash2(blk.id * 131 + f.i, j, 11), h2 = hash2(blk.id * 131 + f.i, j, 13); _b3o.phase = h1; _b3o.h = (h2 - 0.5) * 0.12; _b3o.bright = (h1 * 7.3) % 1; _b3o.skin = (h2 * 4) | 0; _b3o.horse = (h1 * 4) | 0; _b3o.start = null;
     let yaw = (typeof b3V3Yaw === 'function' ? b3V3Yaw(blk) : Math.PI / 2 - blk.hd) + (h1 - 0.5) * 0.12, clip;
     if (dyingK) { clip = tank ? 'destruido' : _b3Cl[(h2 * 4) | 0]; _b3o.start = tU - (0.8 - f.dying) * 1.5; }
@@ -31502,7 +31505,7 @@ function b3Frame(V, b, g, lines, all) {
     b3PlateM(S, blk, yaw, y, q, p3, s3, m4); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
   S.sh.count = S.shN; S.sh.instanceMatrix.needsUpdate = true;
   Object.values(S.fm).forEach(f => { f.mesh.count = f.n; f.mesh.instanceMatrix.needsUpdate = true; f.n = 0; });
-  [S.poles, S.flags2, S.plates].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  [S.poles, S.flags2].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); S.plates.count = 0; [S.poles, S.flags2, S.plates].forEach(m => { if (m === S.plates) return; m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   const sel = V.sel && V.blocks.has(V.sel.d) ? V.sel : null; S.ring.visible = !!sel; if (sel) { const r = Math.max(sel.dep, sel.wid) / 2 + 7; S.ring.position.set(sel.x, b3H(S.tf, sel.x, sel.y) + 0.6, sel.y); S.ring.scale.set(r, 1, r); S.ring.material.opacity = 0.6 + 0.4 * Math.sin(V.t * 5); }
   b3Parts(S, V);
   // dibujado con el renderizador del mapa en la esquina de su lienzo y copia al lienzo del visor

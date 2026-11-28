@@ -224,7 +224,10 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
   for (let j = 0; j < m; j++) {
     if (typeof b3Hid === 'function' && b3Hid(blk.id, f.i, j)) continue;          // soldado seguido o abatido (soldado3d.js)
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
-    let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y = b3H(tf, x, z);
+    let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y;
+    if (!tank && !R.lowEnd) { const hj = hash2(blk.id * 131 + f.i, j, 41), hk = hash2(blk.id * 131 + f.i, j, 43), amp = (blk.sp || 0) > 8 ? 0.55 : 1, wph = tU * 0.27 + hj * 40;          // las filas se desordenan: cada soldado se desplaza algo del hueco y deriva lentamente, así los regimientos se mezclan un poco
+      const ox = ((hj - 0.5) * 2.2 + Math.sin(wph) * 0.9) * amp, oz = ((hk - 0.5) * 2.6 + Math.cos(wph * 0.8 + 1.3) * 1.1) * amp; x += c * ox - s * oz; z += s * ox + c * oz; }
+    y = b3H(tf, x, z);
     const h1 = hash2(blk.id * 131 + f.i, j, 11), h2 = hash2(blk.id * 131 + f.i, j, 13); _b3o.phase = h1; _b3o.h = (h2 - 0.5) * 0.12; _b3o.bright = (h1 * 7.3) % 1; _b3o.skin = (h2 * 4) | 0; _b3o.horse = (h1 * 4) | 0; _b3o.start = null;
     let yaw = (typeof b3V3Yaw === 'function' ? b3V3Yaw(blk) : Math.PI / 2 - blk.hd) + (h1 - 0.5) * 0.12, clip;
     if (dyingK) { clip = tank ? 'destruido' : _b3Cl[(h2 * 4) | 0]; _b3o.start = tU - (0.8 - f.dying) * 1.5; }
@@ -303,7 +306,7 @@ function b3Frame(V, b, g, lines, all) {
     b3PlateM(S, blk, yaw, y, q, p3, s3, m4); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
   S.sh.count = S.shN; S.sh.instanceMatrix.needsUpdate = true;
   Object.values(S.fm).forEach(f => { f.mesh.count = f.n; f.mesh.instanceMatrix.needsUpdate = true; f.n = 0; });
-  [S.poles, S.flags2, S.plates].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  [S.poles, S.flags2].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); S.plates.count = 0; [S.poles, S.flags2, S.plates].forEach(m => { if (m === S.plates) return; m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
   const sel = V.sel && V.blocks.has(V.sel.d) ? V.sel : null; S.ring.visible = !!sel; if (sel) { const r = Math.max(sel.dep, sel.wid) / 2 + 7; S.ring.position.set(sel.x, b3H(S.tf, sel.x, sel.y) + 0.6, sel.y); S.ring.scale.set(r, 1, r); S.ring.material.opacity = 0.6 + 0.4 * Math.sin(V.t * 5); }
   b3Parts(S, V);
   // dibujado con el renderizador del mapa en la esquina de su lienzo y copia al lienzo del visor

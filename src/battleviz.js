@@ -240,7 +240,7 @@ function bvSeparate(all, dt) {
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     const a = all[i], c = all[j]; if (a.side === c.side && ((a.d.cust && a.d.cust.fort) || (c.d.cust && c.d.cust.fort))) continue; if (a.side !== c.side && (a.mode === 'melee' || c.mode === 'melee' || a.mode === 'charge' || c.mode === 'charge' || a.mode === 'gallop')) continue;
     const ox = (a.dep + c.dep) / 2 - Math.abs(a.x - c.x), oy = (a.wid + c.wid) / 2 - Math.abs(a.y - c.y);
-    if (ox > 0 && oy > 0) { const push = Math.min(ox, oy) * 0.5 * Math.min(1, dt * 4); if (oy <= ox) { const s = a.y < c.y ? -1 : 1; a.y += s * push; c.y -= s * push; } else { const s = a.x < c.x ? -1 : 1; a.x += s * push * 0.6; c.x -= s * push * 0.6; } }
+    if (ox > 0 && oy > 0) { const push = Math.min(ox, oy) * 0.5 * Math.min(1, dt * 4) * (a.side === c.side ? 0.4 : 1); if (oy <= ox) { const s = a.y < c.y ? -1 : 1; a.y += s * push; c.y -= s * push; } else { const s = a.x < c.x ? -1 : 1; a.x += s * push * 0.6; c.x -= s * push * 0.6; } }
   }
 }
 function bvStepFigs(V, b, blk, dt, ghost) {

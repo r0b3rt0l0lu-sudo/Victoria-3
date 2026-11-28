@@ -194,6 +194,17 @@ function b3Clip(blk, f, era, cav) {
   return moving ? 'marcha' : 'idle';
 }
 const B3_M0 = new THREE.Matrix4().makeScale(0, 0, 0), B3_PER = 12, b3LayX = (j, sp) => (Math.floor(j / 4) - 1) * sp * 0.95, b3LayY = (j, sp) => ((j % 4) - 1.5) * sp * 0.9;       // 12 soldados por figura: 3 filas de 4
+// la placa de cada bloque sigue la pendiente del suelo (antes era un plano horizontal que flotaba o se enterraba en las laderas)
+const _b3pn = new THREE.Vector3(), _b3pu = new THREE.Vector3(0, 1, 0), _b3pq = new THREE.Quaternion();
+function b3PlateM(S, blk, yaw, y0, q, p3, s3, m4) {
+  const tf = S.tf, hx = Math.max(4, blk.dep / 2), hz = Math.max(4, blk.wid / 2), c = Math.cos(blk.hd), s = Math.sin(blk.hd);
+  const P = (u, v) => b3H(tf, blk.x + c * u - s * v, blk.y + s * u + c * v), f1 = P(hx, 0), b1 = P(-hx, 0), l1 = P(0, -hz), r1 = P(0, hz);
+  // pendientes en el sistema del bloque (u hacia delante, v a lo ancho) → normal en coordenadas del mundo
+  const du = (f1 - b1) / (2 * hx), dv = (r1 - l1) / (2 * hz);
+  _b3pn.set(-(du * c - dv * s), 1, -(du * s + dv * c)).normalize(); _b3pq.setFromUnitVectors(_b3pu, _b3pn);
+  q.setFromAxisAngle(_b3pu, yaw); q.premultiply(_b3pq);
+  const top = Math.max(y0, f1, b1, l1, r1); p3.set(blk.x, y0 + (top - y0) * 0.55 + 0.35, blk.y); s3.set(blk.wid + 2, 1, blk.dep + 2); m4.compose(p3, q, s3);
+}
 function b3Fig(S, V, blk, f, era, tU, cp, ca) {
   const c = Math.cos(blk.hd), s = Math.sin(blk.hd), tag = blk.tag, tf = S.tf, cx = ca.x, cy = ca.y, cz = ca.z;
   const d3 = (x, y, z) => Math.hypot(x - cx, y - cy, z - cz);
@@ -215,7 +226,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
     let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y = b3H(tf, x, z);
     const h1 = hash2(blk.id * 131 + f.i, j, 11), h2 = hash2(blk.id * 131 + f.i, j, 13); _b3o.phase = h1; _b3o.h = (h2 - 0.5) * 0.12; _b3o.bright = (h1 * 7.3) % 1; _b3o.skin = (h2 * 4) | 0; _b3o.horse = (h1 * 4) | 0; _b3o.start = null;
-    let yaw = Math.PI / 2 - blk.hd + (h1 - 0.5) * 0.12, clip;
+    let yaw = (typeof b3V3Yaw === 'function' ? b3V3Yaw(blk) : Math.PI / 2 - blk.hd) + (h1 - 0.5) * 0.12, clip;
     if (dyingK) { clip = tank ? 'destruido' : _b3Cl[(h2 * 4) | 0]; _b3o.start = tU - (0.8 - f.dying) * 1.5; }
     else { if (f.flee > 0) yaw = Math.atan2(f.vx, f.vy); clip = b3Clip(blk, f, era, cav); }
     let st2 = set;
@@ -289,7 +300,7 @@ function b3Frame(V, b, g, lines, all) {
   let n = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   vis.forEach(blk => { if (n >= 220) return; const y = b3H(S.tf, blk.x, blk.y), yaw = Math.PI / 2 - blk.hd;
     q.setFromAxisAngle(up, yaw + Math.PI / 2); p3.set(blk.x, y, blk.y); s3.set(1, 1, 1); m4.compose(p3, q, s3); const hb = typeof b3V3Bearer === 'function' && b3V3Bearer(blk); S.poles.setMatrixAt(n, hb ? B3_M0 : m4); S.flags2.setMatrixAt(n, hb ? B3_M0 : m4); S.flags2.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); if (!hb) { const fm = b3FlagMesh(S, blk.tag); if (fm.n < 160) fm.mesh.setMatrixAt(fm.n++, m4); }
-    q.setFromAxisAngle(up, yaw); p3.set(blk.x, y + 0.25, blk.y); s3.set(blk.wid + 2, 1, blk.dep + 2); m4.compose(p3, q, s3); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
+    b3PlateM(S, blk, yaw, y, q, p3, s3, m4); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
   S.sh.count = S.shN; S.sh.instanceMatrix.needsUpdate = true;
   Object.values(S.fm).forEach(f => { f.mesh.count = f.n; f.mesh.instanceMatrix.needsUpdate = true; f.n = 0; });
   [S.poles, S.flags2, S.plates].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });

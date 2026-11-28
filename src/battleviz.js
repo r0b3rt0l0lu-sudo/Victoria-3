@@ -138,6 +138,7 @@ function bvFoe(blk, all) {
 }
 function bvOrder(blk) { const o = blk.d.ord; return o && G.date.t <= o.until && ORDERS[o.k] ? o : null; }
 function bvStepBlock(V, b, blk, dt, lines, all) {
+  if (!b.prep && V.goT === undefined) V.goT = V.t;
   const od = bvOrder(blk), side = blk.side, dir = side === 'A' ? 1 : -1, opp = side === 'A' ? 'B' : 'A', att = b.att === side, LE = lines[opp], boosting0 = V.boost[side] > 0;
   let st = blk.venge > V.t ? 'charge' : od && od.k === 'charge' ? 'charge' : od && od.k === 'hold' ? 'hold' : bvStratC(V, b, blk), L = bvLineFor(V, b, blk, lines);
   // carga: solo una oleada de asalto carga; el resto avanza detrás, apoya con fuego y mantiene la línea
@@ -148,6 +149,7 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
   const home = bvHome(blk, L), F = blk.F, orgF = clamp(blk.d.o / DIVS[blk.d.t].org, 0, 1), t = V.t, foe = bvFoe(blk, all); blk.foe = foe;
   let tx = home.x, ty = home.y, spd = F.spd, mode = 'hold', engaged = false, path = null, pp = null;
   const dist = foe ? Math.hypot(foe.x - blk.x, foe.y - blk.y) : 1e9;
+  const FR = 190 * (typeof WEAP_RANGE !== 'undefined' ? (WEAP_RANGE[typeof bvWeap === 'function' ? bvWeap(blk) : 1] || 1) : 1) * 0.92;       // distancia a la que la línea se detiene y rompe el fuego (coherente con el alcance de su arma)
   if (foe && foe.role !== 'reserve') { const reach = (blk.dep + foe.dep) / 2 + 4; engaged = Math.abs(foe.x - blk.x) < reach + 6 && Math.abs(foe.y - blk.y) < (blk.wid + foe.wid) / 2 * 0.95; }
   const contact = f => [f.x - dir * ((blk.dep + f.dep) / 2 + 7), f.y];
   const man = V.man[side], boosting = V.boost[side] > 0;
@@ -188,9 +190,9 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
       const T = 8, ph = ((t + blk.ph * 2) % T) / T; spd = F.spd * 1.6;
       if (ph < 0.42) { mode = 'skirmish'; tx = home.x + dir * 24; } else if (ph < 0.6) { mode = 'fire'; tx = blk.x; } else { mode = 'fire'; tx = blk.x; }                 // los tiradores no se repliegan: sostienen el fuego en su sitio
       ty = home.y + Math.sin(t * 1.1 + blk.ph) * 6;
-    } else if (st === 'barrage') { mode = b.day <= 3 ? 'hold' : 'advance'; if (dist < 150) mode = 'fire'; }
-    else if (st === 'hold') { mode = att ? (dist < 160 ? 'fire' : 'advance') : 'hold'; if (!att && dist < 160) mode = 'fire'; if (mode === 'fire' && att && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
-    else { mode = dist < 150 ? 'fire' : 'advance'; if (att) tx += dir * Math.max(0, Math.sin(t * 1.0 + blk.ph)) * 8; if (mode === 'fire' && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
+    } else if (st === 'barrage') { mode = (V.goT !== undefined && V.t - V.goT < 35) ? 'hold' : 'advance'; if (dist < FR) mode = 'fire'; else if (mode === 'advance' && foe && foe.role !== 'reserve') tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); }       // la artillería prepara el ataque ~35 s y luego avanza la infantería
+    else if (st === 'hold') { mode = att ? (dist < FR ? 'fire' : 'advance') : 'hold'; if (att && mode === 'advance' && foe && foe.role !== 'reserve') tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); if (!att && dist < FR) mode = 'fire'; if (mode === 'fire' && att && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
+    else { mode = dist < FR ? 'fire' : 'advance'; if (mode === 'advance' && foe && foe.role !== 'reserve' && (att || st === 'frontal' || st === 'flank')) tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); if (att) tx += dir * Math.max(0, Math.sin(t * 1.0 + blk.ph)) * 8; if (mode === 'fire' && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
     if (engaged && (st === 'charge' || boosting) && mode !== 'retreat' && mode !== 'recoil') { if (mode !== 'gallop') mode = 'melee'; if (mode === 'melee') { tx = blk.x; ty = blk.y; } }
     else if (engaged && mode === 'gallop') { /* la carga de caballería choca y vuelve */ }
     else if (engaged && blk.asl && mode !== 'retreat' && mode !== 'recoil') { mode = 'melee'; tx = blk.x; ty = blk.y; }

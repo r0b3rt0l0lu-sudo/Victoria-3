@@ -17222,7 +17222,10 @@ function doLoad(fromStart) {
 /* ---------- bucle principal ---------- */
 const SPEED_MS = [0, 1300, 750, 380, 170, 60];
 // con una batalla abierta en el panel el tiempo corre despacio (≥ 1,8 s por día) para que dé tiempo a ver el combate
-const dayMs = () => (((UI.battle || (UI.nb !== null && UI.nb !== undefined)) && R.skip3d) ? Math.max(1800, SPEED_MS[UI.speed] || 1800) : SPEED_MS[UI.speed]) / (UI.battle && R.bviz && R.bviz.ts !== undefined ? Math.max(0.1, R.bviz.ts) : 1);
+// RITMO DE BATALLA: con el visor del campo abierto, un día de batalla dura de 12 a 40 s (según la velocidad) para que las tropas lleguen a combatir y se vea cada fase;
+// sin el visor (batallas de la IA o del fondo) se mantiene el ritmo rápido de siempre.
+const BATTLE_DAY_MS = [0, 40000, 26000, 14000, 7000, 2500];
+const dayMs = () => ((UI.battle && R.bviz && R.bviz.id === UI.battle) ? (BATTLE_DAY_MS[UI.speed] || 40000) : (((UI.battle || (UI.nb !== null && UI.nb !== undefined)) && R.skip3d) ? Math.max(1800, SPEED_MS[UI.speed] || 1800) : SPEED_MS[UI.speed])) / (UI.battle && R.bviz && R.bviz.ts !== undefined ? Math.max(0.1, R.bviz.ts) : 1);
 let _gt = 0;
 window.onFrame = function (t) {
   if (!UI.started) return;
@@ -17686,6 +17689,7 @@ function bvFoe(blk, all) {
 }
 function bvOrder(blk) { const o = blk.d.ord; return o && G.date.t <= o.until && ORDERS[o.k] ? o : null; }
 function bvStepBlock(V, b, blk, dt, lines, all) {
+  if (!b.prep && V.goT === undefined) V.goT = V.t;
   const od = bvOrder(blk), side = blk.side, dir = side === 'A' ? 1 : -1, opp = side === 'A' ? 'B' : 'A', att = b.att === side, LE = lines[opp], boosting0 = V.boost[side] > 0;
   let st = blk.venge > V.t ? 'charge' : od && od.k === 'charge' ? 'charge' : od && od.k === 'hold' ? 'hold' : bvStratC(V, b, blk), L = bvLineFor(V, b, blk, lines);
   // carga: solo una oleada de asalto carga; el resto avanza detrás, apoya con fuego y mantiene la línea
@@ -17696,6 +17700,7 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
   const home = bvHome(blk, L), F = blk.F, orgF = clamp(blk.d.o / DIVS[blk.d.t].org, 0, 1), t = V.t, foe = bvFoe(blk, all); blk.foe = foe;
   let tx = home.x, ty = home.y, spd = F.spd, mode = 'hold', engaged = false, path = null, pp = null;
   const dist = foe ? Math.hypot(foe.x - blk.x, foe.y - blk.y) : 1e9;
+  const FR = 190 * (typeof WEAP_RANGE !== 'undefined' ? (WEAP_RANGE[typeof bvWeap === 'function' ? bvWeap(blk) : 1] || 1) : 1) * 0.92;       // distancia a la que la línea se detiene y rompe el fuego (coherente con el alcance de su arma)
   if (foe && foe.role !== 'reserve') { const reach = (blk.dep + foe.dep) / 2 + 4; engaged = Math.abs(foe.x - blk.x) < reach + 6 && Math.abs(foe.y - blk.y) < (blk.wid + foe.wid) / 2 * 0.95; }
   const contact = f => [f.x - dir * ((blk.dep + f.dep) / 2 + 7), f.y];
   const man = V.man[side], boosting = V.boost[side] > 0;
@@ -17736,9 +17741,9 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
       const T = 8, ph = ((t + blk.ph * 2) % T) / T; spd = F.spd * 1.6;
       if (ph < 0.42) { mode = 'skirmish'; tx = home.x + dir * 24; } else if (ph < 0.6) { mode = 'fire'; tx = blk.x; } else { mode = 'fire'; tx = blk.x; }                 // los tiradores no se repliegan: sostienen el fuego en su sitio
       ty = home.y + Math.sin(t * 1.1 + blk.ph) * 6;
-    } else if (st === 'barrage') { mode = b.day <= 3 ? 'hold' : 'advance'; if (dist < 150) mode = 'fire'; }
-    else if (st === 'hold') { mode = att ? (dist < 160 ? 'fire' : 'advance') : 'hold'; if (!att && dist < 160) mode = 'fire'; if (mode === 'fire' && att && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
-    else { mode = dist < 150 ? 'fire' : 'advance'; if (att) tx += dir * Math.max(0, Math.sin(t * 1.0 + blk.ph)) * 8; if (mode === 'fire' && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
+    } else if (st === 'barrage') { mode = (V.goT !== undefined && V.t - V.goT < 35) ? 'hold' : 'advance'; if (dist < FR) mode = 'fire'; else if (mode === 'advance' && foe && foe.role !== 'reserve') tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); }       // la artillería prepara el ataque ~35 s y luego avanza la infantería
+    else if (st === 'hold') { mode = att ? (dist < FR ? 'fire' : 'advance') : 'hold'; if (att && mode === 'advance' && foe && foe.role !== 'reserve') tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); if (!att && dist < FR) mode = 'fire'; if (mode === 'fire' && att && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
+    else { mode = dist < FR ? 'fire' : 'advance'; if (mode === 'advance' && foe && foe.role !== 'reserve' && (att || st === 'frontal' || st === 'flank')) tx = foe.x - dir * (FR * 0.82 + (blk.dep + foe.dep) / 2); if (att) tx += dir * Math.max(0, Math.sin(t * 1.0 + blk.ph)) * 8; if (mode === 'fire' && typeof bvWantsAssault === 'function' && bvWantsAssault(V, b, blk, st, att, foe, dt)) { mode = 'charge'; spd = F.spd * 1.9; [tx, ty] = contact(foe); path = [[blk.x, blk.y], [tx, ty]]; blk.asl = true; } }
     if (engaged && (st === 'charge' || boosting) && mode !== 'retreat' && mode !== 'recoil') { if (mode !== 'gallop') mode = 'melee'; if (mode === 'melee') { tx = blk.x; ty = blk.y; } }
     else if (engaged && mode === 'gallop') { /* la carga de caballería choca y vuelve */ }
     else if (engaged && blk.asl && mode !== 'retreat' && mode !== 'recoil') { mode = 'melee'; tx = blk.x; ty = blk.y; }
@@ -29835,6 +29840,9 @@ MANUAL.push({id: 'lote32', title: '★ Tropas de Claude Design en la batalla 3D'
 <h3>Qué se ve ahora</h3><p>Pueblos con calles, plaza e iglesia (entramado, ladrillo, madera según el bioma), campos y setos, humo de pólvora con persistencia, fuego en edificios arruinados y lluvia. Infantería con empleos distintos (teniente, sargento, cabo, tambor, corneta, gaitero, zapador), jinetes nuevos con aires reales, piezas de artillería por época con dotación y tiro de caballos.</p>
 <h3>Banderas</h3><p>La bandera de cada regimiento la lleva un soldado (abanderado) que marcha con la formación; si cae, la recoge el siguiente. En caballería, un portaestandarte a caballo; en artillería, un abanderado junto a la batería. Ya no hay banderas clavadas en el suelo.</p>
 <h3>Artillería</h3><p>En fuego, cada pieza repite el servicio completo con su dotación; al marchar va enganchada con el avantrén y cuatro caballos.</p>`});
+MANUAL.push({id: 'lote34', title: '★ Ritmo y movimiento de la batalla 3D', html: `
+<h3>Ritmo</h3><p>Con el visor abierto, un día de batalla dura de 12 a 40 segundos (según la velocidad) y no corre hasta que hay contacto: infantería a menos de ~140 m o artillería a menos de 250 m. Antes de eso los ejércitos marchan y la artillería prepara el ataque; después hay fuego, asalto y combate cuerpo a cuerpo.</p>
+<h3>Movimiento</h3><p>La infantería marcha al paso ordinario, de carga o gimnástico según su velocidad, y corre a la bayoneta en la carga. Si el bloque se mueve en contra de su frente (retirada, flanqueo) los soldados se giran y caminan de frente. Las placas de los bloques siguen la pendiente del terreno y las piezas de artillería, su dotación y el tiro de caballos se apoyan cada uno en el suelo.</p>`});
 
 /* ===== REALISMO 3: pendiente, barro, incendios de bosque, hora del día, heridos y enfermedad =====
    BATALLA (visor táctico, 2D y 3D):
@@ -32855,6 +32863,17 @@ function b3Clip(blk, f, era, cav) {
   return moving ? 'marcha' : 'idle';
 }
 const B3_M0 = new THREE.Matrix4().makeScale(0, 0, 0), B3_PER = 12, b3LayX = (j, sp) => (Math.floor(j / 4) - 1) * sp * 0.95, b3LayY = (j, sp) => ((j % 4) - 1.5) * sp * 0.9;       // 12 soldados por figura: 3 filas de 4
+// la placa de cada bloque sigue la pendiente del suelo (antes era un plano horizontal que flotaba o se enterraba en las laderas)
+const _b3pn = new THREE.Vector3(), _b3pu = new THREE.Vector3(0, 1, 0), _b3pq = new THREE.Quaternion();
+function b3PlateM(S, blk, yaw, y0, q, p3, s3, m4) {
+  const tf = S.tf, hx = Math.max(4, blk.dep / 2), hz = Math.max(4, blk.wid / 2), c = Math.cos(blk.hd), s = Math.sin(blk.hd);
+  const P = (u, v) => b3H(tf, blk.x + c * u - s * v, blk.y + s * u + c * v), f1 = P(hx, 0), b1 = P(-hx, 0), l1 = P(0, -hz), r1 = P(0, hz);
+  // pendientes en el sistema del bloque (u hacia delante, v a lo ancho) → normal en coordenadas del mundo
+  const du = (f1 - b1) / (2 * hx), dv = (r1 - l1) / (2 * hz);
+  _b3pn.set(-(du * c - dv * s), 1, -(du * s + dv * c)).normalize(); _b3pq.setFromUnitVectors(_b3pu, _b3pn);
+  q.setFromAxisAngle(_b3pu, yaw); q.premultiply(_b3pq);
+  const top = Math.max(y0, f1, b1, l1, r1); p3.set(blk.x, y0 + (top - y0) * 0.55 + 0.35, blk.y); s3.set(blk.wid + 2, 1, blk.dep + 2); m4.compose(p3, q, s3);
+}
 function b3Fig(S, V, blk, f, era, tU, cp, ca) {
   const c = Math.cos(blk.hd), s = Math.sin(blk.hd), tag = blk.tag, tf = S.tf, cx = ca.x, cy = ca.y, cz = ca.z;
   const d3 = (x, y, z) => Math.hypot(x - cx, y - cy, z - cz);
@@ -32876,7 +32895,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
     let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y = b3H(tf, x, z);
     const h1 = hash2(blk.id * 131 + f.i, j, 11), h2 = hash2(blk.id * 131 + f.i, j, 13); _b3o.phase = h1; _b3o.h = (h2 - 0.5) * 0.12; _b3o.bright = (h1 * 7.3) % 1; _b3o.skin = (h2 * 4) | 0; _b3o.horse = (h1 * 4) | 0; _b3o.start = null;
-    let yaw = Math.PI / 2 - blk.hd + (h1 - 0.5) * 0.12, clip;
+    let yaw = (typeof b3V3Yaw === 'function' ? b3V3Yaw(blk) : Math.PI / 2 - blk.hd) + (h1 - 0.5) * 0.12, clip;
     if (dyingK) { clip = tank ? 'destruido' : _b3Cl[(h2 * 4) | 0]; _b3o.start = tU - (0.8 - f.dying) * 1.5; }
     else { if (f.flee > 0) yaw = Math.atan2(f.vx, f.vy); clip = b3Clip(blk, f, era, cav); }
     let st2 = set;
@@ -32950,7 +32969,7 @@ function b3Frame(V, b, g, lines, all) {
   let n = 0; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   vis.forEach(blk => { if (n >= 220) return; const y = b3H(S.tf, blk.x, blk.y), yaw = Math.PI / 2 - blk.hd;
     q.setFromAxisAngle(up, yaw + Math.PI / 2); p3.set(blk.x, y, blk.y); s3.set(1, 1, 1); m4.compose(p3, q, s3); const hb = typeof b3V3Bearer === 'function' && b3V3Bearer(blk); S.poles.setMatrixAt(n, hb ? B3_M0 : m4); S.flags2.setMatrixAt(n, hb ? B3_M0 : m4); S.flags2.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); if (!hb) { const fm = b3FlagMesh(S, blk.tag); if (fm.n < 160) fm.mesh.setMatrixAt(fm.n++, m4); }
-    q.setFromAxisAngle(up, yaw); p3.set(blk.x, y + 0.25, blk.y); s3.set(blk.wid + 2, 1, blk.dep + 2); m4.compose(p3, q, s3); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
+    b3PlateM(S, blk, yaw, y, q, p3, s3, m4); S.plates.setMatrixAt(n, m4); S.plates.setColorAt(n, blk.side === 'A' ? S.mats.A : S.mats.B); n++; });
   S.sh.count = S.shN; S.sh.instanceMatrix.needsUpdate = true;
   Object.values(S.fm).forEach(f => { f.mesh.count = f.n; f.mesh.instanceMatrix.needsUpdate = true; f.n = 0; });
   [S.poles, S.flags2, S.plates].forEach(m => { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
@@ -36186,7 +36205,7 @@ function b3V3Art(S, V, blk, f, era, tU, ca, d3) {
   const firstGun = blk.figs.find(q => q.kind === 'gun' && q.alive);
   const tag = blk.tag, y = b3H(S.tf, f.x, f.y), yaw = Math.PI / 2 - blk.hd, c2 = Math.cos(yaw), s2 = Math.sin(yaw), h = hash2(blk.id, f.i, 11), M = B3_S, mv = (blk.sp || 0) > 8;
   const fire = blk.mode === 'artfire' || blk.mode === 'fire' || f.flash > 0, o = _b3o;
-  const put = (kind, clip, lx, lz, dyaw, ph, noPh) => { if (!K[kind]) return; const set = b3Set(S, kind, era, tag, null), x = f.x + (lx * c2 + lz * s2) * M, z = f.y + (-lx * s2 + lz * c2) * M;
+  const put = (kind, clip, lx, lz, dyaw, ph, noPh) => { if (!K[kind]) return; const set = b3Set(S, kind, era, tag, null), x = f.x + (lx * c2 + lz * s2) * M, z = f.y + (-lx * s2 + lz * c2) * M, y = b3H(S.tf, x, z);
     o.phase = ph; o.h = 0; o.bright = (ph * 7.3) % 1; o.skin = (h * 4) | 0; o.horse = (h * 4) | 0; o.start = null; o.variacion = null; set.add(d3(x, y, z), x, y, z, yaw + (dyaw || 0) * Math.PI / 180, M, tag, clip, o); };
   const bandera = () => { if (firstGun && firstGun.i === f.i && window.apoyo3d && K.inf_apo_estandarte_generico) put('inf_apo_estandarte_generico', mv ? 'apo_estandarte_marcha' : 'apo_estandarte_firme', -3.4, -1.2, 0, hash2(blk.id, 9, 3)); };
   const nSrv = (() => { const crew = blk.figs.filter(q => q.kind === 'crew' && q.alive).length; return Math.max(2, Math.min(D.servidores.length, Math.round(D.servidores.length * (crew + 1) / 7))); })();
@@ -36207,6 +36226,24 @@ function b3V3Art(S, V, blk, f, era, tU, ca, d3) {
   if (D.avantren && K[D.avantren.tipo]) put(D.avantren.tipo, 'art_rodar_parado', D.avantren.desfase[0], D.avantren.desfase[1], D.avantren.desfase[2], h);
   return true;
 }
+
+/* ===== orientación y aires de la infantería ===== */
+// el soldado se gira hacia donde camina cuando el bloque se mueve en contra de su frente (retirada, flanqueo, cambio de posición): no camina de espaldas
+function b3V3Yaw(blk) {
+  const base = Math.PI / 2 - blk.hd, sp = blk.sp || 0; if (sp < 7 || blk.type === 'art') return base;
+  const hm = Math.atan2(blk.vy || 0, blk.vx || 0), cs = Math.cos(blk.hd - hm), w = Math.max(0, Math.min(1, (0.55 - cs) / 0.9)); if (w <= 0) return base;
+  let d = (Math.PI / 2 - hm) - base; d = ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return base + d * w * Math.min(1, (sp - 7) / 8);
+}
+// marcha según la velocidad: ordinaria, de carga, gimnástica y carrera a la bayoneta
+const _b3ClipSp = b3Clip;
+b3Clip = function (blk, f, era, cav) {
+  const c = _b3ClipSp(blk, f, era, cav); if (cav || blk.type !== 'inf' || !window.infanteria3d) return c; const sp = blk.sp || 0, K = Troops3D.CLIPS && Troops3D.CLIPS.soldado || {}, has = n => !!K[n];
+  if (f.flee > 0 && has('huida_panico')) return 'huida_panico';
+  if (c === 'marcha' || c === 'cargar_bayoneta') { const por = era < 'C' ? 'hombro' : 'hombro';
+    if (blk.mode === 'charge' || blk.mode === 'melee' || sp > 80) return sp > 8 ? (has('carga_bayoneta_galope') ? 'carga_bayoneta_galope' : 'cargar_bayoneta') : c;
+    if (sp > 48) return has('marcha_gimnastico_' + por) ? 'marcha_gimnastico_' + por : c; if (sp > 26) return has('marcha_carga_' + por) ? 'marcha_carga_' + por : c; if (sp > 8 && has('marcha_ordinario_' + por)) return 'marcha_ordinario_' + por; }
+  return c;
+};
 
 /* ===== MODO BATALLA: combate independiente de la campaña =====
    Pantalla de inicio → «⚔️ Modo Batalla» → constructor (bandos, época, terreno, tamaño, quién ataca, mando) o escenario histórico/aleatorio →
@@ -36407,6 +36444,19 @@ setTimeout(() => { try { if (sessionStorage.getItem('bm-open') === '1') { sessio
 ['campMenus', 'tutOffer', 'tutAddButton'].forEach(n => { try { const f = window[n] || (typeof eval(n) === 'function' ? eval(n) : null); } catch (e) { } });
 if (typeof campMenus === 'function') { const _cm = campMenus; campMenus = function () { if (G.bmode || BM.on) return; return _cm.apply(this, arguments); }; }
 if (typeof tutOffer === 'function') { const _to = tutOffer; tutOffer = function () { if (G.bmode || BM.on) return; return _to.apply(this, arguments); }; }
+
+/* ===== batalla_ritmo.js — el día de batalla no corre hasta que las tropas se ven =====
+   Con el visor abierto, el día solo avanza cuando hay contacto (infantería a < 230 u de un enemigo o artillería a < 420 u) o tras 4 intentos
+   de espera. Así el desgaste del día no ocurre mientras los ejércitos aún marchan (antes la batalla se resolvía antes de que llegaran). */
+const _battleDayRitmo = battleDay;
+battleDay = function (b) {
+  const V = R.bviz;
+  if (V && V.id === b.id && !b.prep && !b.ended && V.goT !== undefined && !b.contacto) {
+    let hit = false; V.blocks.forEach(a => { if (hit || a.side !== 'A' || a.mode === 'rout') return; V.blocks.forEach(c => { if (hit || c.side !== 'B' || c.mode === 'rout') return; const d = Math.hypot(a.x - c.x, a.y - c.y), lim = (a.type === 'art' || c.type === 'art') ? 420 : 230; if (d < lim) hit = true; }); });
+    b._wait = (b._wait || 0) + 1; if (hit || b._wait > 4) { b.contacto = true; if (typeof bvBanner === 'function') bvBanner(V, '¡Contacto con el enemigo!', 'A', '⚔️'); } else return;      // marcha de aproximación: sin bajas ni días
+  }
+  return _battleDayRitmo(b);
+};
 
 /* ===== BATALLA NAVAL EN 3D =====
    Misma batalla que el visor 2D (navalviz.js: posiciones, daños, disparos y hundimientos), pero con el mar en 3D y buques modelados:

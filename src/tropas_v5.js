@@ -24,7 +24,7 @@ function b3V3Art(S, V, blk, f, era, tU, ca, d3) {
   const firstGun = blk.figs.find(q => q.kind === 'gun' && q.alive);
   const tag = blk.tag, y = b3H(S.tf, f.x, f.y), yaw = Math.PI / 2 - blk.hd, c2 = Math.cos(yaw), s2 = Math.sin(yaw), h = hash2(blk.id, f.i, 11), M = B3_S, mv = (blk.sp || 0) > 8;
   const fire = blk.mode === 'artfire' || blk.mode === 'fire' || f.flash > 0, o = _b3o;
-  const put = (kind, clip, lx, lz, dyaw, ph, noPh) => { if (!K[kind]) return; const set = b3Set(S, kind, era, tag, null), x = f.x + (lx * c2 + lz * s2) * M, z = f.y + (-lx * s2 + lz * c2) * M;
+  const put = (kind, clip, lx, lz, dyaw, ph, noPh) => { if (!K[kind]) return; const set = b3Set(S, kind, era, tag, null), x = f.x + (lx * c2 + lz * s2) * M, z = f.y + (-lx * s2 + lz * c2) * M, y = b3H(S.tf, x, z);
     o.phase = ph; o.h = 0; o.bright = (ph * 7.3) % 1; o.skin = (h * 4) | 0; o.horse = (h * 4) | 0; o.start = null; o.variacion = null; set.add(d3(x, y, z), x, y, z, yaw + (dyaw || 0) * Math.PI / 180, M, tag, clip, o); };
   const bandera = () => { if (firstGun && firstGun.i === f.i && window.apoyo3d && K.inf_apo_estandarte_generico) put('inf_apo_estandarte_generico', mv ? 'apo_estandarte_marcha' : 'apo_estandarte_firme', -3.4, -1.2, 0, hash2(blk.id, 9, 3)); };
   const nSrv = (() => { const crew = blk.figs.filter(q => q.kind === 'crew' && q.alive).length; return Math.max(2, Math.min(D.servidores.length, Math.round(D.servidores.length * (crew + 1) / 7))); })();
@@ -45,3 +45,21 @@ function b3V3Art(S, V, blk, f, era, tU, ca, d3) {
   if (D.avantren && K[D.avantren.tipo]) put(D.avantren.tipo, 'art_rodar_parado', D.avantren.desfase[0], D.avantren.desfase[1], D.avantren.desfase[2], h);
   return true;
 }
+
+/* ===== orientación y aires de la infantería ===== */
+// el soldado se gira hacia donde camina cuando el bloque se mueve en contra de su frente (retirada, flanqueo, cambio de posición): no camina de espaldas
+function b3V3Yaw(blk) {
+  const base = Math.PI / 2 - blk.hd, sp = blk.sp || 0; if (sp < 7 || blk.type === 'art') return base;
+  const hm = Math.atan2(blk.vy || 0, blk.vx || 0), cs = Math.cos(blk.hd - hm), w = Math.max(0, Math.min(1, (0.55 - cs) / 0.9)); if (w <= 0) return base;
+  let d = (Math.PI / 2 - hm) - base; d = ((d + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return base + d * w * Math.min(1, (sp - 7) / 8);
+}
+// marcha según la velocidad: ordinaria, de carga, gimnástica y carrera a la bayoneta
+const _b3ClipSp = b3Clip;
+b3Clip = function (blk, f, era, cav) {
+  const c = _b3ClipSp(blk, f, era, cav); if (cav || blk.type !== 'inf' || !window.infanteria3d) return c; const sp = blk.sp || 0, K = Troops3D.CLIPS && Troops3D.CLIPS.soldado || {}, has = n => !!K[n];
+  if (f.flee > 0 && has('huida_panico')) return 'huida_panico';
+  if (c === 'marcha' || c === 'cargar_bayoneta') { const por = era < 'C' ? 'hombro' : 'hombro';
+    if (blk.mode === 'charge' || blk.mode === 'melee' || sp > 80) return sp > 8 ? (has('carga_bayoneta_galope') ? 'carga_bayoneta_galope' : 'cargar_bayoneta') : c;
+    if (sp > 48) return has('marcha_gimnastico_' + por) ? 'marcha_gimnastico_' + por : c; if (sp > 26) return has('marcha_carga_' + por) ? 'marcha_carga_' + por : c; if (sp > 8 && has('marcha_ordinario_' + por)) return 'marcha_ordinario_' + por; }
+  return c;
+};

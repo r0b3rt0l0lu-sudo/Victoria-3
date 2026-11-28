@@ -1069,7 +1069,10 @@ function doLoad(fromStart) {
 /* ---------- bucle principal ---------- */
 const SPEED_MS = [0, 1300, 750, 380, 170, 60];
 // con una batalla abierta en el panel el tiempo corre despacio (≥ 1,8 s por día) para que dé tiempo a ver el combate
-const dayMs = () => (((UI.battle || (UI.nb !== null && UI.nb !== undefined)) && R.skip3d) ? Math.max(1800, SPEED_MS[UI.speed] || 1800) : SPEED_MS[UI.speed]) / (UI.battle && R.bviz && R.bviz.ts !== undefined ? Math.max(0.1, R.bviz.ts) : 1);
+// RITMO DE BATALLA: con el visor del campo abierto, un día de batalla dura de 12 a 40 s (según la velocidad) para que las tropas lleguen a combatir y se vea cada fase;
+// sin el visor (batallas de la IA o del fondo) se mantiene el ritmo rápido de siempre.
+const BATTLE_DAY_MS = [0, 40000, 26000, 14000, 7000, 2500];
+const dayMs = () => ((UI.battle && R.bviz && R.bviz.id === UI.battle) ? (BATTLE_DAY_MS[UI.speed] || 40000) : (((UI.battle || (UI.nb !== null && UI.nb !== undefined)) && R.skip3d) ? Math.max(1800, SPEED_MS[UI.speed] || 1800) : SPEED_MS[UI.speed])) / (UI.battle && R.bviz && R.bviz.ts !== undefined ? Math.max(0.1, R.bviz.ts) : 1);
 let _gt = 0;
 window.onFrame = function (t) {
   if (!UI.started) return;

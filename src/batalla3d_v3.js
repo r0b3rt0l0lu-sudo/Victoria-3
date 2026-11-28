@@ -37,7 +37,8 @@ function b3V3Veg(S, b) {
   const tf = S.tf; S.vegObs = []; if (!window.vegetacion3d) return;
   const bn = MAP.provs[b.prov].biome, bioma = bn === 3 ? 'mediterraneo' : bn === 8 ? 'nevado' : (bn === 5 || bn === 6) ? 'boreal' : 'templado', mo = G.date.m || 6, est = (mo === 12 || mo <= 2) ? 'invierno' : (mo >= 9 && mo <= 11) ? 'otono' : 'verano';
   const ell = (tf.lakes || []).concat(tf.marsh || [], tf.cliffs || []);
-  const excluir = (x, z) => { for (const v of tf.villages || []) if (Math.hypot(x - v.x, z - v.y) < (v.big ? 150 : 100)) return true;
+  try { if (typeof b3V4Plan === 'function') b3V4Plan(S, b); } catch (e) { }
+  const excluir = (x, z) => { if (typeof b3V4InCampo === 'function' && b3V4InCampo(S, x, z, 10)) return true; for (const v of tf.villages || []) if (Math.hypot(x - v.x, z - v.y) < (v.big ? 150 : 100)) return true;
     for (const e of ell) if (Math.hypot(x - e.x, z - e.y) < Math.max(e.rx || 20, e.ry || 20) + 6) return true;
     if (tf.river && typeof tacRiverX === 'function' && Math.abs(x - tacRiverX(tf, z)) < (tf.river.w || 14) + 10) return true;
     for (const f of b.forts || []) if (Math.abs(x - f.x) < f.w / 2 + 25 && Math.abs(z - f.y) < f.h / 2 + 25) return true; return false; };

@@ -311,7 +311,7 @@ function b3Frame(V, b, g, lines, all) {
   b3Parts(S, V);
   // dibujado con el renderizador del mapa en la esquina de su lienzo y copia al lienzo del visor
   const r = R.renderer, dom = r.domElement, pr = r.getPixelRatio(), cssW = dom.width / pr, cssH = dom.height / pr;
-  let vw = Math.min(R.lowEnd ? 960 : 1440, cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
+  let vw = Math.min(R.lowEnd ? 960 : 1920, cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
   const vp = r.getViewport(new THREE.Vector4()); r.setScissorTest(false); r.setViewport(0, 0, vw, vh); S.cam.aspect = vw / vh; S.cam.updateProjectionMatrix();
   r.render(S.scene, S.cam);
   const pw = Math.round(vw * pr), ph = Math.round(vh * pr);

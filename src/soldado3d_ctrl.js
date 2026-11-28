@@ -15,7 +15,7 @@
    EFECTOS EN LA BATALLA (pequeños y con tope): 14 hombres menos al regimiento enemigo por impacto (30 impactos como máximo por batalla), +0,004 de moral propia por impacto;
    el estandarte sube 0,006/s la moral del regimiento si estás a < 40 unidades de él y, si el abanderado cae, el regimiento pierde 0,12. */
 const CK = {w: 0, a: 0, s: 0, d: 0, shift: 0, space: 0, fire: 0, ads: 0};
-const CTRL_RELOAD = {A: 3.2, B: 2.6, C: 2.0, D: 1.6, E: 1.0}, HERO_MEN = 14, HERO_CAP = 30, CTRL_WALK = 2.4, CTRL_RUN = 6.5, CTRL_KNEEL = 1.1, CTRL_SLOW = 0.1;
+const CTRL_RELOAD = {A: 3.2, B: 2.6, C: 2.0, D: 1.6, E: 1.0}, HERO_MEN = 14, HERO_CAP = 30, CTRL_WALK = 3.6, CTRL_RUN = 8.4, CTRL_KNEEL = 1.7, CTRL_SLOW = 0.3;
 const angLerp = (a, b, k) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * k; };          // (antes sumaba 3π y giraba hacia el lado contrario: los soldados miraban 180º al revés de su objetivo)
 SOLD.vis = new Map(); SOLD.visNew = new Map(); SOLD.shots = []; SOLD.shotNew = []; SOLD.suppress = null;
 const IDLE_VAR = ['mirar_alrededor', 'vigilar', 'senal', 'hablar', 'fumar', 'beber', 'atarse_bota', 'recolocar_mochila', 'estirarse', 'idle_preparado'];
@@ -170,7 +170,7 @@ document.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (CKMAP[k]) CK[CKMAP[k]] = 0; }, true);
 window.addEventListener('blur', () => { Object.keys(CK).forEach(k => { CK[k] = 0; }); });
-document.addEventListener('mousemove', e => { const c = SOLD.on && SOLD.ctrl; if (!c || !document.pointerLockElement) return; SOLD.lookDx = (SOLD.lookDx || 0) + e.movementX; SOLD.lookDy = (SOLD.lookDy || 0) + e.movementY; c.cyaw += e.movementX * 0.0022 * (c.ads ? 0.45 : 1); c.pitch = clamp(c.pitch - e.movementY * 0.0022 * (c.ads ? 0.45 : 1), -1.3, 1.3); }, true);
+document.addEventListener('mousemove', e => { const c = SOLD.on && SOLD.ctrl; if (!c || !document.pointerLockElement) return; SOLD.lookDx = (SOLD.lookDx || 0) + e.movementX; SOLD.lookDy = (SOLD.lookDy || 0) + e.movementY; { const K = (typeof PUL !== 'undefined' ? PUL.cfg.sens : 0.0022) * (c.ads ? (typeof PUL !== 'undefined' ? PUL.cfg.sensAds : 0.45) : 1), mx = clamp(e.movementX, -180, 180), my = clamp(e.movementY, -180, 180); c.cyaw += mx * K; c.pitch = clamp(c.pitch - my * K * (typeof PUL !== 'undefined' && PUL.cfg.invY ? -1 : 1), -1.3, 1.3); } }, true);
 document.addEventListener('mousedown', e => { if (!(SOLD.on && SOLD.ctrl) || !document.pointerLockElement) return; if (e.button === 0) CK.fire = 1; else if (e.button === 2) CK.ads = 1; e.stopPropagation(); e.preventDefault(); }, true);
 document.addEventListener('mouseup', e => { if (!(SOLD.on && SOLD.ctrl)) return; if (e.button === 0) CK.fire = 0; else if (e.button === 2) CK.ads = 0; }, true);
 document.addEventListener('contextmenu', e => { if (SOLD.on && SOLD.ctrl) e.preventDefault(); }, true);

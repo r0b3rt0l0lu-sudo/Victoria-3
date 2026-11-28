@@ -29843,6 +29843,10 @@ MANUAL.push({id: 'lote32', title: '★ Tropas de Claude Design en la batalla 3D'
 MANUAL.push({id: 'lote34', title: '★ Ritmo y movimiento de la batalla 3D', html: `
 <h3>Ritmo</h3><p>Con el visor abierto, un día de batalla dura de 12 a 40 segundos (según la velocidad) y no corre hasta que hay contacto: infantería a menos de ~140 m o artillería a menos de 250 m. Antes de eso los ejércitos marchan y la artillería prepara el ataque; después hay fuego, asalto y combate cuerpo a cuerpo.</p>
 <h3>Movimiento</h3><p>La infantería marcha al paso ordinario, de carga o gimnástico según su velocidad, y corre a la bayoneta en la carga. Si el bloque se mueve en contra de su frente (retirada, flanqueo) los soldados se giran y caminan de frente. Ya no se dibujan cuadrados de colores bajo las unidades y los regimientos se mezclan un poco (cada soldado se desplaza de su hueco y los del mismo bando pueden rozarse). Las piezas de artillería, las piezas de artillería, su dotación y el tiro de caballos se apoyan cada uno en el suelo.</p>`});
+MANUAL.push({id: 'lote35', title: '★ Control pulido del soldado', html: `
+<h3>Cámara y movimiento</h3><p>Tercera persona sobre el hombro por defecto (V cambia a primera persona, U cambia de hombro). La cámara sigue con un muelle suave, esquiva paredes y terreno, se aleja al correr y se acerca al apuntar. El movimiento arranca y frena con inercia corta y es más vivo. El combate corre a 0,3× mientras controlas al soldado.</p>
+<h3>Esprint y mira</h3><p>Mayús (mantener o alternar, en ajustes) o doble toque de W. El esprint se corta al disparar, apuntar o pararte. Retícula dinámica que se abre al moverse y se cierra al apuntar; marcador de impacto (X blanca) y de baja (X roja) con sonido.</p>
+<h3>Ajustes (O) y mando</h3><p>Sensibilidad, sensibilidad al apuntar, invertir Y, campo de visión, esprint por alternancia, doble toque de W, vaivén y vista por defecto; se guardan. Con mando: palanca izquierda mueve, derecha mira, RT dispara, LT apunta, A recarga, Y granada, X bayoneta, B rodillas, LB tumbarse, RB/pulsar L3 esprint.</p>`});
 
 /* ===== REALISMO 3: pendiente, barro, incendios de bosque, hora del día, heridos y enfermedad =====
    BATALLA (visor táctico, 2D y 3D):
@@ -32980,7 +32984,7 @@ function b3Frame(V, b, g, lines, all) {
   b3Parts(S, V);
   // dibujado con el renderizador del mapa en la esquina de su lienzo y copia al lienzo del visor
   const r = R.renderer, dom = r.domElement, pr = r.getPixelRatio(), cssW = dom.width / pr, cssH = dom.height / pr;
-  let vw = Math.min(R.lowEnd ? 960 : 1440, cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
+  let vw = Math.min(R.lowEnd ? 960 : 1920, cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
   const vp = r.getViewport(new THREE.Vector4()); r.setScissorTest(false); r.setViewport(0, 0, vw, vh); S.cam.aspect = vw / vh; S.cam.updateProjectionMatrix();
   r.render(S.scene, S.cam);
   const pw = Math.round(vw * pr), ph = Math.round(vh * pr);
@@ -33572,7 +33576,7 @@ function tacForceSurrender(V, b, all, f) {
    EFECTOS EN LA BATALLA (pequeños y con tope): 14 hombres menos al regimiento enemigo por impacto (30 impactos como máximo por batalla), +0,004 de moral propia por impacto;
    el estandarte sube 0,006/s la moral del regimiento si estás a < 40 unidades de él y, si el abanderado cae, el regimiento pierde 0,12. */
 const CK = {w: 0, a: 0, s: 0, d: 0, shift: 0, space: 0, fire: 0, ads: 0};
-const CTRL_RELOAD = {A: 3.2, B: 2.6, C: 2.0, D: 1.6, E: 1.0}, HERO_MEN = 14, HERO_CAP = 30, CTRL_WALK = 2.4, CTRL_RUN = 6.5, CTRL_KNEEL = 1.1, CTRL_SLOW = 0.1;
+const CTRL_RELOAD = {A: 3.2, B: 2.6, C: 2.0, D: 1.6, E: 1.0}, HERO_MEN = 14, HERO_CAP = 30, CTRL_WALK = 3.6, CTRL_RUN = 8.4, CTRL_KNEEL = 1.7, CTRL_SLOW = 0.3;
 const angLerp = (a, b, k) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * k; };          // (antes sumaba 3π y giraba hacia el lado contrario: los soldados miraban 180º al revés de su objetivo)
 SOLD.vis = new Map(); SOLD.visNew = new Map(); SOLD.shots = []; SOLD.shotNew = []; SOLD.suppress = null;
 const IDLE_VAR = ['mirar_alrededor', 'vigilar', 'senal', 'hablar', 'fumar', 'beber', 'atarse_bota', 'recolocar_mochila', 'estirarse', 'idle_preparado'];
@@ -33727,7 +33731,7 @@ document.addEventListener('keydown', e => {
 }, true);
 document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (CKMAP[k]) CK[CKMAP[k]] = 0; }, true);
 window.addEventListener('blur', () => { Object.keys(CK).forEach(k => { CK[k] = 0; }); });
-document.addEventListener('mousemove', e => { const c = SOLD.on && SOLD.ctrl; if (!c || !document.pointerLockElement) return; SOLD.lookDx = (SOLD.lookDx || 0) + e.movementX; SOLD.lookDy = (SOLD.lookDy || 0) + e.movementY; c.cyaw += e.movementX * 0.0022 * (c.ads ? 0.45 : 1); c.pitch = clamp(c.pitch - e.movementY * 0.0022 * (c.ads ? 0.45 : 1), -1.3, 1.3); }, true);
+document.addEventListener('mousemove', e => { const c = SOLD.on && SOLD.ctrl; if (!c || !document.pointerLockElement) return; SOLD.lookDx = (SOLD.lookDx || 0) + e.movementX; SOLD.lookDy = (SOLD.lookDy || 0) + e.movementY; { const K = (typeof PUL !== 'undefined' ? PUL.cfg.sens : 0.0022) * (c.ads ? (typeof PUL !== 'undefined' ? PUL.cfg.sensAds : 0.45) : 1), mx = clamp(e.movementX, -180, 180), my = clamp(e.movementY, -180, 180); c.cyaw += mx * K; c.pitch = clamp(c.pitch - my * K * (typeof PUL !== 'undefined' && PUL.cfg.invY ? -1 : 1), -1.3, 1.3); } }, true);
 document.addEventListener('mousedown', e => { if (!(SOLD.on && SOLD.ctrl) || !document.pointerLockElement) return; if (e.button === 0) CK.fire = 1; else if (e.button === 2) CK.ads = 1; e.stopPropagation(); e.preventDefault(); }, true);
 document.addEventListener('mouseup', e => { if (!(SOLD.on && SOLD.ctrl)) return; if (e.button === 0) CK.fire = 0; else if (e.button === 2) CK.ads = 0; }, true);
 document.addEventListener('contextmenu', e => { if (SOLD.on && SOLD.ctrl) e.preventDefault(); }, true);
@@ -34046,10 +34050,15 @@ ctrlStep = function (S, V, blk, dt) {
   if (c.run) c.stam = Math.max(0, c.stam - rdt * 0.10); else c.stam = Math.min(1, c.stam + rdt * (c.mv ? 0.03 : c.prone || c.kneel ? 0.11 : 0.07));
   c.steady = c.ads && !c.mv ? Math.min(1, (c.steady || 0) + rdt * 0.5 * (c.stam > 0.3 ? 1 : 0.4)) : Math.max(0, (c.steady || 0) - rdt * 2);
   c.bleed && (c.hp = Math.max(0, c.hp - c.bleed * rdt), c.hp <= 0.001 && !c.god && (c.dieNow = true));
-  if (c.mv) {
-    const base = c.prone ? (CK.shift ? 1.3 : 0.75) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
-    const sp = base * (c.ads ? 0.5 : 1) * (f < 0 ? 0.7 : (!f && r ? 0.85 : 1)) * (c.hp < 0.65 ? 0.75 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
-    let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; c.x += vx / L * sp * rdt; c.z += vz / L * sp * rdt; c.face = Math.atan2(vz, vx);
+  { let tvx = 0, tvz = 0;
+    if (c.mv) {
+      const base = c.prone ? (CK.shift ? 1.9 : 1.1) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
+      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
+      let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; tvx = vx / L * sp; tvz = vz / L * sp; c.face = Math.atan2(vz, vx);
+    }
+    // aceleración y frenado con inercia corta (≈ 90 ms para arrancar, ≈ 70 ms para parar): el control responde al instante pero no «patina» ni se siente rígido
+    const kk = Math.min(1, rdt * (c.mv ? 12 : 16)); c.vx = (c.vx || 0) + (tvx - (c.vx || 0)) * kk; c.vz = (c.vz || 0) + (tvz - (c.vz || 0)) * kk; if (!c.mv && Math.hypot(c.vx, c.vz) < 0.05) { c.vx = c.vz = 0; }
+    c.x += c.vx * rdt; c.z += c.vz * rdt; c.vsp = Math.hypot(c.vx, c.vz);
   }
   { const q = covPush(S, c.x, c.z, 0.9); c.x = q[0]; c.z = q[1]; }
   c.x = clamp(c.x, 6, BV_W - 6); c.z = clamp(c.z, 6, BV_H - 6);
@@ -34160,7 +34169,7 @@ b3Frame = function (V, b, g, lines, all) {
   const bar = (x, y, w, k, col) => { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, w, 8); g.fillStyle = col; g.fillRect(x, y, w * clamp(k, 0, 1), 8); };
   g.font = '12px sans-serif'; g.fillStyle = '#f2e6bf'; g.fillText('SALUD', px + 10, py - 36); g.fillText('ALIENTO', px + 10, py - 22); if (c.ads) g.fillText('MIRA', px + 10, py - 8);
   bar(px + 76, py - 44, 284, c.hp, c.hp > 0.6 ? '#79c35a' : c.hp > 0.3 ? '#e0a53a' : '#e0503a'); bar(px + 76, py - 30, 284, c.stam, '#6aa7d8'); if (c.ads) bar(px + 76, py - 16, 284, c.steady || 0, '#c9a45c');
-  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText('Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · Tab: observar', 14, BV_H - 44);
+  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText('Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · V: vista · U: hombro · Q: órdenes · O: ajustes · Tab: observar', 14, BV_H - 44);
   // visión: enrojecimiento al estar herido y destello al recibir un impacto
   const w = clamp((0.65 - c.hp) / 0.65, 0, 1), flash = clamp(1 - (tU - (c.hurtFx || -9)) / 0.7, 0, 1);
   if (w > 0 || flash > 0) { const grd = g.createRadialGradient(BV_W / 2, BV_H / 2, 180, BV_W / 2, BV_H / 2, BV_W * 0.6); grd.addColorStop(0, 'rgba(120,0,0,0)'); grd.addColorStop(1, `rgba(120,0,0,${Math.min(0.75, w * 0.6 + flash * 0.4)})`); g.fillStyle = grd; g.fillRect(0, 0, BV_W, BV_H); }
@@ -36478,6 +36487,110 @@ battleDay = function (b) {
   }
   return _battleDayRitmo(b);
 };
+
+/* ===== CONTROL PULIDO DEL SOLDADO (estilo juego de acción en tercera persona) =====
+   · Movimiento con aceleración/frenado cortos (soldado_real.js), velocidades más vivas y combate a ritmo 0,3× (antes 0,1×).
+   · Cámara en tercera persona sobre el hombro (por defecto; V = primera persona): sigue con un muelle suave, esquiva obstáculos, se aleja al correr,
+     se acerca y estrecha el campo al apuntar; U cambia de hombro. El punto de mira es el centro de la pantalla.
+   · Esprint: mantener Mayús o alternar (ajuste); el esprint se corta al disparar, apuntar o pararse. Doble toque de W = esprint automático.
+   · Mira: retícula dinámica (se abre al moverse y correr, se cierra al apuntar), marcador de impacto y de baja con sonido, avisos de baja.
+   · Ajustes (tecla O): sensibilidad, sensibilidad al apuntar, invertir eje Y, campo de visión, esprint por alternancia, hombro, cámara con vaivén. Se guardan.
+   · Mando (Gamepad API): palanca izquierda mueve, derecha mira, RT dispara, LT apunta, LB/B agacharse, A recargar, Y granada, X bayoneta, RB esprint. */
+const PUL = {cfg: {sens: 0.0022, sensAds: 0.6, invY: false, fov: 62, sprintToggle: false, hombro: 1, bob: true, fp: false, autoSprint: true}, st: {hit: 0, kill: 0, lastHits: 0, lastKills: 0, msgs: [], shDown: false, spr: false, wT: -9, open: false}};
+try { Object.assign(PUL.cfg, JSON.parse(localStorage.getItem('victoria-ctrl') || '{}')); } catch (e) { }
+const pulSave = () => { try { localStorage.setItem('victoria-ctrl', JSON.stringify(PUL.cfg)); } catch (e) { } };
+/* ---------- sonido ---------- */
+let _pulAC = null;
+function pulBeep(f, d, v, type) { try { _pulAC = _pulAC || new (window.AudioContext || window.webkitAudioContext)(); const o = _pulAC.createOscillator(), g = _pulAC.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.value = v || 0.05; g.gain.exponentialRampToValueAtTime(0.0001, _pulAC.currentTime + d); o.connect(g); g.connect(_pulAC.destination); o.start(); o.stop(_pulAC.currentTime + d); } catch (e) { } }
+/* ---------- vista por defecto y alternancia ---------- */
+const _ctrlStartPUL = ctrlStart;
+ctrlStart = function () { _ctrlStartPUL(); const c = SOLD.ctrl; if (!c) return; SOLD.fp = !!PUL.cfg.fp; c.vx = c.vz = 0; PUL.st.lastHits = c.hits; PUL.st.lastKills = c.kills; PUL.st.msgs = []; toast('🎮', 'Tercera persona: WASD mueve · ratón apunta · clic dispara · dcho. apuntar · Mayús esprint · V vista · U hombro · O ajustes · Q órdenes'); };
+document.addEventListener('keydown', e => {
+  if (!(SOLD.on && SOLD.ctrl) || e.ctrlKey || e.metaKey || e.altKey || /input|select|textarea/i.test((e.target && e.target.tagName) || '')) return; const k = e.key.toLowerCase();
+  if (k === 'shift') PUL.st.shDown = true;
+  if (k === 'v') { setTimeout(() => { PUL.cfg.fp = !!SOLD.fp; pulSave(); }, 0); }
+  else if (k === 'u') { PUL.cfg.hombro *= -1; pulSave(); toast('🎥', PUL.cfg.hombro > 0 ? 'Cámara sobre el hombro derecho.' : 'Cámara sobre el hombro izquierdo.'); }
+  else if (k === 'o') { pulPanel(); e.preventDefault(); e.stopImmediatePropagation(); }
+  else if ((k === 'w' || k === 'arrowup') && !e.repeat && PUL.cfg.autoSprint) { const t = performance.now() / 1000; if (t - PUL.st.wT < 0.28) { PUL.st.spr = true; } PUL.st.wT = t; }
+}, true);
+document.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'shift') PUL.st.shDown = false; }, true);
+/* ---------- paso de control: esprint, mando y marcadores ---------- */
+const _ctrlStepPUL = ctrlStep;
+ctrlStep = function (S, V, blk, dt) {
+  const c = SOLD.ctrl; if (c && !c.dead) {
+    pulPad(c); const st = PUL.st, moving = CK.w || CK.s || CK.a || CK.d;
+    if (PUL.cfg.sprintToggle) { if (st.shDown && !st.shPrev) st.spr = !st.spr; st.shPrev = st.shDown; CK.shift = st.spr ? 1 : 0; }
+    else { if (!moving) st.spr = false; CK.shift = (st.shDown || st.spr) ? 1 : 0; st.shPrev = st.shDown; }
+    if (!moving || CK.fire || CK.ads || c.kneel || c.prone) { if (!PUL.cfg.sprintToggle || !moving) st.spr = false; if (CK.fire || CK.ads) CK.shift = 0; }
+    if (c.hits > st.lastHits) { st.hit = performance.now(); pulBeep(1500, 0.07, 0.04, 'square'); }
+    if (c.kills > st.lastKills) { st.kill = performance.now(); st.msgs.push({t: performance.now(), x: '¡Baja confirmada!'}); pulBeep(700, 0.18, 0.06, 'triangle'); if (st.msgs.length > 4) st.msgs.shift(); }
+    st.lastHits = c.hits; st.lastKills = c.kills;
+  }
+  return _ctrlStepPUL(S, V, blk, dt);
+};
+/* ---------- mando ---------- */
+function pulPad(c) {
+  const gp = (navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null); if (!gp) return; const dz = v => Math.abs(v) < 0.14 ? 0 : v, B = i => !!(gp.buttons[i] && gp.buttons[i].pressed), st = PUL.st;
+  const lx = dz(gp.axes[0]), ly = dz(gp.axes[1]), rx = dz(gp.axes[2]), ry = dz(gp.axes[3]);
+  CK.w = ly < -0.3 ? 1 : (CK.w && !st.padW ? CK.w : 0); st.padW = ly < -0.3; CK.s = ly > 0.3 ? 1 : (CK.s && !st.padS ? CK.s : 0); st.padS = ly > 0.3; CK.a = lx < -0.3 ? 1 : (CK.a && !st.padA ? CK.a : 0); st.padA = lx < -0.3; CK.d = lx > 0.3 ? 1 : (CK.d && !st.padD ? CK.d : 0); st.padD = lx > 0.3;
+  const k = 0.045 * (c.ads ? PUL.cfg.sensAds : 1) * (1 + Math.hypot(rx, ry) * 0.6); c.cyaw += rx * Math.abs(rx) * k; c.pitch = clamp(c.pitch - ry * Math.abs(ry) * k * (PUL.cfg.invY ? -1 : 1), -1.3, 1.3);
+  if (B(7) || B(5) && false) CK.fire = 1; else if (st.padFire) CK.fire = 0; st.padFire = B(7); if (B(6)) CK.ads = 1; else if (st.padAds) CK.ads = 0; st.padAds = B(6); if (B(5) || B(10)) st.shDown = true; else if (st.padSh) st.shDown = false; st.padSh = B(5) || B(10);
+  const edge = (i, fn) => { const key = 'pb' + i, on = B(i); if (on && !st[key]) fn(); st[key] = on; }; edge(0, () => { SR_K.reload = 1; }); edge(3, () => { SR_K.gren = 1; }); edge(2, () => { c.bayo = !c.bayo; }); edge(1, () => { srSetPose(c, c.pose === 'rodilla' ? 'pie' : 'rodilla', performance.now() / 1000); }); edge(4, () => { srSetPose(c, c.pose === 'tumbado' ? 'pie' : 'tumbado', performance.now() / 1000); });
+}
+/* ---------- cámara de tercera persona ---------- */
+const _ctrlCamPUL = ctrlCam;
+ctrlCam = function (S, ov) {
+  _ctrlCamPUL(S, ov); const c = SOLD.ctrl; if (!c || ov.dead) return; const cam = S.cam, now = performance.now(), dt = Math.min(0.1, (now - (c._camT || now)) / 1000); c._camT = now;
+  const spd = c.vsp || 0, sprint = c.run ? 1 : 0, ads = c.ads ? 1 : 0;
+  c._sp = (c._sp || 0) + (sprint - (c._sp || 0)) * Math.min(1, dt * 7); c._ad = (c._ad || 0) + (ads - (c._ad || 0)) * Math.min(1, dt * 11);
+  const baseFov = PUL.cfg.fov, fov = baseFov + 7 * c._sp - (baseFov * 0.42) * c._ad;
+  if (SOLD.fp) { cam.fov = SOLD.vm ? cam.fov : fov * 0.8; if (PUL.cfg.bob === false) return; cam.updateProjectionMatrix(); return; }
+  const gy = b3H(S.tf, ov.x, ov.z), yaw = c.cyaw, pit = clamp(c.pitch + c.kick, -1.3, 1.3), cp = Math.cos(pit), fx = Math.cos(yaw) * cp, fy = Math.sin(pit), fz = Math.sin(yaw) * cp;
+  const rx = -Math.sin(yaw), rz = Math.cos(yaw), d = (c.prone ? 3.4 : 4.6) + 1.2 * c._sp - 1.2 * c._ad, sh = PUL.cfg.hombro * (1.15 + 0.55 * c._ad), h = (c.prone ? 1.3 : c.kneel ? 2.0 : 2.7) + 0.2 * c._sp - 0.35 * c._ad;
+  const hx = ov.x + rx * sh * 0.4, hz = ov.z + rz * sh * 0.4, hy = gy + h;                                        // punto de anclaje: sobre el hombro del soldado
+  let tx = hx - fx * d + rx * sh * 0.6, ty = hy - fy * d + 0.5, tz = hz - fz * d + rz * sh * 0.6;
+  // colisión: acorta la distancia si hay un obstáculo o el terreno entre el soldado y la cámara
+  try { let kmin = 1; for (let k = 0.15; k <= 1.0001; k += 0.17) { const px = hx + (tx - hx) * k, py = hy + (ty - hy) * k, pz = hz + (tz - hz) * k; if (py < b3H(S.tf, px, pz) + 0.7 || (S.cov && covBlock(S, hx, hy, hz, px, py, pz))) { kmin = Math.max(0.12, k - 0.17); break; } } tx = hx + (tx - hx) * kmin; ty = hy + (ty - hy) * kmin; tz = hz + (tz - hz) * kmin; } catch (e) { }
+  ty = Math.max(ty, b3H(S.tf, tx, tz) + 0.9);
+  // muelle suave de seguimiento (más rígido al apuntar para que la mira no «nade»)
+  if (!c._cp || c._cpReset) { c._cp = {x: tx, y: ty, z: tz}; c._cpReset = false; } const kf = Math.min(1, dt * (c.ads ? 30 : 16)); c._cp.x += (tx - c._cp.x) * kf; c._cp.y += (ty - c._cp.y) * kf; c._cp.z += (tz - c._cp.z) * kf;
+  cam.position.set(c._cp.x, c._cp.y, c._cp.z); cam.lookAt(c._cp.x + fx * 60, c._cp.y + fy * 60, c._cp.z + fz * 60);
+  if (PUL.cfg.bob && c.mv && !c.ads) { const b = Math.sin(c.t * (c.run ? 12 : 8)) * (c.run ? 0.035 : 0.018); cam.rotateZ(b * 0.35); cam.translateY(b); }
+  cam.fov = fov; cam.near = 0.3; cam.updateProjectionMatrix();
+};
+/* ---------- interfaz: retícula, marcadores y avisos ---------- */
+const _b3FramePUL = b3Frame;
+b3Frame = function (V, b, g, lines, all) {
+  _b3FramePUL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.dead) return; const st = PUL.st, now = performance.now(), cx = BV_W / 2, cy = BV_H / 2;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  // retícula dinámica (fina, nítida): se abre con el movimiento y el esprint, se cierra al apuntar o agacharse
+  const open = (c.ads ? 4 : 11) + Math.min(22, (c.vsp || 0) * 1.6) + (CK.fire ? 6 : 0) + Math.max(0, c.kick * 160) + (c.run ? 8 : 0) - (c.kneel ? 3 : 0) - (c.prone ? 5 : 0), hitK = clamp(1 - (now - st.hit) / 220, 0, 1), killK = clamp(1 - (now - st.kill) / 480, 0, 1);
+  if (!SOLD.fp || !SOLD.vm) { g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4; g.beginPath(); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * open, cy + dy * open); g.lineTo(cx + dx * (open + 9), cy + dy * (open + 9)); }); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 2; g.beginPath(); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * open, cy + dy * open); g.lineTo(cx + dx * (open + 9), cy + dy * (open + 9)); }); g.stroke(); g.fillStyle = 'rgba(255,255,255,.95)'; g.fillRect(cx - 1.2, cy - 1.2, 2.4, 2.4); }
+  // marcador de impacto (X) y de baja (X roja más grande)
+  if (hitK > 0) { const r = 10 + (1 - hitK) * 6; g.strokeStyle = `rgba(255,255,255,${hitK})`; g.lineWidth = 3; g.beginPath(); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * r * 0.55, cy + dy * r * 0.55); g.lineTo(cx + dx * r, cy + dy * r); }); g.stroke(); }
+  if (killK > 0) { const r = 18 + (1 - killK) * 8; g.strokeStyle = `rgba(255,70,50,${killK})`; g.lineWidth = 4; g.beginPath(); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * r * 0.5, cy + dy * r * 0.5); g.lineTo(cx + dx * r, cy + dy * r); }); g.stroke(); }
+  // avisos de baja
+  st.msgs = st.msgs.filter(m => now - m.t < 2200); st.msgs.forEach((m, i) => { const k = clamp(1 - (now - m.t) / 2200, 0, 1); g.globalAlpha = Math.min(1, k * 2); g.fillStyle = '#ffd7a0'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 4; g.textAlign = 'center'; g.font = '700 22px serif'; g.strokeText(m.x, cx, cy + 92 + i * 26); g.fillText(m.x, cx, cy + 92 + i * 26); }); g.globalAlpha = 1;
+  // aviso de esprint y de postura
+  if (c.run) { g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '600 15px sans-serif'; g.textAlign = 'center'; g.fillText('ESPRINT', cx, BV_H - 118); }
+  g.restore();
+};
+/* ---------- panel de ajustes (tecla O) ---------- */
+function pulPanel() {
+  let el = document.getElementById('pulcfg'); if (el) { el.remove(); try { if (SOLD.ctrl && !document.pointerLockElement) ctrlLockEl().requestPointerLock(); } catch (e) { } return; }
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { }
+  el = document.createElement('div'); el.id = 'pulcfg'; el.className = 'bm-ov'; el.style.zIndex = 9800;
+  const C = PUL.cfg, row = (id, nom, min, max, step, val, fmt) => `<label class="bm-f"><small>${nom}: <b id="v_${id}">${fmt(val)}</b></small><input type="range" data-pul="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+  const chk = (id, nom, v) => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pul="${id}" ${v ? 'checked' : ''}> ${nom}</label>`;
+  el.innerHTML = `<div class="bm-box" style="max-width:560px"><h2>🎮 Ajustes del control</h2><div class="bm-cols">
+   ${row('sens', 'Sensibilidad del ratón', 0.0008, 0.006, 0.0001, C.sens, v => (v * 1000).toFixed(1))}${row('sensAds', 'Sensibilidad al apuntar', 0.2, 1, 0.05, C.sensAds, v => Math.round(v * 100) + '%')}${row('fov', 'Campo de visión', 50, 90, 1, C.fov, v => v + '°')}
+   <div class="bm-f">${chk('invY', 'Invertir eje Y', C.invY)}${chk('sprintToggle', 'Esprint por alternancia (pulsar Mayús)', C.sprintToggle)}${chk('autoSprint', 'Doble toque de W = esprint', C.autoSprint)}${chk('bob', 'Vaivén de la cámara', C.bob)}${chk('fp', 'Primera persona por defecto', C.fp)}</div></div>
+   <p class="bm-sub">Hombro (U) · Vista (V) · Q órdenes · Mando conectado: se detecta solo.</p><div class="bm-btns"><button class="primary" id="pulok">Listo (O)</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelectorAll('[data-pul]').forEach(i => i.addEventListener('input', () => { const k = i.dataset.pul; PUL.cfg[k] = i.type === 'checkbox' ? i.checked : +i.value; const sp = document.getElementById('v_' + k); if (sp) sp.textContent = k === 'sens' ? (PUL.cfg[k] * 1000).toFixed(1) : k === 'sensAds' ? Math.round(PUL.cfg[k] * 100) + '%' : PUL.cfg[k] + '°'; pulSave(); if (k === 'fp' && SOLD.ctrl) SOLD.fp = !!PUL.cfg.fp; }));
+  document.getElementById('pulok').onclick = () => pulPanel();
+}
 
 /* ===== BATALLA NAVAL EN 3D =====
    Misma batalla que el visor 2D (navalviz.js: posiciones, daños, disparos y hundimientos), pero con el mar en 3D y buques modelados:

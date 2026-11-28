@@ -124,10 +124,15 @@ ctrlStep = function (S, V, blk, dt) {
   if (c.run) c.stam = Math.max(0, c.stam - rdt * 0.10); else c.stam = Math.min(1, c.stam + rdt * (c.mv ? 0.03 : c.prone || c.kneel ? 0.11 : 0.07));
   c.steady = c.ads && !c.mv ? Math.min(1, (c.steady || 0) + rdt * 0.5 * (c.stam > 0.3 ? 1 : 0.4)) : Math.max(0, (c.steady || 0) - rdt * 2);
   c.bleed && (c.hp = Math.max(0, c.hp - c.bleed * rdt), c.hp <= 0.001 && !c.god && (c.dieNow = true));
-  if (c.mv) {
-    const base = c.prone ? (CK.shift ? 1.3 : 0.75) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
-    const sp = base * (c.ads ? 0.5 : 1) * (f < 0 ? 0.7 : (!f && r ? 0.85 : 1)) * (c.hp < 0.65 ? 0.75 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
-    let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; c.x += vx / L * sp * rdt; c.z += vz / L * sp * rdt; c.face = Math.atan2(vz, vx);
+  { let tvx = 0, tvz = 0;
+    if (c.mv) {
+      const base = c.prone ? (CK.shift ? 1.9 : 1.1) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
+      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
+      let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; tvx = vx / L * sp; tvz = vz / L * sp; c.face = Math.atan2(vz, vx);
+    }
+    // aceleración y frenado con inercia corta (≈ 90 ms para arrancar, ≈ 70 ms para parar): el control responde al instante pero no «patina» ni se siente rígido
+    const kk = Math.min(1, rdt * (c.mv ? 12 : 16)); c.vx = (c.vx || 0) + (tvx - (c.vx || 0)) * kk; c.vz = (c.vz || 0) + (tvz - (c.vz || 0)) * kk; if (!c.mv && Math.hypot(c.vx, c.vz) < 0.05) { c.vx = c.vz = 0; }
+    c.x += c.vx * rdt; c.z += c.vz * rdt; c.vsp = Math.hypot(c.vx, c.vz);
   }
   { const q = covPush(S, c.x, c.z, 0.9); c.x = q[0]; c.z = q[1]; }
   c.x = clamp(c.x, 6, BV_W - 6); c.z = clamp(c.z, 6, BV_H - 6);
@@ -238,7 +243,7 @@ b3Frame = function (V, b, g, lines, all) {
   const bar = (x, y, w, k, col) => { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, w, 8); g.fillStyle = col; g.fillRect(x, y, w * clamp(k, 0, 1), 8); };
   g.font = '12px sans-serif'; g.fillStyle = '#f2e6bf'; g.fillText('SALUD', px + 10, py - 36); g.fillText('ALIENTO', px + 10, py - 22); if (c.ads) g.fillText('MIRA', px + 10, py - 8);
   bar(px + 76, py - 44, 284, c.hp, c.hp > 0.6 ? '#79c35a' : c.hp > 0.3 ? '#e0a53a' : '#e0503a'); bar(px + 76, py - 30, 284, c.stam, '#6aa7d8'); if (c.ads) bar(px + 76, py - 16, 284, c.steady || 0, '#c9a45c');
-  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText('Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · Tab: observar', 14, BV_H - 44);
+  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText('Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · V: vista · U: hombro · Q: órdenes · O: ajustes · Tab: observar', 14, BV_H - 44);
   // visión: enrojecimiento al estar herido y destello al recibir un impacto
   const w = clamp((0.65 - c.hp) / 0.65, 0, 1), flash = clamp(1 - (tU - (c.hurtFx || -9)) / 0.7, 0, 1);
   if (w > 0 || flash > 0) { const grd = g.createRadialGradient(BV_W / 2, BV_H / 2, 180, BV_W / 2, BV_H / 2, BV_W * 0.6); grd.addColorStop(0, 'rgba(120,0,0,0)'); grd.addColorStop(1, `rgba(120,0,0,${Math.min(0.75, w * 0.6 + flash * 0.4)})`); g.fillStyle = grd; g.fillRect(0, 0, BV_W, BV_H); }

@@ -73,7 +73,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   switch (s.st) {
     case 'fallback': {
       if (s.fbx === undefined) { s.fbx = s.ox - ux * 14; s.fbz = s.oz - uz * 14; }
-      const done = goTo(x + s.fbx, z + s.fbz, NPC_V.run); ncl = npcClip('huir', 'correr_agachado'); start = null; face = Math.atan2(-ux, -uz);
+      const done = goTo(x + s.fbx, z + s.fbz, NPC_V.run); ncl = npcClip('huida_panico', npcClip('huir', 'correr_agachado')); start = null; face = Math.atan2(-ux, -uz);
       if (done || tU - s.t0 > 5) { s.fbx = undefined; s.pin = 2; setSt('prone'); } break; }
     case 'crawl': {
       const done = goTo(s.ctx, s.ctz, 1.4); ncl = npcClip('reptar_rapido', 'reptar'); start = null; face = Math.atan2(s.ctx - px, s.ctz - pz);
@@ -89,11 +89,11 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
     case 'charge': {
       const pc2 = npcMeleeTarget(px, pz, blk, po, enemy); if (!pc2) { setSt('fire'); break; } const dd = Math.hypot(pc2.x - px, pc2.z - pz) || 1;
       if (dd <= 3.4) { setSt('melee'); s.mt0 = tU; s.mhit = false; break; }
-      goTo(pc2.x - (pc2.x - px) / dd * 2.6, pc2.z - (pc2.z - pz) / dd * 2.6, NPC_V.run); ncl = npcClip('cargar_bayoneta', 'correr_agachado'); start = null; face = Math.atan2(pc2.x - px, pc2.z - pz);
+      goTo(pc2.x - (pc2.x - px) / dd * 2.6, pc2.z - (pc2.z - pz) / dd * 2.6, NPC_V.run); ncl = npcClip('carga_bayoneta_galope', npcClip('cargar_bayoneta', 'correr_agachado')); start = null; face = Math.atan2(pc2.x - px, pc2.z - pz);
       if (tU - s.t0 > 10) setSt('fire'); break; }
     case 'melee': {
       const pc2 = npcMeleeTarget(px, pz, blk, po, enemy); if (!pc2) { setSt('fire'); break; } const dd = Math.hypot(pc2.x - px, pc2.z - pz) || 1; face = Math.atan2(pc2.x - px, pc2.z - pz);
-      ncl = npcClip('melee_1', 'idle_preparado'); start = s.mt0; const ph = (tU - s.mt0) % 1.1;
+      ncl = npcClip(['cc_estocada_a', 'cc_culatazo_a', 'cc_empujon_a'][Math.floor(h1 * 3)], npcClip('melee_1', 'idle_preparado')); start = s.mt0; const ph = (tU - s.mt0) % 1.1;
       if (ph > 0.5 && !s.mhit) { s.mhit = true; if (pc2.key) { if (Math.random() < 0.4) srKillNPC(S, V, pc2.key, pc2.p, px, pz, true); } else SOLD.melee.push({x: px, z: pz, ang: Math.atan2(pz - pc2.z, px - pc2.x)}); } if (ph < 0.3) s.mhit = false;
       if (dd > 5.5) setSt('charge'); else if (tU - s.t0 > 14) setSt('fire'); break; }
     case 'bound': {
@@ -130,7 +130,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
         if (s.r && s.r.ammo <= 0) { s.phT = tU + 1.5; if (!s.dry) { s.dry = 1; srBark(blk.side, s.r.rank, '¡Sin cartuchos!', px, pz, tU); } break; }
         if (!vsPlayer && po !== 'fuego' && npcVolleyWait(blk, s, tU, era, dT)) { s.phT = tU + 0.15; break; }                       // disciplina de fuego: espera la voz de mando de su pelotón
         s.ph = 'shoot'; s.phT = tU + 0.7; s.fireT = tU; if (npcMisfire(era, h1, h2)) { s.mis = true; fxFlash(x + s.ox + Math.sin(s.yaw) * 1.4, b3H(S.tf, x, z) + 2.1, z + s.oz + Math.cos(s.yaw) * 1.4, 0.05); } else { s.mis = false; npcShot(S, V, s, x, z, thr, vsPlayer, dT, false, era, dir); } } }
-      else if (s.ph === 'shoot') { ncl = npcAim(era, pitch, post, true); start = s.fireT; if (tU >= s.phT) { s.ph = 'reload'; s.phT = tU + rel; s.rt0 = tU; } }
+      else if (s.ph === 'shoot') { ncl = (s.mis && era <= 'B' && npcHas('fallo_ignicion_A')) ? 'fallo_ignicion_' + (era === 'A' ? 'A' : 'B') : npcAim(era, pitch, post, true); start = s.fireT; if (tU >= s.phT) { s.ph = 'reload'; s.phT = tU + rel; s.rt0 = tU; } }
       else { ncl = npcClip('recargar_' + post + '_' + era, 'idle_preparado'); start = s.rt0; if (tU >= s.phT) { s.ph = 'aim'; s.phT = tU + 0.8 + h2 * 1.4; if (!defensive && movers && dT > 45 && h2 < 0.8) { setSt('bound'); } else if (dT > 22 && !s.shy && Math.random() < 0.15) { s.shtx = undefined; setSt('shift'); } } }
       break; }
   }

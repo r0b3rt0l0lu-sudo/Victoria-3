@@ -233,12 +233,13 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     if (dyingK) { clip = tank ? 'destruido' : _b3Cl[(h2 * 4) | 0]; _b3o.start = tU - (0.8 - f.dying) * 1.5; }
     else { if (f.flee > 0) yaw = Math.atan2(f.vx, f.vy); clip = b3Clip(blk, f, era, cav); }
     let st2 = set;
-    if (!tank && !cav && typeof b3V3InfKind === 'function') { const k2 = b3V3InfKind(blk, f, j, era, h1, h2); if (k2) { st2 = b3Set(S, k2, era, tag, null); if (B3N.clipOv) { clip = dyingK ? 'caer_con_estandarte' : B3N.clipOv; B3N.clipOv = null; } } }
+    if (!tank && !cav && typeof b3V3InfKind === 'function') { const k2 = b3V3InfKind(blk, f, j, era, h1, h2); if (k2) { st2 = b3Set(S, k2, era, tag, null); if (B3N.clipOv) { clip = dyingK ? (B3N.clipDie || clip) : B3N.clipOv; if (!dyingK && B3N.clipRs) { try { const ci = Troops3D.clipInfo(k2, clip); if (ci && ci.loop === false) _b3o.start = tU - ((tU + h1 * 9) % (ci.dur + 1.4)); } catch (e) { } } B3N.clipOv = null; B3N.clipDie = null; B3N.clipRs = false; } } }
     if (cav && typeof b3V3CavBearer === 'function' && b3V3CavBearer(blk, f, j)) { st2 = b3Set(S, 'cab_apo_portaestandarte', era, tag, null); }
     if (E && !dyingK) { const mv = (blk.sp || 0) > 8, fr = blk.mode === 'fire' || blk.mode === 'artfire' || blk.mode === 'fixing' || blk.mode === 'skirmish';
       if (tank) { clip = mv ? 'avanzar' : fr ? 'disparar_canon' : 'ralenti'; _b3o.tread = mv ? 1.6 : 0; } else { _b3o.tread = 0; if (vset && j === 0) { st2 = vset; clip = mv ? 'avanzar' : 'ralenti'; _b3o.tread = vk === 'semioruga' && mv ? 1.6 : 0; } else if (mgset && j === 1) { st2 = mgset; clip = fr && !mv ? 'disparar_rafaga' : mv ? 'marcha' : 'idle'; } else if (!cav && clip === 'disparar_D') clip = h2 < 0.35 ? 'disparar_tumbado' : 'disparar'; } }
     else if (E) _b3o.tread = 0;
     if (!tank && !cav && !dyingK && typeof b3Free === 'function') { const o = b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2); if (o) { x = o.x; z = o.z; y = b3H(tf, x, z); yaw = o.yaw; clip = o.clip; if ('start' in o) _b3o.start = o.start; } }          // movimiento libre cerca de la cámara (soldado3d_ctrl.js)
+    if (cav && typeof b3V3CavRs === 'function') b3V3CavRs(clip, tU, h1);
     st2.add(d3(x, y, z), x, y, z, yaw, tank ? B3_S * 1.1 : B3_S, tag, clip, _b3o); b3Sh(S, x, y, z, tank ? 3.4 : cav ? 2.0 : 1.05);
   }
 }

@@ -87,10 +87,11 @@ b3Frame = function (V, b, g, lines, all) { const r = _b3FrameN1(V, b, g, lines, 
 const B3VAR = {complexion: 1, barba: 0, pelo: 0, desgaste: 0};
 function b3V3InfKind(blk, f, j, era, h1, h2) {
   if (!window.infanteria3d || blk.type !== 'inf') return null;
-  if (b3V3IsBearer(blk, f, j)) { const r = b3V3Roster(blk, f, j); if (r) r.rank = 'Abanderado'; B3N.clipOv = (blk.sp || 0) > 8 ? 'apo_estandarte_marcha' : blk.mode === 'victory' ? 'abanderado_alzar' : 'apo_estandarte_firme'; B3VAR.complexion = 1; B3VAR.barba = 1; B3VAR.pelo = 1; B3VAR.desgaste = 0; _b3o.variacion = B3VAR; return b3V3Estandarte(blk, era); }
+  if (b3V3IsBearer(blk, f, j)) { const r = b3V3Roster(blk, f, j); if (r) r.rank = 'Abanderado'; B3N.clipOv = (blk.sp || 0) > 8 ? 'apo_estandarte_marcha' : blk.mode === 'victory' ? 'abanderado_alzar' : 'apo_estandarte_firme'; B3N.clipDie = 'caer_con_estandarte'; B3VAR.complexion = 1; B3VAR.barba = 1; B3VAR.pelo = 1; B3VAR.desgaste = 0; _b3o.variacion = B3VAR; return b3V3Estandarte(blk, era); }
   const emp = B3N.empleo(f.i, j);
   let k = emp === 'Teniente' ? 'inf_teniente' : emp === 'Sargento' ? 'inf_sargento' : emp === 'Cabo' ? 'inf_cabo' : 'inf_soldado';
   if (emp === 'Soldado') { if (f.i === 1 && j === 1 && era < 'D') k = 'inf_tambor'; else if (f.i === 2 && j === 1 && era < 'D') k = 'inf_corneta'; else if (f.i === 4 && j === 3 && blk.tag === 'GBR' && era < 'C') k = 'inf_gaitero'; else if (blk.mode === 'skirmish' && j % 3 === 1) k = 'inf_jager'; else if (f.i === 5 && j === 2) k = 'inf_zapador'; }
+  { const vc = typeof b3V3VidaClip === 'function' ? b3V3VidaClip(blk, f, j, era, h1, h2, emp, k) : null; if (vc) { B3N.clipOv = vc; B3N.clipRs = true; } }
   B3VAR.complexion = Math.floor(h1 * 3); B3VAR.barba = Math.floor(h2 * 5); B3VAR.pelo = Math.floor(hash2(blk.id * 7 + f.i, j, 21) * 6); B3VAR.desgaste = 0; _b3o.variacion = B3VAR;
   return k;
 }

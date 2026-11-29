@@ -67,7 +67,7 @@ function ctrlRay(S, O, D, maxT) {
     if (V.kmap && V.kmap[key]) return; const gy = b3H(S.tf, p.x, p.z), ay = gy + 0.15, L = 2.75;
     const wx = O.x - p.x, wy = O.y - ay, wz = O.z - p.z, b = D.y, d = D.x * wx + D.y * wy + D.z * wz, e = wy, den = 1 - b * b; if (den < 1e-4) return;
     let t = (b * e - d) / den, sS = (e - b * d) / den; sS = clamp(sS, 0, L); t = D.x * (p.x - O.x) + D.y * (ay + sS - O.y) + D.z * (p.z - O.z); if (t < 1 || t > maxT) return;
-    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > 0.85) return;
+    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > 0.85 + Math.min(1.5, t * 0.014)) return;
     if (best && t >= best.t) return;
     for (let u = 6; u < t; u += 6) { if (b3H(S.tf, O.x + D.x * u, O.z + D.z * u) > O.y + D.y * u) return; }          // el terreno tapa el disparo
     best = {t, p, key, head: sS > 2.0, ay: ay + sS};

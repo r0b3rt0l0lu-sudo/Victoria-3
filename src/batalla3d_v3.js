@@ -216,7 +216,7 @@ const _ctrlStepW = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
   const c = SOLD.ctrl; if (c) {
     const now = performance.now();
-    if (c.dead && !c.wndUsed && !c.wnd) { c.wndUsed = true; c.dead = false; c.dieNow = false; c.hp = 0.1; c.bleed = 0; c.wnd = {t0: now, res: 0}; c.prone = true; c.kneel = false; c.clip = 'herido_grave'; toast('🩸', 'Estás herido y no puedes disparar. Arrástrate (W) hacia tus camaradas: si te alcanzan, te salvarán.'); }
+    if (false && c.dead && !c.wndUsed && !c.wnd) { c.wndUsed = true; c.dead = false; c.dieNow = false; c.hp = 0.1; c.bleed = 0; c.wnd = {t0: now, res: 0}; c.prone = true; c.kneel = false; c.clip = 'herido_grave'; toast('🩸', 'Estás herido y no puedes disparar. Arrástrate (W) hacia tus camaradas: si te alcanzan, te salvarán.'); }
     if (c.wnd) {
       c.prone = true; c.kneel = false; c.run = false; CK.fire = 0; CK.ads = 0; CK.shift = 0; c.hp = Math.max(0.05, Math.min(c.hp, 0.12)); c.bleed = 0;
       const mates = [...SR2.all.values()].filter(p => p.side === blk.side && Math.hypot(p.x - c.x, p.z - c.z) < 4).length, dtw = Math.min(0.1, (now - (c.wnd.lt || now)) / 1000); c.wnd.lt = now;

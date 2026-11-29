@@ -348,3 +348,5 @@ Convoyes reales, guerra civil/secesión, coordinación entre aliados, prisionero
 - Lote 35: control_pulido.js (tercera persona sobre el hombro con muelle y colisión, esprint con FOV, retícula dinámica, marcadores de impacto/baja, ajustes con O, mando), inercia en soldado_real.js, velocidades y CTRL_SLOW 0.3, visor hasta 1920 px de ancho. Probado en harness: velocidad/FOV/ajustes; sin jugar a mano con ratón real ni mando.
 
 - Lote 36: vida_campo.js pone en el juego las animaciones de Claude Design (infantería, caballería, artillería, apoyo) y la retaguardia con puesto de socorro, tren, pagaduría, herrador, perros, camilleros y prisioneros. Verificado sin errores en batalla simulada; no vi todos los clips en acción (solo capturas puntuales). Pendiente: sincronizar descarga por filas con el fuego real, cargar heridos con camilla de verdad, explosiones de carros.
+
+- Lote 37: primera persona pulida (FOV propio, bob amortiguado por velocidad, roll lateral, retícula opcional, ajustes fovFp/bobFp/crossFp/roll). Probado en harness; sin ratón real.

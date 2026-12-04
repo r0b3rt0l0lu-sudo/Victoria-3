@@ -157,7 +157,7 @@ window.addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') &
 /* ---------- ciclo diario: reservas, cañones del fuerte y compromiso de la IA ---------- */
 const _battleDay2 = battleDay;
 battleDay = function (b) {
-  if (!b.cmInit) { b.cmInit = true; const ps = playerSide(b); ['A', 'B'].forEach(s => { if (s !== ps) tacAiCommit(b, s); }); }
+  if (!b.cmInit) { b.cmInit = true; const ps = b.modo ? null : playerSide(b); ['A', 'B'].forEach(s => { if (s !== ps) tacAiCommit(b, s); }); }
   const was = b.prep; _battleDay2(b); if (was || b.ended || !G.battles.includes(b)) return;
   tacFortDay(b); tacAiReinforce(b);
 };

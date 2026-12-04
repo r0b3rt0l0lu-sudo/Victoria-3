@@ -240,6 +240,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     else if (E) _b3o.tread = 0;
     if (!tank && !cav && !dyingK && typeof b3Free === 'function') { const o = b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2); if (o) { x = o.x; z = o.z; y = b3H(tf, x, z); yaw = o.yaw; clip = o.clip; if ('start' in o) _b3o.start = o.start; } }          // movimiento libre cerca de la cámara (soldado3d_ctrl.js)
     if (cav && typeof b3V3CavRs === 'function') b3V3CavRs(clip, tU, h1);
+    if (cav && SOLD.on && !dyingK && typeof msCavFig === 'function') { const o = msCavFig(blk, f, j, x, z, yaw, clip, tU); if (o) { clip = o.clip; _b3o.start = o.start; } }
     st2.add(d3(x, y, z), x, y, z, yaw, tank ? B3_S * 1.1 : B3_S, tag, clip, _b3o); b3Sh(S, x, y, z, tank ? 3.4 : cav ? 2.0 : 1.05);
   }
 }

@@ -111,3 +111,11 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 - Los fps con miles de soldados con IA solo se pueden validar con una GPU real.
 - Las batallas históricas necesitan datos fiables (órdenes de batalla y mapas): conviene que me indiques las fuentes que prefieres.
 - La IA «generada» será un sistema de planificación por reglas y puntuación (no un modelo de lenguaje), para que funcione sin conexión y sea determinista y comprobable.
+
+
+## Actualización: el Modo Batalla es ahora un juego de un solo soldado
+
+- El jugador **ya no da órdenes tácticas**: un único botón, «⚔️ Tomar el control y combatir», empieza la batalla y lo pone en primera persona en un soldado de primera línea. Al morir pasa al instante a otro soldado de su bando.
+- La interfaz se ha limpiado: sin fichas de regimiento, sin cuadros de estrategia por bando, sin paneles de órdenes ni tablas; solo el campo, el minimapa y la ficha del soldado.
+- **El jefe** (`src/jefe_ia.js`): cada bando evalúa a sus regimientos con un sistema de utilidades (relevo, asalto, cambio de posición, envolvimiento, apoyo y caballería en oleadas). El teniente de cada regimiento marca la orden con gestos y su pelotón la ejecuta con la IA individual de cada soldado.
+- Ritmo humano (`src/modo_soldado.js`): velocidad visible limitada a marcha, carrera y galope reales, y animación elegida por la velocidad con la que se mueve la figura. La caballería recibe disparos (cae jinete y caballo).

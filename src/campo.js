@@ -79,7 +79,7 @@ function bvSync(V, b) {
     const s = clamp(blk.d.s, 0, 1), kinds = blk.type === 'art' ? [['gun', 3], ['crew', 3]] : [['sol', blk.F.n]];
     kinds.forEach(([kd, tot]) => { const want = s > 0.02 ? Math.max(1, Math.ceil(tot * s - 1e-6)) : 0; const al = blk.figs.filter(f => f.kind === kd && f.alive); for (let n = al.length; n > want; n--) { const cand = blk.figs.filter(f => f.kind === kd && f.alive); bvKill(V, blk, cand[Math.floor(Math.random() * cand.length)]); } });
   });
-  { const ps0 = playerSide(b); if (typeof tacAiDeploy === 'function') ['A', 'B'].forEach(s => { if (s !== ps0) tacAiDeploy(V, b, s); }); }
+  { const ps0 = b.modo ? null : playerSide(b); if (typeof tacAiDeploy === 'function') ['A', 'B'].forEach(s => { if (s !== ps0) tacAiDeploy(V, b, s); }); }
   V.blocks.forEach((blk, d) => { if (!seen.has(d)) { if (d.out && d.s > 0.02) { V.blocks.delete(d); return; } blk.figs.forEach(f => { if (f.alive && !f.flee) bvFlee(V, blk, f, 1.2); }); blk.mode = 'rout'; V.ghosts.push(blk); V.blocks.delete(d); } });
 }
 /* ---------- estrategia y línea por cuerpo ---------- */

@@ -18016,17 +18016,17 @@ function bvOverlay(V, b, g, lines, all) {
   g.fillStyle = 'rgba(8,12,16,.82)'; g.fillRect(0, 0, W, 34); g.fillStyle = ca; g.fillRect(0, 2, W * m, 6); g.fillStyle = cb2; g.fillRect(W * m, 2, W * (1 - m), 6); g.fillStyle = '#fff'; g.fillRect(W * m - 1, 0, 2, 11);
   g.font = 'bold 16px sans-serif'; g.textBaseline = 'middle'; g.fillStyle = '#f5ecd0'; g.textAlign = 'left'; g.fillText(`${G.C[b.A0].name} · ${fmtN(men('A'), 0)} h.`, 8, 23); g.textAlign = 'right'; g.fillText(`${fmtN(men('B'), 0)} h. · ${G.C[b.B0].name}`, W - 8, 23);
   g.textAlign = 'center'; g.fillStyle = '#ffe28a'; g.fillText(b.ended ? 'Batalla terminada' : m > 0.58 ? `Va ganando ${G.C[b.A0].name}` : m < 0.42 ? `Va ganando ${G.C[b.B0].name}` : 'Combate igualado', W / 2, 23);
-  if (b.prep) { g.fillStyle = 'rgba(30,22,6,.82)'; g.fillRect(W / 2 - 190, 40, 380, 26); g.fillStyle = '#ffd37a'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('⚙️ FASE DE PREPARACIÓN · despliega y fortifica', W / 2, 53); }
+  if (b.prep && !b.modo) { g.fillStyle = 'rgba(30,22,6,.82)'; g.fillRect(W / 2 - 190, 40, 380, 26); g.fillStyle = '#ffd37a'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('⚙️ FASE DE PREPARACIÓN · despliega y fortifica', W / 2, 53); }
   // estrategia y reparto de órdenes de cada bando
-  ['A', 'B'].forEach(s => { const st = STRATS[bvStrat(b, s)], cnt = {}; all.forEach(x => { if (x.side === s) cnt[BV_PHASE[x.mode] || 'línea'] = (cnt[BV_PHASE[x.mode] || 'línea'] || 0) + 1; });
+  if (!b.modo) ['A', 'B'].forEach(s => { const st = STRATS[bvStrat(b, s)], cnt = {}; all.forEach(x => { if (x.side === s) cnt[BV_PHASE[x.mode] || 'línea'] = (cnt[BV_PHASE[x.mode] || 'línea'] || 0) + 1; });
     const txt = `${st.icon} ${st.name}`, sub = Object.keys(cnt).map(k => `${cnt[k]} ${k}`).join(' · '), left = s === 'A';
     g.font = 'bold 14.5px sans-serif'; const tw = Math.max(g.measureText(txt).width, 0) + 16; g.font = '12.5px sans-serif'; const sw = g.measureText(sub).width + 16, bw = Math.max(tw, sw), x = left ? 8 : W - 8 - bw;
     g.fillStyle = 'rgba(8,12,16,.7)'; g.fillRect(x, 40, bw, 38); g.fillStyle = s === 'A' ? '#e8644f' : '#6aa8e8'; g.fillRect(left ? x : x + bw - 3, 40, 3, 38);
     g.textAlign = left ? 'left' : 'right'; const tx = left ? x + 10 : x + bw - 10; g.font = 'bold 14.5px sans-serif'; g.fillStyle = '#f5ecd0'; g.fillText(txt, tx, 53); g.font = '12.5px sans-serif'; g.fillStyle = '#b9c0c8'; g.fillText(sub, tx, 70); });
-  if (V.banner) { const k = V.banner.age, a = k < 0.3 ? k / 0.3 : k > 2.3 ? (2.8 - k) / 0.5 : 1; g.globalAlpha = clamp(a, 0, 1); g.fillStyle = 'rgba(10,12,16,.82)'; g.fillRect(W / 2 - 200, H - 50, 400, 32); g.fillStyle = V.banner.side === 'A' ? '#ffb89c' : '#a8d0ff'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center'; g.fillText(`${V.banner.icon || ''} ${V.banner.text}`, W / 2, H - 33); g.globalAlpha = 1; }
+  if (V.banner && !b.modo) { const k = V.banner.age, a = k < 0.3 ? k / 0.3 : k > 2.3 ? (2.8 - k) / 0.5 : 1; g.globalAlpha = clamp(a, 0, 1); g.fillStyle = 'rgba(10,12,16,.82)'; g.fillRect(W / 2 - 200, H - 50, 400, 32); g.fillStyle = V.banner.side === 'A' ? '#ffb89c' : '#a8d0ff'; g.font = 'bold 17px sans-serif'; g.textAlign = 'center'; g.fillText(`${V.banner.icon || ''} ${V.banner.text}`, W / 2, H - 33); g.globalAlpha = 1; }
   { const hint = V.draw && PLANS[V.draw.k] ? `${PLANS[V.draw.k].ic} ${PLANS[V.draw.k].hint}  (Esc cancela)` : V.tool ? 'Haz clic en tu zona para construir (Esc cancela)' : V.garr ? '🏰 Elige un bloque tuyo y haz clic en un fuerte' : ''; if (hint) { g.font = 'bold 13px sans-serif'; const w = g.measureText(hint).width + 24; g.fillStyle = 'rgba(10,12,16,.9)'; g.fillRect(W / 2 - w / 2, H - 30, w, 24); g.strokeStyle = '#ffd37a'; g.lineWidth = 1; g.strokeRect(W / 2 - w / 2, H - 30, w, 24); g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.fillText(hint, W / 2, H - 18); } }
   // ficha del bloque bajo el ratón
-  const h = V.hover; if (h) {
+  const h = b.modo ? null : V.hover; if (h) {
     const orgF = clamp(h.d.o / DIVS[h.d.t].org, 0, 1), mor = h.mm !== undefined ? h.mm : typeof armyMor === 'function' ? armyMor(h.a) : 0.8, gen = h.a.gen || {name: '—', lvl: 1};
     const lines2 = [`${DIVS[h.d.t].icon} ${BV_KIND[h.type] || DIVS[h.d.t].name} · ${G.C[h.tag].name}`, `${h.a.name} · Gral. ${gen.name} (nv. ${gen.lvl})`, `Fuerza ${Math.round(clamp(h.d.s, 0, 1) * 100)}% · ${fmtN(clamp(h.d.s, 0, 1) * MEN_PER_DIV, 0)} hombres`, `Organización ${Math.round(orgF * 100)}% · Moral ${Math.round(mor * 100)}%${h.brk > 0 ? ' (¡rota!)' : h.wav ? ' (vacilante)' : ''}`, `Orden: ${BV_STATUS[h.mode] || h.mode}${bvOrder(h) ? ' · ' + ORDERS[bvOrder(h).k].icon + ' ' + ORDERS[bvOrder(h).k].name : ''}`, `Terreno: ${h.terr && h.terr.water ? 'vadeando el río (muy lento)' : h.terr && h.terr.cover ? 'entre los árboles (cobertura)' : h.terr && h.terr.hill ? 'en la colina' : 'campo abierto'}`];
     g.font = '13px sans-serif'; const w = Math.max(...lines2.map(t => g.measureText(t).width)) + 20, hh = lines2.length * 17 + 14; const cz = V.cam.z, shx = ((h.x - V.cam.x) * cz + BV_W / 2) / 2, shy = ((h.y - V.cam.y) * cz + BV_H / 2) / 2; let x = clamp(shx + 36 * Math.min(cz, 1.5), 6, W - w - 6), y = clamp(shy - hh / 2, 40, H - hh - 6);
@@ -21257,7 +21257,7 @@ const FORT_MAX = 2, FORT_GUN_COST = {wood: 1, mat: 1.5, powder: 1.5}, FORT_CAP_D
 const fmtCost = c => Object.keys(c).map(k => RES_INFO[k].ic + c[k]).join(' ');
 const tacCan = (ids, cost) => { const t = sideRes(ids).t; return Object.keys(cost).every(k => t[k] >= cost[k] - 1e-6); };
 const sideIds = (b, s) => s === 'A' ? b.A : b.B;
-const playerSide = b => b.A0 === G.player ? 'A' : b.B0 === G.player ? 'B' : null;
+const playerSide = b => b.modo && b.prepDone ? null : b.A0 === G.player ? 'A' : b.B0 === G.player ? 'B' : null;       // en el Modo Batalla nadie manda tropas: ambos bandos los dirige la IA (jefes)
 const tacLineBase = (b, side) => BV_W / 2 - (side === 'A' ? 1 : -1) * 36 * BV_K;
 /* ---------- fuertes ---------- */
 function tacAddFort(b, side, kind, x, y, rot) {
@@ -21362,9 +21362,9 @@ battleDay = function (b) {
   if (!b.tacInit) {
     b.tacInit = true; b.forts = b.forts || []; b.tac = {A: {att: 0, def: 0}, B: {att: 0, def: 0}};
     const sgz = typeof siegeAt === 'function' ? siegeAt(b.prov) : null, siegeB = !!(sgz && sgz.assaulting), pf = Math.max(G.P[b.prov] && G.P[b.prov].fort || 0, siegeB ? 1 : 0); if (pf > 0) { const defSide = b.att === 'A' ? 'B' : 'A', K = FORT_KINDS.fort, dir = defSide === 'A' ? 1 : -1, f = tacAddFort(b, defSide, 'fort', BV_W / 2 - dir * (112 + 12), BV_H / 2); f.hpMax = f.hp = K.hp * (siegeB ? 0.3 + sgz.walls / 100 * 1.1 : 0.6 + 0.4 * pf); f.guns = Math.min(4, pf + (siegeB ? 1 : 0)); f.lvl = pf; if (siegeB) { b.siege = true; f.siege = true; } }
-    const ps = playerSide(b);
+    const ps = b.modo ? null : playerSide(b);
     ['A', 'B'].forEach(s => { if (s !== ps) tacAiFortify(b, s); });
-    if (ps) {
+    if (ps || b.modo) {
       b.prep = true; b.prepT = G.date.t;
       if (!UI.battle) { UI.battle = b.id; if (typeof renderBattlePanel === 'function') renderBattlePanel(); }
       notify('war', `Preparación de la batalla de ${battleTitle(b)}: despliega tus tropas y levanta fuertes antes de comenzar.`, b.state);
@@ -21563,7 +21563,7 @@ Object.assign(ACT, {
   tacgun: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; const f = (b.forts || []).find(x => x.id === V.selFort); if (!f) { toast('⚠️', 'Selecciona primero una obra (clic sobre ella).'); return; } const r = tacAddGun(b, f); if (!r.ok) toast('⚠️', r.msg); renderBattlePanel(); },
   tacgar: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; V.garr = !V.garr; V.tool = null; V.draw = null; if (V.garr) toast('🏰', 'Selecciona un bloque tuyo y haz clic en un fuerte para guarnecerlo.'); renderBattlePanel(); },
   tacdel: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; const f = (b.forts || []).find(x => x.id === V.selFort); if (!f) { toast('⚠️', 'Selecciona primero una obra.'); return; } const r = tacDelFort(b, f); if (!r.ok) toast('⚠️', r.msg); V.selFort = null; renderBattlePanel(); },
-  tacstart: () => { const b = G.battles.find(x => x.id === UI.battle); if (!b || !b.prep) return; const V = R.bviz; if (V) { V.tool = null; V.dragBlk = null; V.selFort = null; } tacApplyPrep(b); const ps = playerSide(b), pb = b.pb[ps]; toast('⚔️', `¡Comienza la batalla! Preparación: ataque ${((pb.att + pb.fortAtt) * 100).toFixed(0)}% · defensa ${((pb.def + Math.min(FORT_CAP_DEF, pb.fortDef)) * 100).toFixed(0)}%.`); R.bvPrevPause = false; G.paused = false; UI.tactPaused = false; renderBattlePanel(); },
+  tacstart: () => { const b = G.battles.find(x => x.id === UI.battle); if (!b || !b.prep) return; const V = R.bviz; if (V) { V.tool = null; V.dragBlk = null; V.selFort = null; } tacApplyPrep(b); const ps = playerSide(b) || (b.A0 === G.player ? 'A' : 'B'), pb = b.pb[ps]; toast('⚔️', `¡Comienza la batalla! Preparación: ataque ${((pb.att + pb.fortAtt) * 100).toFixed(0)}% · defensa ${((pb.def + Math.min(FORT_CAP_DEF, pb.fortDef)) * 100).toFixed(0)}%.`); R.bvPrevPause = false; G.paused = false; UI.tactPaused = false; renderBattlePanel(); },
   tacplan: d => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !V.sel || !b || b.ended || V.replay) return; if (V.sel.side !== playerSide(b)) return; V.tool = null;
     if (d.k === 'clear') { delete V.sel.d.plan; V.sel.skey = ''; V.draw = null; toast('🎯', 'Plan cancelado.'); } else if (d.k === 'fix') { const dr = V.draw; if (dr && dr.pts.length) { tacSetPlan(V, {k: dr.k, pts: dr.pts.slice()}); bvBanner(V, `${PLANS[dr.k].ic} ${PLANS[dr.k].n}: ${V.sel.a.name}`, V.sel.side, ''); } V.draw = null; }
     else if (PLANS[d.k]) { V.draw = V.draw && V.draw.k === d.k ? null : {k: d.k, pts: []}; if (V.draw) toast(PLANS[d.k].ic, PLANS[d.k].hint); }
@@ -21800,7 +21800,7 @@ window.addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') &
 /* ---------- ciclo diario: reservas, cañones del fuerte y compromiso de la IA ---------- */
 const _battleDay2 = battleDay;
 battleDay = function (b) {
-  if (!b.cmInit) { b.cmInit = true; const ps = playerSide(b); ['A', 'B'].forEach(s => { if (s !== ps) tacAiCommit(b, s); }); }
+  if (!b.cmInit) { b.cmInit = true; const ps = b.modo ? null : playerSide(b); ['A', 'B'].forEach(s => { if (s !== ps) tacAiCommit(b, s); }); }
   const was = b.prep; _battleDay2(b); if (was || b.ended || !G.battles.includes(b)) return;
   tacFortDay(b); tacAiReinforce(b);
 };
@@ -22217,7 +22217,7 @@ function bvSync(V, b) {
     const s = clamp(blk.d.s, 0, 1), kinds = blk.type === 'art' ? [['gun', 3], ['crew', 3]] : [['sol', blk.F.n]];
     kinds.forEach(([kd, tot]) => { const want = s > 0.02 ? Math.max(1, Math.ceil(tot * s - 1e-6)) : 0; const al = blk.figs.filter(f => f.kind === kd && f.alive); for (let n = al.length; n > want; n--) { const cand = blk.figs.filter(f => f.kind === kd && f.alive); bvKill(V, blk, cand[Math.floor(Math.random() * cand.length)]); } });
   });
-  { const ps0 = playerSide(b); if (typeof tacAiDeploy === 'function') ['A', 'B'].forEach(s => { if (s !== ps0) tacAiDeploy(V, b, s); }); }
+  { const ps0 = b.modo ? null : playerSide(b); if (typeof tacAiDeploy === 'function') ['A', 'B'].forEach(s => { if (s !== ps0) tacAiDeploy(V, b, s); }); }
   V.blocks.forEach((blk, d) => { if (!seen.has(d)) { if (d.out && d.s > 0.02) { V.blocks.delete(d); return; } blk.figs.forEach(f => { if (f.alive && !f.flee) bvFlee(V, blk, f, 1.2); }); blk.mode = 'rout'; V.ghosts.push(blk); V.blocks.delete(d); } });
 }
 /* ---------- estrategia y línea por cuerpo ---------- */
@@ -32920,6 +32920,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     else if (E) _b3o.tread = 0;
     if (!tank && !cav && !dyingK && typeof b3Free === 'function') { const o = b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2); if (o) { x = o.x; z = o.z; y = b3H(tf, x, z); yaw = o.yaw; clip = o.clip; if ('start' in o) _b3o.start = o.start; } }          // movimiento libre cerca de la cámara (soldado3d_ctrl.js)
     if (cav && typeof b3V3CavRs === 'function') b3V3CavRs(clip, tU, h1);
+    if (cav && SOLD.on && !dyingK && typeof msCavFig === 'function') { const o = msCavFig(blk, f, j, x, z, yaw, clip, tU); if (o) { clip = o.clip; _b3o.start = o.start; } }
     st2.add(d3(x, y, z), x, y, z, yaw, tank ? B3_S * 1.1 : B3_S, tag, clip, _b3o); b3Sh(S, x, y, z, tank ? 3.4 : cav ? 2.0 : 1.05);
   }
 }
@@ -33140,7 +33141,7 @@ b3Pan = function (dx, dy, h) { if (SOLD.on && SOLD.ctrl) { SOLD.lookDx = (SOLD.l
 const _b3FrameS = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
   _b3FrameS(V, b, g, lines, all); if (!SOLD.on) return; const blk = soldBlock(V); if (!blk) return; const sl = soldSlots(blk), n = sl.findIndex(p => p[0] === SOLD.fi && p[1] === SOLD.j) + 1;
-  g.save(); g.textAlign = 'center'; g.fillStyle = 'rgba(8,12,16,.72)'; g.fillRect(BV_W / 2 - 420, 52, 840, 36); g.fillStyle = '#f2e6bf'; g.font = '600 20px sans-serif';
+  g.save(); if (G.bmode) { g.restore(); return; } g.textAlign = 'center'; g.fillStyle = 'rgba(8,12,16,.72)'; g.fillRect(BV_W / 2 - 420, 52, 840, 36); g.fillStyle = '#f2e6bf'; g.font = '600 20px sans-serif';
   g.fillText(`🪖 ${SOLD.fp ? 'Primera' : 'Tercera'} persona · soldado ${n || '—'}/${sl.length} · ${blk.a ? blk.a.name : ''} (${G.C[blk.tag] ? G.C[blk.tag].name : ''}) · ${blk.mode || ''}`, BV_W / 2, 77);
   g.font = '16px sans-serif'; g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 860, 26); g.fillStyle = '#d9d2bc'; g.textAlign = 'left'; g.fillText('Q/E: otro soldado · R: otro regimiento · V: 1.ª/3.ª persona · arrastrar: mirar · rueda: distancia · Esc o X: salir', 14, BV_H - 44);
   if (SOLD.fp) { g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(BV_W / 2 - 10, BV_H / 2); g.lineTo(BV_W / 2 - 3, BV_H / 2); g.moveTo(BV_W / 2 + 3, BV_H / 2); g.lineTo(BV_W / 2 + 10, BV_H / 2); g.moveTo(BV_W / 2, BV_H / 2 - 10); g.lineTo(BV_W / 2, BV_H / 2 - 3); g.moveTo(BV_W / 2, BV_H / 2 + 3); g.lineTo(BV_W / 2, BV_H / 2 + 10); g.stroke(); }
@@ -33633,10 +33634,10 @@ function ctrlExit(why) {
 function ctrlRay(S, O, D, maxT) {
   const V = R.bviz; let best = null;
   SOLD.vis.forEach((p, key) => {
-    if (V.kmap && V.kmap[key]) return; const gy = b3H(S.tf, p.x, p.z), ay = gy + 0.15, L = 2.75;
+    if (V.kmap && V.kmap[key] || V.cavDown && V.cavDown[key]) return; const gy = b3H(S.tf, p.x, p.z), ay = gy + 0.15, L = p.cav ? 3.1 : 2.75;
     const wx = O.x - p.x, wy = O.y - ay, wz = O.z - p.z, b = D.y, d = D.x * wx + D.y * wy + D.z * wz, e = wy, den = 1 - b * b; if (den < 1e-4) return;
     let t = (b * e - d) / den, sS = (e - b * d) / den; sS = clamp(sS, 0, L); t = D.x * (p.x - O.x) + D.y * (ay + sS - O.y) + D.z * (p.z - O.z); if (t < 1 || t > maxT) return;
-    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > 0.85 + Math.min(1.5, t * 0.014)) return;
+    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > (p.cav ? 1.6 : 0.85) + Math.min(1.5, t * 0.014)) return;
     if (best && t >= best.t) return;
     for (let u = 6; u < t; u += 6) { if (b3H(S.tf, O.x + D.x * u, O.z + D.z * u) > O.y + D.y * u) return; }          // el terreno tapa el disparo
     best = {t, p, key, head: sS > 2.0, ay: ay + sS};
@@ -33749,12 +33750,12 @@ window.addEventListener('blur', () => { try { document.exitPointerLock(); } catc
 const _b3FrameC = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
   _b3FrameC(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c) return; const blk = soldBlock(V); const rel = CTRL_RELOAD[t3Era()] || 1.6, tU = performance.now() / 1000;
-  g.save(); g.textAlign = 'left'; g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W - 380, BV_H - 150, 370, 128); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.fillText(c.dead ? '💀 Has caído' : '🎮 Control del soldado', BV_W - 368, BV_H - 124);
+  g.save(); g.textAlign = 'left'; if (!G.bmode) { g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W - 380, BV_H - 150, 370, 128); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.fillText(c.dead ? '💀 Has caído' : '🎮 Control del soldado', BV_W - 368, BV_H - 124);
   g.font = '16px sans-serif'; g.fillStyle = '#d9d2bc'; g.fillText(`🎯 Impactos ${c.hits} · bajas ${c.kills} · disparos ${c.shots}${V.heroHits >= HERO_CAP ? ' (tope)' : ''}`, BV_W - 368, BV_H - 98);
   g.fillText(`${c.kneel ? '🧎 De rodillas' : c.run ? '🏃 Corriendo' : '🚶 En pie'}${c.flag ? ' · 🚩 Abanderado' : ''} · combate ×${(V.ts === undefined ? 1 : V.ts)}`, BV_W - 368, BV_H - 74);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(BV_W - 368, BV_H - 58, 346, 10); g.fillStyle = c.cd > 0 ? '#c9a45c' : '#79c35a'; g.fillRect(BV_W - 368, BV_H - 58, 346 * (1 - c.cd / rel), 10);
   if (blk && blk.mm !== undefined) { g.fillStyle = '#d9d2bc'; g.font = '14px sans-serif'; g.fillText(`Moral del regimiento ${Math.round(blk.mm * 100)} %`, BV_W - 368, BV_H - 34); }
-  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '16px sans-serif'; g.fillText(document.pointerLockElement ? 'Ratón: apuntar · clic: disparar · clic dcho.: mira · WASD · Mayús: correr · Z: rodillas · F: estandarte · V: vista · Tab: observar · Esc: soltar ratón' : 'Haz clic en el campo para capturar el ratón (o arrastra para mirar) · Espacio: disparar · WASD · Z · F · Tab: observar', 14, BV_H - 44);
+  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '16px sans-serif'; g.fillText(document.pointerLockElement ? 'Ratón: apuntar · clic: disparar · clic dcho.: mira · WASD · Mayús: correr · Z: rodillas · F: estandarte · V: vista · Tab: observar · Esc: soltar ratón' : 'Haz clic en el campo para capturar el ratón (o arrastra para mirar) · Espacio: disparar · WASD · Z · F · Tab: observar', 14, BV_H - 44); }
   if (c.hurt && tU - c.hurt.t < 1.2) { const rel = c.hurt.ang - c.cyaw, R0 = 330, k = 1 - (tU - c.hurt.t) / 1.2; g.save(); g.translate(BV_W / 2 + Math.sin(rel) * R0, BV_H / 2 - Math.cos(rel) * R0 * 0.8); g.rotate(rel); g.fillStyle = c.hurt.blk ? `rgba(255,220,120,${0.55 * k})` : `rgba(255,50,40,${0.8 * k})`; g.beginPath(); g.moveTo(0, -26); g.lineTo(-22, 20); g.lineTo(22, 20); g.closePath(); g.fill(); g.restore(); }
   if (tU - (c.coverT || -9) < 1.4) { g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W / 2 - 190, BV_H - 210, 380, 30); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.textAlign = 'center'; g.fillText('🛡️ La cobertura detiene el disparo', BV_W / 2, BV_H - 189); g.textAlign = 'left'; }
   if (!c.dead && typeof PUL === 'undefined') { const cx = BV_W / 2, cy = BV_H / 2, hit = tU - c.hitT < 0.25, gap = c.ads ? 4 : 9 + (c.mv ? 6 : 0); g.strokeStyle = hit ? '#ff5a4a' : 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * gap, cy + dy * gap); g.lineTo(cx + dx * (gap + 9), cy + dy * (gap + 9)); }); g.stroke(); if (hit) { g.beginPath(); g.moveTo(cx - 11, cy - 11); g.lineTo(cx + 11, cy + 11); g.moveTo(cx + 11, cy - 11); g.lineTo(cx - 11, cy + 11); g.stroke(); } }
@@ -33798,7 +33799,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   // ---- amenaza ----
   const pc = SOLD.ctrl && !SOLD.ctrl.dead ? SOLD.ctrl : null; let thr = null, vsPlayer = false, dT = 0;
   const px = x + s.ox, pz = z + s.oz;
-  const po = (blk._po && blk.id === SOLD.bid && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : '';                  // orden del jugador a su pelotón (rueda de órdenes)
+  const po = (blk._po && (blk.id === SOLD.bid || blk._jf) && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : '';                  // orden del jugador a su pelotón (rueda de órdenes)
   if (enemy && pc) { const dd = Math.hypot(pc.x - px, pc.z - pz); if (dd < 150) { thr = {x: pc.x, z: pc.z}; vsPlayer = true; dT = dd; } }
   if (!thr && blk.foe && blk.foe.role !== 'reserve' && (mode === 'fire' || mode === 'skirmish' || mode === 'hold' || mode === 'advance')) { const dd = Math.hypot(blk.foe.x - px, blk.foe.y - pz); if (dd < 190) { thr = {x: blk.foe.x, z: blk.foe.y}; dT = dd; } }
   if (!thr && po === 'avanzar' && blk.foe && Math.hypot(blk.foe.x - px, blk.foe.y - pz) < 420) thr = {x: blk.foe.x, z: blk.foe.y}, dT = Math.hypot(blk.foe.x - px, blk.foe.y - pz);
@@ -34178,7 +34179,7 @@ b3Frame = function (V, b, g, lines, all) {
   const bar = (x, y, w, k, col) => { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x, y, w, 8); g.fillStyle = col; g.fillRect(x, y, w * clamp(k, 0, 1), 8); };
   g.font = '12px sans-serif'; g.fillStyle = '#f2e6bf'; g.fillText('SALUD', px + 10, py - 36); g.fillText('ALIENTO', px + 10, py - 22); if (c.ads) g.fillText('MIRA', px + 10, py - 8);
   bar(px + 76, py - 44, 284, c.hp, c.hp > 0.6 ? '#79c35a' : c.hp > 0.3 ? '#e0a53a' : '#e0503a'); bar(px + 76, py - 30, 284, c.stam, '#6aa7d8'); if (c.ads) bar(px + 76, py - 16, 284, c.steady || 0, '#c9a45c');
-  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText('Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · V: vista · U: hombro · Q: órdenes · O: ajustes · Tab: observar', 14, BV_H - 44);
+  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, G.bmode ? 880 : 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '15px sans-serif'; g.fillText(G.bmode ? 'Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · V: vista · O: ajustes' : 'Ratón: apuntar · clic: disparar · dcho.: mira · WASD · Mayús: correr · Z: rodillas · X: tumbarse · R: recargar · G: granada · B: bayoneta · E: golpear · H: vendarte · F: estandarte · V: vista · U: hombro · Q: órdenes · O: ajustes · Tab: observar', 14, BV_H - 44);
   // visión: enrojecimiento al estar herido y destello al recibir un impacto
   const w = clamp((0.65 - c.hp) / 0.65, 0, 1), flash = clamp(1 - (tU - (c.hurtFx || -9)) / 0.7, 0, 1);
   if (w > 0 || flash > 0) { const grd = g.createRadialGradient(BV_W / 2, BV_H / 2, 180, BV_W / 2, BV_H / 2, BV_W * 0.6); grd.addColorStop(0, 'rgba(120,0,0,0)'); grd.addColorStop(1, `rgba(120,0,0,${Math.min(0.75, w * 0.6 + flash * 0.4)})`); g.fillStyle = grd; g.fillRect(0, 0, BV_W, BV_H); }
@@ -34680,7 +34681,7 @@ function b3V3Order(i) {
 document.addEventListener('keydown', e => {
   if (!SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
   const k = e.key.toLowerCase();
-  if (k === 'q') { B3W.open = !B3W.open; e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (k === 'q') { if (G.bmode) { e.stopImmediatePropagation(); e.preventDefault(); return; } B3W.open = !B3W.open; e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (B3W.open && /^[1-8]$/.test(k)) { b3V3Order(+k - 1); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (B3W.open && k === 'escape') { B3W.open = false; e.stopImmediatePropagation(); }
 }, true);
@@ -36183,7 +36184,7 @@ function b3V3HudN1(g, V) {
   // ficha del soldado al que miras (amigo o enemigo, a menos de 60 u y dentro de ±7°)
   { let best = null, bd = 1e9; SR2.all.forEach((p, k) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 60 || d < 1.5) return; let da = Math.atan2(dz, dx) - c.cyaw; da = Math.abs(((da + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (da > 0.12) return; const sc = d * (1 + da * 8); if (sc < bd) { bd = sc; best = {k, p, d}; } });
     if (!best) SOLD.visNew && SOLD.vis && SOLD.vis.forEach((p, k) => { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 60 || d < 1.5) return; let da = Math.atan2(dz, dx) - c.cyaw; da = Math.abs(((da + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (da > 0.12) return; if (d < bd) { bd = d; best = {k, p: {x: p.x, z: p.z, side: p.blk && p.blk.side, blk: p.blk}, d}; } });
-    if (best && (best.p.side === blk.side || !c.ads)) { const mine = best.p.side === blk.side, r = V.roster && V.roster.get(best.k), x = BV_W / 2 + 250, y = BV_H / 2 + 20; g.save(); g.translate(x, y); g.scale(1.5, 1.5); g.translate(-x, -y);
+    if (best && (best.p.side === blk.side || (!c.ads && !G.bmode))) { const mine = best.p.side === blk.side, r = V.roster && V.roster.get(best.k), x = BV_W / 2 + 250, y = BV_H / 2 + 20; g.save(); g.translate(x, y); g.scale(1.5, 1.5); g.translate(-x, -y);
       g.fillStyle = 'rgba(12,18,26,.8)'; g.fillRect(x - 118, y, 236, r && mine ? 50 : 36); g.strokeStyle = mine ? 'rgba(111,174,116,.8)' : 'rgba(227,116,108,.8)'; g.strokeRect(x - 118, y, 236, r && mine ? 50 : 36); g.textAlign = 'center'; g.fillStyle = mine ? '#9fd6a4' : '#ff9a8c'; g.font = '700 14px serif';
       g.fillText(mine && r ? `${r.rank} ${r.name}` : mine ? 'Camarada' : 'Enemigo', x, y + 17); g.fillStyle = '#c8b890'; g.font = '12px sans-serif'; g.fillText(`${Math.round(best.d * 0.6)} m${mine && r ? ` · ${r.ammo} cartuchos · moral ${Math.round(r.mor * 100)}%` : ''}`, x, y + (r && mine ? 34 : 31)); if (r && mine) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x - 100, y + 40, 200, 4); g.fillStyle = r.mor > 0.5 ? '#6fae74' : '#e3746c'; g.fillRect(x - 100, y + 40, 200 * r.mor, 4); } g.restore(); } }
   g.restore();
@@ -36432,7 +36433,7 @@ function bmGo(cfg) {
   try { battleDay(r.b); } catch (e) { console.warn('preparación', e); }                      // abre la fase de preparación (despliegue libre) con la IA ya fortificada
   BM.on = true; BM.cfg = cfg; document.body.classList.add('bmode'); const ov = document.getElementById('bmov'); if (ov) ov.remove();
   G.paused = false; UI.speed = Math.max(UI.speed || 1, 1); UI.battle = r.b.id; R.bv3d = true; R.b3Dead = false; try { renderBattlePanel(); } catch (e) { console.warn(e); }
-  toast('⚔️', `Modo Batalla: ${G.C[cfg.A].name} contra ${G.C[cfg.B].name}. ${r.b.plan[cfg.att === 'B' ? 'A' : 'B'] ? '' : ''}Despliega tus tropas y pulsa «Comenzar».`);
+  toast('⚔️', `Modo Batalla: ${G.C[cfg.A].name} contra ${G.C[cfg.B].name}. ${r.b.plan[cfg.att === 'B' ? 'A' : 'B'] ? '' : ''}Pulsa «Tomar el control y combatir» para entrar en la piel de un soldado.`);
   try { bmIntel(r.b); } catch (e) { }
 }
 function bmIntel(b) { const e = b.plan[b.A0 === G.player ? 'B' : 'A']; if (e) setTimeout(() => toast('🧭', 'Inteligencia: ' + e.text), 1200); }
@@ -36498,7 +36499,7 @@ function bmRender() {
   const ov = document.getElementById('bmov'); if (!ov) return; const c = BM.cfg, tags = G.tags.filter(t => G.C[t].states.length).sort((a, b) => G.C[a].name.localeCompare(G.C[b].name));
   const opt = (sel) => tags.map(t => `<option value="${t}" ${t === sel ? 'selected' : ''}>${G.C[t].name}</option>`).join(''), seg = (k, items, cur) => `<div class="seg">${items.map(([v, n, tip]) => `<button class="${cur === v ? 'on' : ''}" data-act="bmset" data-k="${k}" data-v="${v}" ${tip ? `data-tip="${escA(tip)}"` : ''}>${n}</button>`).join('')}</div>`;
   const tmp = {id: 0}; let prev = '';
-  ov.innerHTML = `<div class="bm-box"><h2>⚔️ Modo Batalla</h2><p class="bm-sub">Una batalla campal, de principio a fin, sin campaña. El enemigo no huye: se pelea hasta que un ejército queda deshecho.</p>
+  ov.innerHTML = `<div class="bm-box"><h2>⚔️ Modo Batalla</h2><p class="bm-sub">Una batalla campal vivida como un soldado más, sin campaña. Los jefes dirigen a los ejércitos; tú combates. El enemigo no huye: se pelea hasta el final.</p>
    <div class="bm-esc">${BM.esc.map(e => `<button class="bm-card ${c.esc === e.id ? 'on' : ''}" data-act="bmesc" data-id="${e.id}"><b>${e.nom}</b><span>${e.txt}</span></button>`).join('')}<button class="bm-card" data-act="bmrand"><b>🎲 Aleatoria</b><span>Dos países, época, terreno y tamaño al azar.</span></button></div>
    <div class="bm-cols">
     <div class="bm-f"><small>Tu ejército (bando A)</small><select data-act="bmsel" data-k="A">${opt(c.A)}</select></div>
@@ -36508,7 +36509,6 @@ function bmRender() {
     <div class="bm-f"><small>Terreno</small>${seg('ter', Object.keys(BM.terrenos).map(k => [k, BM.terrenos[k].nom]), c.ter)}</div>
     <div class="bm-f"><small>Quién ataca</small>${seg('att', [['A', 'Yo'], ['B', 'El enemigo'], ['azar', 'Al azar']], c.att)}</div>
     <div class="bm-f"><small>Instrucción de las tropas</small>${seg('tr', [[0.25, 'Reclutas'], [0.5, 'Regulares'], [0.75, 'Veteranos'], [0.95, 'Élite']], c.tr)}</div>
-    <div class="bm-f"><small>Mando</small>${seg('real', [[false, 'Inmediato', 'Las órdenes se ejecutan al instante'], [true, 'Cadena de mando', 'Las órdenes llegan por mensajeros y tardan']], c.real)}</div>
    </div>
    <div class="bm-intel" id="bm-intel">${bmIntelHtml()}</div>
    <div class="bm-btns"><button class="primary big" data-act="bmgo">⚔️ ¡A la batalla!</button><button data-act="bmmanual">📖 Manual de batalla</button><button data-act="bmquit">⬅ Volver</button></div></div>`;
@@ -36533,8 +36533,8 @@ Object.assign(ACT, {
 BM.manual = [
   ['Qué es el Modo Batalla', `<p>Una batalla campal independiente de la campaña: eliges bandos, época, terreno y tamaño (o un escenario histórico) y combates de principio a fin. El mundo queda congelado: no hay economía ni diplomacia, solo el campo.</p><p>La batalla es <b>continua</b>: despliegue, fuego de artillería, avance, combate decisivo, ruptura y persecución. No hay retirada: se pelea hasta que un ejército queda deshecho.</p>`],
   ['Constructor y escenarios', `<p><b>Escenarios históricos</b>: Waterloo (1815), Borodinó (1812), Solferino (1859), Gettysburg (1863), Königgrätz (1866), Sedán (1870), Verdún (1916), Stalingrado (1942) y Normandía (1944). Cada uno fija época, bandos, terreno, tamaño y quién ataca. Si el mundo no tiene los países originales se sustituyen por los más cercanos.</p><p><b>Aleatoria</b>: sortea países, época, terreno, tamaño e instrucción. <b>Tamaño</b>: pequeña (6 divisiones), media (2 cuerpos de 10) o campal (4 cuerpos de 8).</p>`],
-  ['Estado Mayor y mando', `<p>Cada bando genera un plan de batalla (asalto frontal, flanqueo, posición defensiva, cañoneo y asalto, hostigamiento o carga masiva) a partir de las fuerzas, el terreno y la doctrina, con un ala principal y una reserva. El del enemigo se ve como <i>inteligencia estimada</i>.</p><p><b>Mando</b>: inmediato o por cadena de mando con mensajeros (las órdenes tardan en llegar).</p>`],
-  ['Controlar unidades', `<p><b>Mando (cámara alta)</b>: selecciona un cuerpo o regimiento y dale órdenes (avanzar, cargar, mantener, flanquear, objetivo) y plan dibujado.<br><b>Soldado</b>: «Ver como soldado» y «Tomar el control» (WASD, ratón, Z rodillas, X cuerpo a tierra, R recargar). <b>Q</b> abre la rueda de órdenes a tu pelotón (1–8).<br><b>M</b> minimapa · <b>F10</b> pantalla completa.</p>`],
+  ['Los jefes y el mando', `<p>Tú no das órdenes de ejército: eres un <b>soldado raso</b>. Cada bando genera un plan de batalla (asalto frontal, flanqueo, posición defensiva, cañoneo y asalto, hostigamiento o carga masiva) a partir de las fuerzas, el terreno y la doctrina. Después, <b>el jefe de cada bando</b> reevalúa a sus regimientos cada pocos segundos y decide: <i>relevar</i> a un regimiento quebrado con la reserva, <i>asaltar</i> con la bayoneta cuando hay superioridad local, <i>cambiar de posición</i> a mejor terreno si defiende en inferioridad, <i>envolver</i> el flanco enemigo, <i>apoyar</i> al vecino desbordado y lanzar la <i>caballería</i> contra la artillería sin protección o la infantería desorganizada.</p><p>Tu <b>teniente</b> es el jefe visible de tu pelotón: marca las órdenes con gestos y voces y se adelanta a la línea al avanzar. Cada soldado las cumple a su manera (se cubre, avanza por saltos, dispara cuando puede). El panel de abajo a la izquierda muestra la orden en vigor.</p>`],
+  ['Cómo se juega', `<p>El botón <b>⚔️ Tomar el control y combatir</b> empieza la batalla y te pone en primera persona en un soldado de primera línea. <b>WASD</b> mover, <b>ratón</b> apuntar, <b>clic</b> disparar, <b>clic derecho</b> mirar con precisión, <b>Mayús</b> correr, <b>Z</b> rodillas, <b>X</b> cuerpo a tierra, <b>R</b> recargar, <b>G</b> granada, <b>B</b> bayoneta, <b>V</b> primera/tercera persona, <b>O</b> ajustes. <b>M</b> minimapa · <b>F10</b> pantalla completa.</p><p><b>Si caes</b>, pasas al instante a otro soldado de tu bando y sigues la batalla. Si ya no queda ninguno, la batalla termina. El resultado se decide por el conjunto del campo: tu fuego y tus bajas cuentan, pero ganan los ejércitos.</p>`],
   ['Infantería', `<p>Línea, columna y cuadro. En avancarga las líneas disparan a la voz del oficial, por mitades; el mosquete liso es eficaz a unos 100 m y falla 1 de cada 8 con chispa. Con fusil rayado y retrocarga el alcance y la cadencia suben, y la columna cerrada se paga con bajas. Escaramuzadores adelantados, abanderado con la bandera del regimiento y moral individual.</p>`],
   ['Caballería', `<p>Aires reales: paso, trote, galope y carga. La carga contra infantería firme se rompe antes del contacto; contra infantería en línea sin apoyo o contra artillería es decisiva. Persigue a las tropas rotas. Tipos: húsar, lancero, dragón y coracero.</p>`],
   ['Artillería', `<p>Piezas por época con dotación completa: escobillar, cargar, atacar, cebar, apuntar y dar fuego. Bala redonda (rebota y mata a su paso), metralla a corta distancia y obús. Contrabatería y humo que tapa la visión. Al marchar va enganchada con el avantrén.</p>`],
@@ -36676,6 +36676,227 @@ function pulPanel() {
   el.querySelectorAll('[data-pul]').forEach(i => i.addEventListener('input', () => { const k = i.dataset.pul; PUL.cfg[k] = i.type === 'checkbox' ? i.checked : +i.value; const sp = document.getElementById('v_' + k); if (sp) sp.textContent = k === 'sens' ? (PUL.cfg[k] * 1000).toFixed(1) : (k === 'sensAds' || k === 'bobFp') ? Math.round(PUL.cfg[k] * 100) + '%' : PUL.cfg[k] + '°'; pulSave(); if (k === 'fp' && SOLD.ctrl) SOLD.fp = !!PUL.cfg.fp; }));
   document.getElementById('pulok').onclick = () => pulPanel();
 }
+
+/* ===== MODO BATALLA = JUEGO DE UN SOLO SOLDADO =====
+   En el Modo Batalla (el de un solo combate, sin controlar el país) el jugador ya no manda regimientos ni elige tácticas: se mete en la piel de un
+   soldado raso. Un solo botón, «Tomar el control y combatir», empieza la batalla y pone al jugador en primera persona en un soldado de la primera
+   línea. Si cae, pasa al instante a otro soldado de su bando. Las tropas de ambos ejércitos las dirigen sus jefes (jefe_ia.js).
+   Este módulo también arregla el ritmo del campo en este modo: la velocidad visible de cada bloque se limita a velocidades humanas y la
+   animación (paso, trote, galope, carga) se elige por la velocidad real con la que se mueve, no por la velocidad interna de la simulación; y la
+   caballería enemiga recibe los disparos del jugador (cae el jinete y el caballo). */
+const MSOL = {cavDown: null};
+const msInf = V => soldBlocks(V).filter(k => k.tag === G.player && k.type === 'inf' && !k.garr && k.mode !== 'rout' && soldSlots(k).length);
+function msPick(V, near) {
+  const l = msInf(V); if (!l.length) return null;
+  if (near) { l.sort((a, b) => Math.hypot(a.x - near.x, a.y - near.z) - Math.hypot(b.x - near.x, b.y - near.z)); return l[0]; }
+  l.sort((a, b) => b3V3Dist(V, a) - b3V3Dist(V, b)); return l[Math.floor(Math.random() * Math.min(3, l.length))];
+}
+// ---- un solo botón: empieza la batalla y entra en un soldado ----
+function msPlay() {
+  const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!b || !V) return;
+  if (!B3.active || !B3.S) { toast('🧊', 'Espera un momento: el campo 3D se está preparando.'); return; }
+  if (b.prep) ACT.tacstart();
+  G.paused = false; R.bvPrevPause = false; UI.speed = Math.max(UI.speed || 1, 2);
+  const blk = msPick(V); if (!blk) { toast('⚠️', 'No queda ningún soldado de tu bando.'); return; }
+  V.sel = blk; if (!SOLD.on) soldStart(); else { soldSet(blk); }
+  setTimeout(() => { if (SOLD.on && !SOLD.ctrl) ctrlStart(); }, 80);
+  try { if (!document.fullscreenElement && ACT.bvfs) ACT.bvfs(); } catch (e) { }
+  try { renderBattlePanel(); } catch (e) { }
+}
+ACT.bmplay = msPlay;
+// ---- al morir: otro soldado, sin esperas y sin soltar el ratón ----
+const _ctrlExitMSOL = ctrlExit;
+ctrlExit = function (why) {
+  if (why !== 'dead' || !G.bmode) return _ctrlExitMSOL(why);
+  const lock = document.exitPointerLock; document.exitPointerLock = function () { };
+  const c = SOLD.ctrl, last = c ? {x: c.x, z: c.z} : null;
+  try { _ctrlExitMSOL(why); } finally { document.exitPointerLock = lock; }
+  const V = R.bviz; if (!V) return;
+  let blk = soldBlock(V); if (!blk || blk.type !== 'inf' || blk.tag !== G.player || !soldSlots(blk).length) { blk = msPick(V, last); if (blk) soldSet(blk); }
+  if (!blk) { try { soldStop(); } catch (e) { } toast('🏳️', 'Ya no queda ningún soldado de tu bando en pie.'); return; }
+  setTimeout(() => { if (SOLD.on && !SOLD.ctrl) ctrlStart(); }, 60);
+};
+// ---- panel limpio: solo lo útil ----
+const msBar = (b) => {
+  const hint = b.prep ? '<div class="ms-hint">Serás un <b>soldado raso</b> en primera línea. Tu teniente dirige al pelotón y cada soldado lucha por su cuenta; tú decides cómo. Si caes, pasas al siguiente soldado.</div>' : '';
+  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
+  return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
+};
+const _rbpMSOL = renderBattlePanel;
+renderBattlePanel = function () {
+  const r = _rbpMSOL.apply(this, arguments);
+  try { const b = G.battles.find(x => x.id === UI.battle), bar = document.getElementById('bt-cam'); if (G.bmode && b && b.modo && bar) { const h = msBar(b); if (bar._ms !== h || bar.innerHTML !== bar._msIn) { bar._ms = h; bar.innerHTML = h; bar._msIn = bar.innerHTML; } } } catch (e) { }
+  return r;
+};
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `body.bmode #battlepanel{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;z-index:40}
+body.bmode #battlepanel.open{display:flex!important}
+body.bmode #battlepanel .bright,body.bmode #bt-terr,body.bmode #bt-sum,body.bmode .bt-fact,body.bmode #battlepanel .card,body.bmode #bt-orders,body.bmode #bt-strat,body.bmode #bt-log,body.bmode #battlepanel .bhint,body.bmode #battlepanel .bhead .bvplay,body.bmode #battlepanel .bhead .x{display:none!important}
+body.bmode #battlepanel .bhead{flex:0 0 auto;padding:6px 14px}
+body.bmode #battlepanel .bgrid{display:flex!important;flex:1 1 auto;min-height:0;padding:8px 12px 10px;gap:8px}
+body.bmode #battlepanel .bleft{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+body.bmode #bmap{width:auto!important;height:auto!important;max-width:100%!important;max-height:calc(100vh - 170px)!important;margin:0 auto!important}
+body.bmode #bt-cam{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+body.bmode #bt-cam button{padding:8px 16px;font-size:14px}
+body.bmode #bt-cam .ms-go{padding:14px 34px;font-size:20px;letter-spacing:.06em}
+body.bmode #bt-cam .ms-hint{flex:1 0 100%;text-align:center;color:var(--tx-2,#cdbd96);font-size:14px;max-width:720px;margin:0 auto}`;
+  document.head.appendChild(st);
+})();
+/* ---- ritmo humano: velocidad visible y animación coherentes ----
+   La simulación del campo mueve los bloques con velocidades internas que, vistas a pie de soldado, resultaban de atletas (hasta 50 u/s = 30 m/s)
+   y alternaban a tirones entre «parado» y «galope», de modo que las figuras parecían deslizarse sin animación. Aquí se mide cuántos segundos de
+   simulación pasan por segundo real, se limita la velocidad visible (1 u ≈ 0,6 m) a lo que un soldado o un caballo pueden hacer, y la animación
+   se escoge por esa velocidad visible suavizada. */
+const MS_CAP = {inf: {charge: 9, melee: 2, retreat: 8, rout: 8, advance: 4.4, skirmish: 4.4, flank: 5, def: 3.4}, cav: {gallop: 17, charge: 17, flank: 13, retreat: 13, rout: 15, def: 7.5}, art: {def: 3}, tank: {def: 5}};
+function msRate(V) {
+  const now = performance.now(); if (V._srT === undefined) { V._srT = now; V._srV = V.t; V._sr = V.ts !== undefined ? V.ts : 1; }
+  else if (now - V._srT > 400) { const r = (V.t - V._srV) / ((now - V._srT) / 1000); if (r > 0.01) V._sr = V._sr * 0.5 + r * 0.5; V._srT = now; V._srV = V.t; }
+  return Math.max(0.05, V._sr);
+}
+const _bvStepBlockMS = bvStepBlock;
+bvStepBlock = function (V, b, blk, dt) {
+  const r = _bvStepBlockMS.apply(this, arguments);
+  if ((b.modo || SOLD.on) && !V.replay && dt > 0) try {
+    const sr = msRate(V), T = MS_CAP[blk.type] || MS_CAP.inf, cap = (T[blk.mode] !== undefined ? T[blk.mode] : T.def) / sr, sp = Math.hypot(blk.vx, blk.vy);
+    if (sp > cap) { const k = cap / sp; blk.vx *= k; blk.vy *= k; blk.sp = cap; }
+    const vis = blk.sp * sr; blk._spv = blk._spv === undefined ? vis : blk._spv + (vis - blk._spv) * Math.min(1, dt / sr * 1.6);
+  } catch (e) { }
+  return r;
+};
+const _b3ClipMSOL = b3Clip;
+b3Clip = function (blk, f, era, cav) {
+  const c = _b3ClipMSOL(blk, f, era, cav), v = blk._spv; if (v === undefined || !(G.bmode || SOLD.on) || f.flee > 0 || blk.type === 'tank' || blk.type === 'art') return c;
+  const K = (window.Troops3D && Troops3D.CLIPS && (cav ? Troops3D.CLIPS.jinete : Troops3D.CLIPS.soldado)) || {}, has = n => !!K[n], m = blk.mode;
+  if (cav) {
+    if (!/^cab_(parado|paso|trote|galope)/.test(c)) return c; const lz = /_lanza$/.test(c) ? '_lanza' : '', n = x => has(x + lz) ? x + lz : x;
+    return v < 0.5 ? n('cab_parado') : v < 2.8 ? n('cab_paso') : v < 6.5 ? n('cab_trote') : v < 11 ? (has('cab_trote_levantado' + lz) ? 'cab_trote_levantado' + lz : n('cab_trote')) : (m === 'charge' || m === 'gallop') ? n('cab_galope_carga') : n('cab_galope');
+  }
+  if (!/^(marcha|cargar_bayoneta|carga_bayoneta)/.test(c)) { if (v > 1.3 && /^(idle|disparar)/.test(c) && m !== 'melee') return v < 3.3 ? 'marcha_ordinario_hombro' : 'marcha_carga_hombro'; return c; }
+  if (v < 0.6) return (m === 'fire' || m === 'skirmish' || m === 'fixing') ? (era === 'A' ? 'disparar_A' : era === 'B' ? 'disparar_B' : 'disparar_D') : 'idle';
+  const g = x => has(x) ? x : c;
+  return v < 3.3 ? g('marcha_ordinario_hombro') : v < 5.2 ? g('marcha_carga_hombro') : v < 7.4 ? g('marcha_gimnastico_hombro') : (m === 'charge' ? g('carga_bayoneta_galope') : g('marcha_gimnastico_hombro'));
+};
+/* ---- caballería: ahora recibe disparos ---- */
+function msCavFig(blk, f, j, x, z, yaw, clip, tU) {
+  const V = R.bviz, key = blk.id + ':' + f.i + ':' + j, dn = V.cavDown && V.cavDown[key];
+  if (dn) return {clip: 'caballo_caido', start: dn.t0};
+  const me = SOLD._meT === tU ? SOLD._me : (SOLD._meT = tU, SOLD._me = soldBlock(V)); if (!me || me.side === blk.side) return null;
+  const c = SOLD.ctrl; if (!c || c.dead || Math.hypot(c.x - x, c.z - z) > 320) return null;
+  SOLD.visNew.set(key, {x, z, yaw, blk, cav: true, side: blk.side}); return null;
+}
+const _srKillMSOL = srKill;
+srKill = function (S, V, c, key, p, hit, opts) {
+  if (!p || !p.cav) return _srKillMSOL.apply(this, arguments);
+  V.cavDown = V.cavDown || {}; if (V.cavDown[key]) return; const tU = performance.now() / 1000, bk = p.blk;
+  V.cavDown[key] = {t0: tU}; c.kills++;
+  fxFlash(p.x, b3H(S.tf, p.x, p.z) + 1.8, p.z, 0.2); bvPart(V, {k: 'dust', x: p.x, y: p.z, life: 0.9});
+  try { const N = Math.max(8, bk.figs.filter(q => q.alive).length * 2 * 4); bk.d.s = Math.max(0.02, bk.d.s - 0.9 * bk.d.s / N * 3); } catch (e) { }
+  try { srBark(p.side || bk.side, 'Soldado', '¡Han abatido a un jinete!', p.x, p.z, tU); } catch (e) { }
+  if (typeof SR2 !== 'undefined') SR2.kills++;
+};
+
+/* ===== EL JEFE: IA de mando de cada regimiento y de cada bando en el Modo Batalla =====
+   En el Modo Batalla el jugador es un soldado raso, así que quien dirige son los jefes. Cada pocos segundos de campo, el jefe de cada bando
+   evalúa a todos sus regimientos con un sistema de utilidades y les da una orden (un «plan» del campo, el mismo mecanismo que usaba el
+   jugador) cuando una opción gana claramente a las demás, con histéresis (cada orden dura un tiempo) para que no cambie de idea a cada rato:
+     · RELEVO     un regimiento quebrado (moral u organización bajas) se retira a retaguardia y la reserva ocupa su puesto.
+     · ASALTO     con superioridad local, moral alta y el enemigo a menos de ~100 m, o con el enemigo desorganizado, carga a la bayoneta
+                  (nunca contra infantería formada en cuadro: ahí manda la artillería o la caballería).
+     · POSICIÓN   el que defiende y está en inferioridad local se cambia al mejor terreno cercano de su retaguardia (cobertura y altura).
+     · ENVOLVER   el atacante con ventaja lanza al regimiento del extremo contra el flanco enemigo, y solo uno cada vez.
+     · APOYO      quien va ganando acude en ayuda del vecino que está siendo desbordado.
+     · CABALLERÍA espera en reserva; ataca cuando ve artillería sin protección o infantería desorganizada, y tras cargar se retira a rehacerse.
+   Dentro de cada regimiento, el teniente es el jefe visible: marca la orden con gestos (ordenar, voz de mando, alzar la espada), se adelanta
+   a la línea cuando se avanza y su pelotón la ejecuta con la IA individual de cada soldado (npc_combate.js): cada uno se mueve, se cubre y
+   dispara a su manera, pero todos dentro de lo que ordena el jefe. */
+const JF = {lead: new Map(), n: 0};
+const jfOrg = o => clamp(o.d.o / DIVS[o.d.t].org, 0, 1), jfPow = o => o.d.s * clamp(jfOrg(o), 0.15, 1) * (o.type === 'art' ? 0.6 : o.type === 'cav' ? 0.8 : 1);
+const JF_PO = {charge: 'bayoneta', defend: 'mantener', attack: 'avanzar', flank: 'avanzar', fall: 'cubrirse', target: 'bayoneta'};
+const JF_SAY = {
+  charge: ['¡Calad bayonetas! ¡Al asalto!', '¡Adelante, con la bayoneta!'], defend: ['¡Mantened la posición!', '¡Firmes en la línea!'], attack: ['¡Avanzad por tiempos!', '¡Adelante, en línea!'],
+  flank: ['¡Por el flanco! ¡Rápido!'], fall: ['¡Replegaos a la segunda línea!', '¡Retroceded en orden!'], relief: ['¡Relevad la línea!'], target: ['¡Caballería, a la carga!']
+};
+function jfOrder(V, b, o, kind, plan, T, why) {
+  plan._jf = 1; if (plan.i === undefined && /^(attack|flank|charge)$/.test(plan.k)) plan.i = 0; delete o.d.stay; o.d.plan = plan; o.skey = '';
+  const sr = Math.max(0.1, V._sr || V.ts || 0.3), tR = performance.now() / 1000;
+  o._jf = {k: kind, t0: V.t, until: V.t + T, why, t0r: tR};
+  o._po = {k: JF_PO[kind] || 'avanzar', t0: tR, dur: Math.max(8, T / sr)};
+  const c = SOLD.ctrl; if (c && !c.dead && Math.hypot(c.x - o.x, c.z - o.y) < 360) { const l = JF_SAY[kind] || JF_SAY.attack; try { srBark(o.side, 'Teniente', l[Math.floor(Math.random() * l.length)], o.x, o.y, tR); } catch (e) { } }
+  JF.n++;
+}
+function jfSide(V, b, all, s) {
+  const dir = s === 'A' ? 1 : -1, att = b.att === s, mine = all.filter(o => o.side === s && o.mode !== 'rout' && !o.garr), foes = all.filter(o => o.side !== s && o.mode !== 'rout');
+  if (!foes.length || !mine.length) return;
+  mine.forEach(o => { if (o._jf && o._jf.until <= V.t) { if (o.d.plan && o.d.plan._jf) { delete o.d.plan; o.skey = ''; } o._jf = null; } });
+  const reserves = mine.filter(o => o.role === 'reserve' && o.type === 'inf' && !o.d.plan && !o._jf);
+  const nearFoe = (o, R) => foes.reduce((m, f) => { const d = Math.hypot(f.x - o.x, f.y - o.y); return d < R && (!m || d < m.d) ? {f, d} : m; }, null);
+  const ratio = o => { let a = 0, e = 0; mine.forEach(q => { if (Math.hypot(q.x - o.x, q.y - o.y) < 260) a += jfPow(q); }); foes.forEach(q => { if (Math.hypot(q.x - o.x, q.y - o.y) < 320) e += jfPow(q); }); return a / Math.max(0.04, e); };
+  let issued = 0; const tf = V.tf;
+  mine.slice().sort(() => Math.random() - 0.5).forEach(o => {
+    if (issued >= 3 || (o._jf && o._jf.until > V.t) || o.d.plan || o.type === 'art' || o.type === 'tank' || o.enter) return;
+    const org = jfOrg(o), mm = o.mm !== undefined ? o.mm : 0.8, nf = nearFoe(o, o.type === 'cav' ? 340 : 260), r = ratio(o);
+    if (o.type === 'cav') {
+      if ((o._jfCd || 0) > V.t) return; if (org < 0.45 || mm < 0.4) { o._jfCd = V.t + 70; const bx = clamp(o.x - dir * 170, 30, BV_W - 30); jfOrder(V, b, o, 'defend', {k: 'defend', pts: [[bx, o.y - 30], [bx, o.y + 30]]}, 40, 'rehacerse'); issued++; return; }
+      const art = foes.filter(f => f.type === 'art' && Math.hypot(f.x - o.x, f.y - o.y) < 340).sort((p, q) => Math.hypot(p.x - o.x, p.y - o.y) - Math.hypot(q.x - o.x, q.y - o.y))[0];
+      const weak = foes.filter(f => f.type === 'inf' && !(f.sq > V.t) && jfOrg(f) < 0.5 && Math.hypot(f.x - o.x, f.y - o.y) < 300).sort((p, q) => jfOrg(p) - jfOrg(q))[0];
+      const tg = art || weak, waves = mine.filter(q => q.type === 'cav' && q.d.plan && q.d.plan._jf && q.d.plan.k === 'target').length; if (tg && org > 0.6 && mm > 0.5 && waves < 2 && V.t > (V['jfC' + s] || 0)) { V['jfC' + s] = V.t + 30; o._jfCd = V.t + 70; jfOrder(V, b, o, 'target', {k: 'target', foe: tg.d}, 28, art ? 'artillería sin protección' : 'infantería desorganizada'); issued++; }
+      return;
+    }
+    if (o.role === 'reserve') return;
+    if (!nf) {                                                       // sin enemigo cerca: apoyo al vecino en apuros
+      const nb = mine.find(q => q !== o && q.type === 'inf' && q.role === 'line' && Math.hypot(q.x - o.x, q.y - o.y) < 200 && nearFoe(q, 220) && ratio(q) < 0.6);
+      if (nb && r > 1.2 && mm > 0.55) { jfOrder(V, b, o, 'attack', {k: 'attack', pts: [[nb.x + dir * 24, nb.y + (o.y < nb.y ? -1 : 1) * nb.wid * 0.6]]}, 22, 'apoyar al vecino'); issued++; }
+      return;
+    }
+    const sq = nf.f.sq > V.t;
+    if ((mm < 0.25 || org < 0.28) && nf.d < 210) {                   // RELEVO
+      const bx = clamp(o.x - dir * 90, 30, BV_W - 30); jfOrder(V, b, o, 'fall', {k: 'defend', pts: [[bx, o.y - o.wid / 2], [bx, o.y + o.wid / 2]]}, 30, 'unidad quebrada'); issued++;
+      const rv = reserves.sort((p, q) => Math.hypot(p.x - o.x, p.y - o.y) - Math.hypot(q.x - o.x, q.y - o.y)).shift(); if (rv) { jfOrder(V, b, rv, 'attack', {k: 'attack', pts: [[o.x, o.y]]}, 30, 'relevo'); const c = SOLD.ctrl; if (c && Math.hypot(c.x - rv.x, c.z - rv.y) < 360) try { srBark(rv.side, 'Teniente', JF_SAY.relief[0], rv.x, rv.y, performance.now() / 1000); } catch (e) { } }
+      return;
+    }
+    if (o.type === 'inf' && !sq && nf.d < 150 && mm > 0.5 && ((r > 1.3 && (att || jfOrg(nf.f) < 0.6)) || jfOrg(nf.f) < 0.38) && (o.ammo === undefined || o.ammo > 0.05 || true)) {      // ASALTO
+      jfOrder(V, b, o, 'charge', {k: 'charge', pts: [[nf.f.x, nf.f.y]]}, 16, 'ventaja local'); issued++; return;
+    }
+    if (!att && r < 0.85 && nf.d < 280 && tf && typeof tacTerrScore === 'function') {   // POSICIÓN
+      const here = tacTerrScore(tf, o.x, o.y, s); let best = null, bs = here + 0.12;
+      for (let k = 50; k <= 140; k += 30) { const px = clamp(o.x - dir * k, 40, BV_W - 40), sc = tacTerrScore(tf, px, o.y, s) - 0.0006 * k; if (sc > bs) { bs = sc; best = px; } }
+      if (best !== null) { jfOrder(V, b, o, 'defend', {k: 'defend', pts: [[best, o.y - o.wid / 2], [best, o.y + o.wid / 2]]}, 35, 'mejor terreno'); issued++; return; }
+    }
+    if (att && r > 0.95 && o.type === 'inf' && V.t > (V['jfF' + s] || 0)) {            // ENVOLVER (uno cada vez)
+      const lines = mine.filter(q => q.role === 'line' && q.type === 'inf'), top = lines.reduce((m, q) => !m || q.y < m.y ? q : m, null), bot = lines.reduce((m, q) => !m || q.y > m.y ? q : m, null), edgeTop = o === top, edge = o === top || o === bot;
+      const ends = foes.filter(f => f.role === 'line'), end = ends.reduce((m, f) => !m || (edgeTop ? f.y < m.y : f.y > m.y) ? f : m, null);
+      if (edge && end && Math.hypot(end.x - o.x, end.y - o.y) < 420 && jfOrg(end) < 0.85) {
+        V['jfF' + s] = V.t + 90; const ey = edgeTop ? 26 : BV_H - 24, xm = (o.x + end.x) / 2;
+        jfOrder(V, b, o, 'flank', {k: 'flank', pts: [[xm, ey], [end.x + dir * (end.dep / 2 + 6), end.y + (edgeTop ? -1 : 1) * (end.wid / 2 + 2)]]}, 70, 'flanco enemigo al aire'); issued++;
+      }
+    }
+  });
+}
+const _tacThinkJF = tacThink;
+tacThink = function (V, b, all, dt) {
+  _tacThinkJF.apply(this, arguments);
+  if (!b.modo || V.over || b.prep || b.ended || V.replay || !(dt > 0)) return;
+  V._jfT = (V._jfT || 0) + dt; if (V._jfT < 2.5) return; V._jfT = 0;
+  try { ['A', 'B'].forEach(s => jfSide(V, b, all, s)); } catch (e) { if (!JF.err) { JF.err = 1; console.warn('jefe', e); } }
+};
+/* ---- el teniente, jefe visible del pelotón: gestos de mando y puesto de cabeza ---- */
+const _b3FreeJF = b3Free;
+b3Free = function (blk, f, j, x, z, yaw, clip, tU, ca) {
+  const o = _b3FreeJF.apply(this, arguments);
+  if (!G.bmode || blk.type !== 'inf' || typeof b3V3Roster !== 'function' || Math.hypot(x - ca.x, z - ca.z) > 260) return o;
+  const r = b3V3Roster(blk, f, j); if (!r || r.rank !== 'Teniente' || (typeof b3V3IsBearer === 'function' && b3V3IsBearer(blk, f, j))) return o;
+  const key = blk.id + ':' + f.i + ':' + j, mv = blk.mode === 'advance' || blk.mode === 'charge' || blk.mode === 'flank' || blk.mode === 'skirmish', want = mv ? 7 : blk.foe ? 3.5 : 0;
+  let L = JF.lead.get(key) || 0; L += (want - L) * 0.02; JF.lead.set(key, L);
+  const base = o || {x, z, yaw, clip, start: undefined}, fx = Math.cos(blk.hd), fz = Math.sin(blk.hd), out = {x: base.x + fx * L, z: base.z + fz * L, yaw: base.yaw, clip: base.clip};
+  if ('start' in base) out.start = base.start;
+  const jf = blk._jf; if (jf && tU - jf.t0r < 2.6 && blk.mode !== 'melee') {
+    const n = jf.k === 'charge' || jf.k === 'target' ? 'alzar_espada_cargar' : jf.k === 'defend' ? 'voz_mando' : jf.k === 'fall' ? 'senal' : 'ordenar';
+    if (npcHas(n)) { out.clip = n; out.start = jf.t0r; }
+  }
+  if (JF.lead.size > 400) JF.lead.clear();
+  return out;
+};
 
 /* ===== BATALLA NAVAL EN 3D =====
    Misma batalla que el visor 2D (navalviz.js: posiciones, daños, disparos y hundimientos), pero con el mar en 3D y buques modelados:

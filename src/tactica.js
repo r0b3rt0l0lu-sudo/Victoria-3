@@ -15,7 +15,7 @@ const FORT_MAX = 2, FORT_GUN_COST = {wood: 1, mat: 1.5, powder: 1.5}, FORT_CAP_D
 const fmtCost = c => Object.keys(c).map(k => RES_INFO[k].ic + c[k]).join(' ');
 const tacCan = (ids, cost) => { const t = sideRes(ids).t; return Object.keys(cost).every(k => t[k] >= cost[k] - 1e-6); };
 const sideIds = (b, s) => s === 'A' ? b.A : b.B;
-const playerSide = b => b.A0 === G.player ? 'A' : b.B0 === G.player ? 'B' : null;
+const playerSide = b => b.modo && b.prepDone ? null : b.A0 === G.player ? 'A' : b.B0 === G.player ? 'B' : null;       // en el Modo Batalla nadie manda tropas: ambos bandos los dirige la IA (jefes)
 const tacLineBase = (b, side) => BV_W / 2 - (side === 'A' ? 1 : -1) * 36 * BV_K;
 /* ---------- fuertes ---------- */
 function tacAddFort(b, side, kind, x, y, rot) {
@@ -120,9 +120,9 @@ battleDay = function (b) {
   if (!b.tacInit) {
     b.tacInit = true; b.forts = b.forts || []; b.tac = {A: {att: 0, def: 0}, B: {att: 0, def: 0}};
     const sgz = typeof siegeAt === 'function' ? siegeAt(b.prov) : null, siegeB = !!(sgz && sgz.assaulting), pf = Math.max(G.P[b.prov] && G.P[b.prov].fort || 0, siegeB ? 1 : 0); if (pf > 0) { const defSide = b.att === 'A' ? 'B' : 'A', K = FORT_KINDS.fort, dir = defSide === 'A' ? 1 : -1, f = tacAddFort(b, defSide, 'fort', BV_W / 2 - dir * (112 + 12), BV_H / 2); f.hpMax = f.hp = K.hp * (siegeB ? 0.3 + sgz.walls / 100 * 1.1 : 0.6 + 0.4 * pf); f.guns = Math.min(4, pf + (siegeB ? 1 : 0)); f.lvl = pf; if (siegeB) { b.siege = true; f.siege = true; } }
-    const ps = playerSide(b);
+    const ps = b.modo ? null : playerSide(b);
     ['A', 'B'].forEach(s => { if (s !== ps) tacAiFortify(b, s); });
-    if (ps) {
+    if (ps || b.modo) {
       b.prep = true; b.prepT = G.date.t;
       if (!UI.battle) { UI.battle = b.id; if (typeof renderBattlePanel === 'function') renderBattlePanel(); }
       notify('war', `Preparación de la batalla de ${battleTitle(b)}: despliega tus tropas y levanta fuertes antes de comenzar.`, b.state);
@@ -321,7 +321,7 @@ Object.assign(ACT, {
   tacgun: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; const f = (b.forts || []).find(x => x.id === V.selFort); if (!f) { toast('⚠️', 'Selecciona primero una obra (clic sobre ella).'); return; } const r = tacAddGun(b, f); if (!r.ok) toast('⚠️', r.msg); renderBattlePanel(); },
   tacgar: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; V.garr = !V.garr; V.tool = null; V.draw = null; if (V.garr) toast('🏰', 'Selecciona un bloque tuyo y haz clic en un fuerte para guarnecerlo.'); renderBattlePanel(); },
   tacdel: () => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !b || !b.prep) return; const f = (b.forts || []).find(x => x.id === V.selFort); if (!f) { toast('⚠️', 'Selecciona primero una obra.'); return; } const r = tacDelFort(b, f); if (!r.ok) toast('⚠️', r.msg); V.selFort = null; renderBattlePanel(); },
-  tacstart: () => { const b = G.battles.find(x => x.id === UI.battle); if (!b || !b.prep) return; const V = R.bviz; if (V) { V.tool = null; V.dragBlk = null; V.selFort = null; } tacApplyPrep(b); const ps = playerSide(b), pb = b.pb[ps]; toast('⚔️', `¡Comienza la batalla! Preparación: ataque ${((pb.att + pb.fortAtt) * 100).toFixed(0)}% · defensa ${((pb.def + Math.min(FORT_CAP_DEF, pb.fortDef)) * 100).toFixed(0)}%.`); R.bvPrevPause = false; G.paused = false; UI.tactPaused = false; renderBattlePanel(); },
+  tacstart: () => { const b = G.battles.find(x => x.id === UI.battle); if (!b || !b.prep) return; const V = R.bviz; if (V) { V.tool = null; V.dragBlk = null; V.selFort = null; } tacApplyPrep(b); const ps = playerSide(b) || (b.A0 === G.player ? 'A' : 'B'), pb = b.pb[ps]; toast('⚔️', `¡Comienza la batalla! Preparación: ataque ${((pb.att + pb.fortAtt) * 100).toFixed(0)}% · defensa ${((pb.def + Math.min(FORT_CAP_DEF, pb.fortDef)) * 100).toFixed(0)}%.`); R.bvPrevPause = false; G.paused = false; UI.tactPaused = false; renderBattlePanel(); },
   tacplan: d => { const V = R.bviz, b = G.battles.find(x => x.id === UI.battle); if (!V || !V.sel || !b || b.ended || V.replay) return; if (V.sel.side !== playerSide(b)) return; V.tool = null;
     if (d.k === 'clear') { delete V.sel.d.plan; V.sel.skey = ''; V.draw = null; toast('🎯', 'Plan cancelado.'); } else if (d.k === 'fix') { const dr = V.draw; if (dr && dr.pts.length) { tacSetPlan(V, {k: dr.k, pts: dr.pts.slice()}); bvBanner(V, `${PLANS[dr.k].ic} ${PLANS[dr.k].n}: ${V.sel.a.name}`, V.sel.side, ''); } V.draw = null; }
     else if (PLANS[d.k]) { V.draw = V.draw && V.draw.k === d.k ? null : {k: d.k, pts: []}; if (V.draw) toast(PLANS[d.k].ic, PLANS[d.k].hint); }

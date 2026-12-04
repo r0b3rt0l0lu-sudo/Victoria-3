@@ -33,7 +33,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   // ---- amenaza ----
   const pc = SOLD.ctrl && !SOLD.ctrl.dead ? SOLD.ctrl : null; let thr = null, vsPlayer = false, dT = 0;
   const px = x + s.ox, pz = z + s.oz;
-  const po = (blk._po && blk.id === SOLD.bid && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : '';                  // orden del jugador a su pelotón (rueda de órdenes)
+  const po = (blk._po && (blk.id === SOLD.bid || blk._jf) && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : '';                  // orden del jugador a su pelotón (rueda de órdenes)
   if (enemy && pc) { const dd = Math.hypot(pc.x - px, pc.z - pz); if (dd < 150) { thr = {x: pc.x, z: pc.z}; vsPlayer = true; dT = dd; } }
   if (!thr && blk.foe && blk.foe.role !== 'reserve' && (mode === 'fire' || mode === 'skirmish' || mode === 'hold' || mode === 'advance')) { const dd = Math.hypot(blk.foe.x - px, blk.foe.y - pz); if (dd < 190) { thr = {x: blk.foe.x, z: blk.foe.y}; dT = dd; } }
   if (!thr && po === 'avanzar' && blk.foe && Math.hypot(blk.foe.x - px, blk.foe.y - pz) < 420) thr = {x: blk.foe.x, z: blk.foe.y}, dT = Math.hypot(blk.foe.x - px, blk.foe.y - pz);

@@ -64,10 +64,10 @@ function ctrlExit(why) {
 function ctrlRay(S, O, D, maxT) {
   const V = R.bviz; let best = null;
   SOLD.vis.forEach((p, key) => {
-    if (V.kmap && V.kmap[key]) return; const gy = b3H(S.tf, p.x, p.z), ay = gy + 0.15, L = 2.75;
+    if (V.kmap && V.kmap[key] || V.cavDown && V.cavDown[key]) return; const gy = b3H(S.tf, p.x, p.z), ay = gy + 0.15, L = p.cav ? 3.1 : 2.75;
     const wx = O.x - p.x, wy = O.y - ay, wz = O.z - p.z, b = D.y, d = D.x * wx + D.y * wy + D.z * wz, e = wy, den = 1 - b * b; if (den < 1e-4) return;
     let t = (b * e - d) / den, sS = (e - b * d) / den; sS = clamp(sS, 0, L); t = D.x * (p.x - O.x) + D.y * (ay + sS - O.y) + D.z * (p.z - O.z); if (t < 1 || t > maxT) return;
-    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > 0.85 + Math.min(1.5, t * 0.014)) return;
+    const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > (p.cav ? 1.6 : 0.85) + Math.min(1.5, t * 0.014)) return;
     if (best && t >= best.t) return;
     for (let u = 6; u < t; u += 6) { if (b3H(S.tf, O.x + D.x * u, O.z + D.z * u) > O.y + D.y * u) return; }          // el terreno tapa el disparo
     best = {t, p, key, head: sS > 2.0, ay: ay + sS};
@@ -180,12 +180,12 @@ window.addEventListener('blur', () => { try { document.exitPointerLock(); } catc
 const _b3FrameC = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
   _b3FrameC(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c) return; const blk = soldBlock(V); const rel = CTRL_RELOAD[t3Era()] || 1.6, tU = performance.now() / 1000;
-  g.save(); g.textAlign = 'left'; g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W - 380, BV_H - 150, 370, 128); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.fillText(c.dead ? '💀 Has caído' : '🎮 Control del soldado', BV_W - 368, BV_H - 124);
+  g.save(); g.textAlign = 'left'; if (!G.bmode) { g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W - 380, BV_H - 150, 370, 128); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.fillText(c.dead ? '💀 Has caído' : '🎮 Control del soldado', BV_W - 368, BV_H - 124);
   g.font = '16px sans-serif'; g.fillStyle = '#d9d2bc'; g.fillText(`🎯 Impactos ${c.hits} · bajas ${c.kills} · disparos ${c.shots}${V.heroHits >= HERO_CAP ? ' (tope)' : ''}`, BV_W - 368, BV_H - 98);
   g.fillText(`${c.kneel ? '🧎 De rodillas' : c.run ? '🏃 Corriendo' : '🚶 En pie'}${c.flag ? ' · 🚩 Abanderado' : ''} · combate ×${(V.ts === undefined ? 1 : V.ts)}`, BV_W - 368, BV_H - 74);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(BV_W - 368, BV_H - 58, 346, 10); g.fillStyle = c.cd > 0 ? '#c9a45c' : '#79c35a'; g.fillRect(BV_W - 368, BV_H - 58, 346 * (1 - c.cd / rel), 10);
   if (blk && blk.mm !== undefined) { g.fillStyle = '#d9d2bc'; g.font = '14px sans-serif'; g.fillText(`Moral del regimiento ${Math.round(blk.mm * 100)} %`, BV_W - 368, BV_H - 34); }
-  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '16px sans-serif'; g.fillText(document.pointerLockElement ? 'Ratón: apuntar · clic: disparar · clic dcho.: mira · WASD · Mayús: correr · Z: rodillas · F: estandarte · V: vista · Tab: observar · Esc: soltar ratón' : 'Haz clic en el campo para capturar el ratón (o arrastra para mirar) · Espacio: disparar · WASD · Z · F · Tab: observar', 14, BV_H - 44);
+  g.fillStyle = 'rgba(8,12,16,.75)'; g.fillRect(8, BV_H - 62, 1010, 26); g.fillStyle = '#d9d2bc'; g.font = '16px sans-serif'; g.fillText(document.pointerLockElement ? 'Ratón: apuntar · clic: disparar · clic dcho.: mira · WASD · Mayús: correr · Z: rodillas · F: estandarte · V: vista · Tab: observar · Esc: soltar ratón' : 'Haz clic en el campo para capturar el ratón (o arrastra para mirar) · Espacio: disparar · WASD · Z · F · Tab: observar', 14, BV_H - 44); }
   if (c.hurt && tU - c.hurt.t < 1.2) { const rel = c.hurt.ang - c.cyaw, R0 = 330, k = 1 - (tU - c.hurt.t) / 1.2; g.save(); g.translate(BV_W / 2 + Math.sin(rel) * R0, BV_H / 2 - Math.cos(rel) * R0 * 0.8); g.rotate(rel); g.fillStyle = c.hurt.blk ? `rgba(255,220,120,${0.55 * k})` : `rgba(255,50,40,${0.8 * k})`; g.beginPath(); g.moveTo(0, -26); g.lineTo(-22, 20); g.lineTo(22, 20); g.closePath(); g.fill(); g.restore(); }
   if (tU - (c.coverT || -9) < 1.4) { g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W / 2 - 190, BV_H - 210, 380, 30); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif'; g.textAlign = 'center'; g.fillText('🛡️ La cobertura detiene el disparo', BV_W / 2, BV_H - 189); g.textAlign = 'left'; }
   if (!c.dead && typeof PUL === 'undefined') { const cx = BV_W / 2, cy = BV_H / 2, hit = tU - c.hitT < 0.25, gap = c.ads ? 4 : 9 + (c.mv ? 6 : 0); g.strokeStyle = hit ? '#ff5a4a' : 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => { g.moveTo(cx + dx * gap, cy + dy * gap); g.lineTo(cx + dx * (gap + 9), cy + dy * (gap + 9)); }); g.stroke(); if (hit) { g.beginPath(); g.moveTo(cx - 11, cy - 11); g.lineTo(cx + 11, cy + 11); g.moveTo(cx + 11, cy - 11); g.lineTo(cx - 11, cy + 11); g.stroke(); } }

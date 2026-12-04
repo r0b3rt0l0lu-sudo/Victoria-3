@@ -189,7 +189,7 @@ function b3V3Order(i) {
 document.addEventListener('keydown', e => {
   if (!SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return;
   const k = e.key.toLowerCase();
-  if (k === 'q') { B3W.open = !B3W.open; e.stopImmediatePropagation(); e.preventDefault(); return; }
+  if (k === 'q') { if (G.bmode) { e.stopImmediatePropagation(); e.preventDefault(); return; } B3W.open = !B3W.open; e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (B3W.open && /^[1-8]$/.test(k)) { b3V3Order(+k - 1); e.stopImmediatePropagation(); e.preventDefault(); return; }
   if (B3W.open && k === 'escape') { B3W.open = false; e.stopImmediatePropagation(); }
 }, true);

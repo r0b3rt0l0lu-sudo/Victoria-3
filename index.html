@@ -33990,6 +33990,7 @@ function srKill(S, V, c, key, p, hit, opts) {
 ctrlFire = function (S, V, blk, O, D) {
   const c = SOLD.ctrl, era = t3Era(), tU = performance.now() / 1000;
   if (c.pt || c.rl || tU < c.busyUntil) return;
+  if (c.bayo && tU - c.melT > 1.0) { const dx0 = Math.cos(c.cyaw), dz0 = Math.sin(c.cyaw); let near = false; SOLD.vis.forEach((q, k) => { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < 3.9 && d > 0.1 && (dx * dx0 + dz * dz0) / d > 0.5 && !(V.kmap && V.kmap[k])) near = true; }); if (near) { SR_K.melee = 1; return; } }
   if (c.mag <= 0) { if (c.pouch <= 0) { if (tU - (c.noAmmoT || -9) > 2) { toast('⚠️', 'Sin cartuchos: golpea con la bayoneta o la culata (E).'); c.noAmmoT = tU; } } else srReload(c, tU); return; }
   c.mag--; c.cd = c.cyc; c.fireT = tU; c.shots++; c.kick = 0.07 * (c.prone ? 0.5 : c.kneel ? 0.75 : 1);
   if (c.cap === 1) { if (c.pouch > 0) { c.pouch--; c.mag = 1; } else c.mag = 0; }                    // avancarga: cada ciclo carga el siguiente cartucho
@@ -34110,7 +34111,7 @@ function srMelee(S, V, c, tU) {
   c.melT = tU; c.busyUntil = tU + 0.55; const reach = c.bayo ? 3.9 : 3.0, dirx = Math.cos(c.cyaw), dirz = Math.sin(c.cyaw); let best = null, bd = 99;
   SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > reach || d < 0.1) return; if ((dx * dirx + dz * dirz) / d < 0.5) return; if (d < bd) { bd = d; best = {p, key, dx, dz}; } });
   if (SOLD.vm && SOLD.fp) { SOLD.vm.play(c.bayo ? 'bayoneta_vm' : 'golpe_culata_vm', {next: c.prone ? 'tumbado_idle_vm' : 'idle_vm'}); c.vmBusy = tU + 0.9; }
-  c.meleeClip = {t0: tU, clip: c.bayo ? 'melee_1' : 'golpe_culata'};
+  c.meleeClip = {t0: tU, clip: c.bayo ? ((c.prone || c.kneel) && npcHas('estocada_baja') ? 'estocada_baja' : npcHas('estocada_alta') ? 'estocada_alta' : 'melee_1') : 'golpe_culata'}; c.kick += 0.05;
   if (best && Math.random() < (c.bayo ? 0.85 : 0.55)) { c.hits++; c.hitT = tU; srKill(S, V, c, best.key, best.p, null, {kill: true, dx: best.dx, dz: best.dz}); }
   else if (best) { toast('🗡️', 'Fallas el golpe.'); }
 }
@@ -34128,8 +34129,8 @@ function srClips(c, tU, era) {
   const aimClip = fire => { try { return npcAim(era, pitchD, c.pt ? (c.pt.to === 'tumbado' ? 'tumbado' : post) : post, fire); } catch (e) { return fire ? ctrlFireClip(era) : 'apuntar'; } };
   if (c.pt) { c.clip = c.pt.clip; c.clipT = c.pt.t0; return; }
   if (c.throwClip && tU - c.throwClip.t0 < 1.4) { c.clip = c.throwClip.clip; c.clipT = c.throwClip.t0; return; }
-  if (c.meleeClip && tU - c.meleeClip.t0 < 0.9) { c.clip = c.meleeClip.clip; c.clipT = c.meleeClip.t0; return; }
-  if (c.bandT) { c.clip = 'recolocar_mochila'; c.clipT = null; return; }
+  if (c.meleeClip && tU - c.meleeClip.t0 < 1.0) { c.clip = c.meleeClip.clip; c.clipT = c.meleeClip.t0; return; }
+  if (c.bandT) { c.clip = c.prone ? (npcHas('ser_vendado') ? 'ser_vendado' : 'idle_tumbado') : npcHas('atarse_bota') ? 'atarse_bota' : 'recolocar_mochila'; c.clipT = c.prone ? null : c.bandT; return; }
   if (c.rl) { const n = 'recargar_' + post + '_' + era; c.clip = npcHas(n) ? n : 'recargar_pie_' + era; c.clipT = c.rl.t0; return; }
   if (firing) { c.clip = aimClip(true); c.clipT = c.fireT; return; }
   if (c.cap === 1 && c.cd > 0 && !c.mv) { const n = 'recargar_' + post + '_' + era; c.clip = npcHas(n) ? n : 'recargar_pie_' + era; c.clipT = c.fireT + 0.8; return; }

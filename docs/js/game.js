@@ -32170,7 +32170,7 @@ function ctrlRay(S, O, D, maxT) {
     const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > (p.cav ? 1.6 : 0.85) + Math.min(1.5, t * 0.014)) return;
     if (best && t >= best.t) return;
     for (let u = 6; u < t; u += 6) { if (b3H(S.tf, O.x + D.x * u, O.z + D.z * u) > O.y + D.y * u) return; }          // el terreno tapa el disparo
-    best = {t, p, key, head: sS > 2.0, ay: ay + sS};
+    best = {t, p, key, head: sS > 2.0, sS, lat: qx * Math.cos(p.yaw || 0) - qz * Math.sin(p.yaw || 0), ay: ay + sS};
   });
   if (best) { const cb = covBlock(S, O.x, O.y, O.z, best.p.x, best.ay, best.p.z); if (cb) return {blocked: cb, t: cb.t * best.t, x: cb.x, y: cb.y, z: cb.z}; }
   return best;
@@ -32522,26 +32522,21 @@ ctrlFire = function (S, V, blk, O, D) {
   if (c.pt || c.rl || tU < c.busyUntil) return;
   if (c.bayo && tU - c.melT > 1.0) { const dx0 = Math.cos(c.cyaw), dz0 = Math.sin(c.cyaw); let near = false; SOLD.vis.forEach((q, k) => { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < 3.9 && d > 0.1 && (dx * dx0 + dz * dz0) / d > 0.5 && !(V.kmap && V.kmap[k])) near = true; }); if (near) { SR_K.melee = 1; return; } }
   if (c.mag <= 0) { if (c.pouch <= 0) { if (tU - (c.noAmmoT || -9) > 2) { toast('⚠️', 'Sin cartuchos: golpea con la bayoneta o la culata (E).'); c.noAmmoT = tU; } } else srReload(c, tU); return; }
-  c.mag--; c.cd = c.cyc; c.fireT = tU; c.shots++; c.kick = 0.07 * (c.prone ? 0.5 : c.kneel ? 0.75 : 1);
+  c.mag--; c.cd = c.cyc * (c.wz && c.wz.arm ? 1.4 : 1); c.fireT = tU; c.shots++; c.kick = 0.07 * (c.prone ? 0.5 : c.kneel ? 0.75 : 1);
   if (c.cap === 1) { if (c.pouch > 0) { c.pouch--; c.mag = 1; } else c.mag = 0; }                    // avancarga: cada ciclo carga el siguiente cartucho
   const poseK = c.prone ? 0.4 : c.kneel ? 0.65 : 1, mov = c.mv ? (c.prone ? 2 : c.run ? 3 : 1.8) : 1, tired = 1 + Math.max(0, 0.4 - c.stam) * 3, hurtK = c.hp < 0.55 ? 1.4 : 1, steady = 1 - 0.5 * (c.steady || 0);
-  const spread = (c.ads ? 0.004 : 0.016) * poseK * mov * tired * hurtK * (c.ads ? steady : 1) * (c.bayo ? 1.1 : 1);
+  const spread = (c.ads ? 0.004 : 0.016) * poseK * mov * tired * hurtK * (c.ads ? steady : 1) * (c.bayo ? 1.1 : 1) * (c.wz && c.wz.arm ? 1 + 0.9 * Math.min(2, c.wz.arm) : 1) * (c.stun > tU ? 2.5 : 1);
   let dx = D.x + (Math.random() - 0.5) * spread, dy = D.y + (Math.random() - 0.5) * spread, dz = D.z + (Math.random() - 0.5) * spread; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
   const DD = {x: dx, y: dy, z: dz};
   if (SOLD.vm && SOLD.fp) { SOLD.vm.play(c.ads ? 'disparar_ads_vm' : 'disparar_vm', {next: c.ads ? 'ads_vm' : (c.prone ? 'tumbado_idle_vm' : 'idle_vm')}); c.reloaded = false; c.vmBusy = tU + 0.45; }
   fxFlash(O.x + dx * 2.6, O.y + dy * 2.6 - 0.4, O.z + dz * 2.6, 0.09); bvPart(V, {k: 'smoke', x: O.x + dx * 30 - dz * 3, y: O.z + dz * 30 + dx * 3, life: 1.1});
   if (typeof SFX !== 'undefined' && SFX.volley) { try { SFX.volley(0.5); } catch (e) { } }
-  const hit = ctrlRay(S, O, DD, 260), tEnd = hit ? hit.t : 200;
-  for (let i = 1; i <= 7; i++) { const u = tEnd * i / 7; fxFlash(O.x + dx * u, O.y + dy * u, O.z + dz * u, 0.04 + i * 0.012); }
-  SOLD.suppress = {x: hit && hit.p ? hit.p.x : O.x + dx * 120, z: hit && hit.p ? hit.p.z : O.z + dz * 120, t: tU};
+  balLaunch(S, V, c, O, DD, era, tU);                                         // la bala vuela: tiempo de vuelo, caída y resistencia del aire (balistica.js)
   if (c.cap > 1 && c.mag <= 0 && c.pouch > 0) c.autoRel = tU + 0.7;
-  if (hit && hit.blocked) { fxFlash(hit.x, hit.y, hit.z, 0.16); bvPart(V, {k: 'dust', x: hit.x, y: hit.z, life: 0.8}); return; }
-  if (!hit) { const gx = O.x + dx * 120, gz = O.z + dz * 120; bvPart(V, {k: 'dust', x: gx, y: gz, life: 0.8}); return; }
-  c.hits++; c.hitT = tU; srKill(S, V, c, hit.key, hit.p, hit, {dx, dz});
 };
 function srReload(c, tU) {
   if (c.cap === 1 || c.rl || c.pt || c.pouch <= 0 || c.mag >= c.cap) return; const need = Math.min(c.cap - c.mag, c.pouch);
-  c.rl = {t0: tU, t1: tU + c.rel * (c.prone ? 1.2 : c.kneel ? 1.05 : 1), n: need}; c.cd = 0;
+  c.rl = {t0: tU, t1: tU + c.rel * (c.prone ? 1.2 : c.kneel ? 1.05 : 1) * (c.wz && c.wz.arm ? 1.5 : 1), n: need}; c.cd = 0;
   if (SOLD.vm && SOLD.fp) { SOLD.vm.play('recargar_vm', {next: c.prone ? 'tumbado_idle_vm' : 'idle_vm'}); c.vmBusy = c.rl.t1; }
 }
 // ---- granadas: lanzamiento, balística, rebote y explosión (también las de los soldados cercanos) ----
@@ -32584,7 +32579,7 @@ ctrlStep = function (S, V, blk, dt) {
   srPoseTick(c, tU);
   const busy = tU < c.busyUntil || !!c.pt, f = (CK.w ? 1 : 0) - (CK.s ? 1 : 0), r = (CK.d ? 1 : 0) - (CK.a ? 1 : 0), aim = c.cyaw;
   c.mv = !busy && !!(f || r); c.ads = !!CK.ads && !busy && !c.rl;
-  const canRun = c.stam > 0.12 && c.hp > 0.4 && !c.kneel && !c.prone && !c.pt;
+  const canRun = c.stam > 0.12 && c.hp > 0.4 && !c.kneel && !c.prone && !c.pt && !(c.wz && c.wz.leg);
   c.run = !!(CK.shift && c.mv && canRun && !c.ads); c.crawl = c.prone && c.mv ? (CK.shift ? 2 : 1) : 0;
   // aliento: correr gasta, descansar recupera (más agachado o tumbado); asentar la mira quieto con el botón derecho
   if (c.run) c.stam = Math.max(0, c.stam - rdt * 0.10); else c.stam = Math.min(1, c.stam + rdt * (c.mv ? 0.03 : c.prone || c.kneel ? 0.11 : 0.07));
@@ -32593,7 +32588,7 @@ ctrlStep = function (S, V, blk, dt) {
   { let tvx = 0, tvz = 0;
     if (c.mv) {
       const base = c.prone ? (CK.shift ? 1.9 : 1.1) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
-      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
+      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.wz && c.wz.leg ? (c.wz.leg > 1 ? 0.4 : 0.65) : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
       let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; tvx = vx / L * sp; tvz = vz / L * sp; c.face = Math.atan2(vz, vx);
     }
     // aceleración y frenado con inercia corta (≈ 90 ms para arrancar, ≈ 70 ms para parar): el control responde al instante pero no «patina» ni se siente rígido
@@ -32616,7 +32611,7 @@ ctrlStep = function (S, V, blk, dt) {
   if (SR_K.gren && !c.pt && !c.rl) { SR_K.gren = 0; srGrenade(S, V, c, tU, cp, aim); } else SR_K.gren = 0;
   if (SR_K.reload) { SR_K.reload = 0; if (c.cap > 1 && c.mag < c.cap && c.pouch > 0) srReload(c, tU); }
   if (SR_K.band) { SR_K.band = 0; if (tU >= c.busyUntil && !c.pt && (c.hp < 1 || c.bleed)) { c.bdT = tU; c.busyUntil = tU + 3.5; c.bandT = tU; if (SOLD.vm && SOLD.fp) { SOLD.vm.play('curar_vm', {next: c.prone ? 'tumbado_idle_vm' : 'idle_vm'}); c.vmBusy = tU + 3.5; } } }
-  if (c.bandT && tU >= c.bandT + 3.5 - 0.02) { c.bandT = 0; c.bdT = 0; c.bleed = 0; c.hp = Math.min(1, c.hp + 0.14); toast('🩹', 'Te has vendado la herida: dejas de sangrar.'); }
+  if (c.bandT && tU >= c.bandT + 3.5 - 0.02) { c.bandT = 0; c.bdT = 0; c.bleed = 0; c.hp = Math.min(1, c.hp + 0.14); if (c.wz) { if (c.wz.arm) c.wz.arm--; else if (c.wz.leg) c.wz.leg--; } toast('🩹', 'Te has vendado: dejas de sangrar.' + (c.wz && (c.wz.arm || c.wz.leg) ? ' Aún te duele: el vendaje no cura del todo.' : '')); }
   if (c.flag && Math.hypot(c.x - blk.x, c.z - blk.y) < 40) blk.mm = Math.min(1, (blk.mm !== undefined ? blk.mm : 0.8) + 0.006 * rdt);
   srGrenStep(S, V, c, rdt, tU);
   // disparos, golpes y metralla enemigos
@@ -32627,7 +32622,7 @@ ctrlStep = function (S, V, blk, dt) {
     if (blkd || ter) { const q = blkd || {x: c.x, y: ty, z: c.z}; fxFlash(q.x, q.y, q.z, 0.16); bvPart(V, {k: 'dust', x: q.x, y: q.z, life: 0.7}); c.coverT = tU; c.coverWhy = ter ? 'terreno' : 'cobertura'; c.hurt = {ang: brg, t: tU, blk: true}; c.kick += 0.012; return; }
     c.hurt = {ang: brg, t: tU, blk: false}; c.kick += 0.02;
     const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1);
-    if (Math.random() < pHit && !c.god) { const head = Math.random() < (c.prone ? 0.22 : 0.15); srHurt(c, head ? 1 : 0.3 + Math.random() * 0.25, brg, false); if (c.dieNow) died = true; else toast('🩸', 'Te han herido: ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
+    if (Math.random() < pHit && !c.god) { const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
   SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
   if (c.dieNow) died = true;
@@ -32667,7 +32662,7 @@ function srClips(c, tU, era) {
   if (CK.ads || CK.fire) { c.clip = aimClip(false); c.clipT = null; return; }
   if (c.prone) { c.clip = c.mv ? (c.crawl === 2 ? 'reptar_rapido' : 'reptar') : 'idle_tumbado'; c.clipT = null; return; }
   if (c.kneel) { c.clip = c.mv ? npcClip('correr_agachado', 'agacharse') : npcClip('idle_rodilla', 'agacharse'); c.clipT = null; return; }
-  if (c.mv) { c.clip = c.run ? (c.bayo && npcHas('cargar_bayoneta') ? 'cargar_bayoneta' : 'marcha_rapida') : (c.hp < 0.65 && npcHas('cojear') ? 'cojear' : 'marcha'); c.clipT = null; return; }
+  if (c.mv) { c.clip = c.run ? (c.bayo && npcHas('cargar_bayoneta') ? 'cargar_bayoneta' : 'marcha_rapida') : ((c.hp < 0.65 || (c.wz && c.wz.leg)) && npcHas('cojear') ? 'cojear' : 'marcha'); c.clipT = null; return; }
   if (c.turn) { c.clip = 'marcha'; c.clipT = null; return; } if (c.flag) { c.clip = 'ondear'; c.clipT = null; return; }
   c.clip = c.hp < 0.4 && npcHas('herido_leve') ? 'herido_leve' : 'idle'; c.clipT = null;
 }
@@ -35427,6 +35422,113 @@ b3Free = function (blk, f, j, x, z, yaw, clip, tU, ca) {
   }
   if (JF.lead.size > 400) JF.lead.clear();
   return out;
+};
+
+/* ===== BALÍSTICA, HERIDAS POR ZONA, HUMO Y ESTRUENDO =====
+   · BALA CON TRAYECTORIA: el disparo del jugador ya no es un rayo instantáneo. Cada bala sale con la velocidad de boca de su época
+     (mosquete liso ≈ 450 m/s, fusil rayado ≈ 500, retrocarga ≈ 700, fusil moderno ≈ 800), pierde velocidad por el aire, cae por la gravedad
+     y tarda en llegar (a 150 m, ≈ 0,4 s). La mira está a cero a unos 40 m: más lejos hay que apuntar algo más alto. Se mueve en pasos
+     cortos y en cada uno se comprueba el terreno, las coberturas y los soldados (infantería y jinetes).
+   · HERIDAS POR ZONA: al impactar en un enemigo se distingue cabeza, torso, brazo y pierna; la cabeza y el torso casi siempre matan, brazo y
+     pierna suelen dejar al soldado herido en el suelo (y los camilleros lo recogen). Lo mismo te ocurre a ti: un brazo herido empeora la
+     puntería y alarga la recarga; una pierna herida te hace cojear y te impide correr; el torso hace que sangres; un roce en la cabeza te aturde.
+   · HUMO: la pólvora negra forma nubes que tapan la vista del jugador (velo gris según el humo que tienes delante) y la de los fusileros.
+   · ESTRUENDO: el cañón cercano sacude la cámara; a menos de 35 m ensordece (el sonido se apaga y queda un pitido) unos segundos. */
+const BAL = {list: [], deaf: 0, tone: null, smoke: 0};
+const BAL_V0 = {A: 750, B: 820, C: 1150, D: 1300, E: 1400};          // velocidad de boca en u/s (1 u ≈ 0,6 m)
+const BAL_G = 16, BAL_DRAG = 0.9;
+function balLaunch(S, V, c, O, D, era, tU) {
+  const v0 = BAL_V0[era] || 800, d0 = 65, up = 0.5 * BAL_G * d0 / (v0 * v0);          // la mira está a cero a ~40 m
+  let dx = D.x, dy = D.y + up, dz = D.z; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
+  BAL.list.push({x: O.x + dx * 1.5, y: O.y + dy * 1.5 - 0.15, z: O.z + dz * 1.5, vx: dx * v0, vy: dy * v0, vz: dz * v0, t0: tU, life: 0, c});
+  if (BAL.list.length > 40) BAL.list.shift();
+  SOLD.suppress = {x: O.x + D.x * 90, z: O.z + D.z * 90, t: tU};
+}
+function balStep(S, V, c, dt, tU) {
+  if (!BAL.list.length) return; dt = Math.min(dt, 0.1);
+  for (let i = BAL.list.length - 1; i >= 0; i--) {
+    const b = BAL.list[i]; let rem = dt, dead = false;
+    while (rem > 1e-4 && !dead) {
+      const sp = Math.hypot(b.vx, b.vy, b.vz), h = Math.min(rem, 8 / sp), x0 = b.x, y0 = b.y, z0 = b.z;
+      b.vx *= Math.exp(-BAL_DRAG * h * 0.5); b.vz *= Math.exp(-BAL_DRAG * h * 0.5); b.vy = b.vy * Math.exp(-BAL_DRAG * h * 0.5) - BAL_G * h;
+      b.x += b.vx * h; b.y += b.vy * h; b.z += b.vz * h; b.life += h; rem -= h;
+      const dx = b.x - x0, dy = b.y - y0, dz = b.z - z0, len = Math.hypot(dx, dy, dz) || 1, D = {x: dx / len, y: dy / len, z: dz / len};
+      if (b.life * 3 % 1 < h * 3 || b.life < 0.05) fxFlash(b.x, b.y, b.z, 0.035);                       // estela
+      const hit = ctrlRay(S, {x: x0, y: y0, z: z0}, D, len + 0.6);
+      if (hit) { balImpact(S, V, c, hit, D, tU); dead = true; break; }
+      if (b.y < b3H(S.tf, b.x, b.z) + 0.05) { fxFlash(b.x, b.y + 0.2, b.z, 0.1); bvPart(V, {k: 'dust', x: b.x, y: b.z, life: 0.8}); dead = true; break; }
+      if (b.life > 1.6 || b.x < -50 || b.x > BV_W + 50 || b.z < -50 || b.z > BV_H + 50) { dead = true; break; }
+    }
+    if (dead) BAL.list.splice(i, 1);
+  }
+}
+function balImpact(S, V, c, hit, D, tU) {
+  if (hit.blocked) { fxFlash(hit.x, hit.y, hit.z, 0.16); bvPart(V, {k: 'dust', x: hit.x, y: hit.z, life: 0.8}); return; }
+  const p = hit.p, zone = hit.head ? 'head' : p.cav ? 'torso' : hit.sS < 0.9 ? 'leg' : Math.abs(hit.lat) > 0.34 ? 'arm' : 'torso';
+  const kill = p.cav ? true : Math.random() < ({head: 0.95, torso: 0.75, arm: 0.2, leg: 0.25}[zone]);
+  c.hits++; c.hitT = tU; c.hitZone = zone; c.hitKill = kill;
+  srKill(S, V, c, hit.key, p, hit, {kill, dx: D.x, dz: D.z});
+}
+// ---- heridas del jugador ----
+const BAL_ZONA = {head: 'la cabeza', torso: 'el torso', arm: 'el brazo', leg: 'la pierna'};
+function balWound(c, brg, tU) {
+  const z = c.wz = c.wz || {arm: 0, leg: 0}, r = Math.random();
+  const zone = c.prone ? (r < 0.22 ? 'head' : r < 0.55 ? 'torso' : r < 0.8 ? 'arm' : 'leg') : c.kneel ? (r < 0.15 ? 'head' : r < 0.5 ? 'torso' : r < 0.72 ? 'arm' : 'leg') : (r < 0.1 ? 'head' : r < 0.45 ? 'torso' : r < 0.65 ? 'arm' : 'leg');
+  let dmg, txt;
+  if (zone === 'head') { if (Math.random() < 0.45) { dmg = 0.55; c.stun = tU + 2.5; txt = 'Una bala te roza la cabeza: quedas aturdido'; } else { dmg = 1; txt = 'Impacto en la cabeza'; } }
+  else if (zone === 'torso') { dmg = 0.3 + Math.random() * 0.2; c.bleed = (c.bleed || 0) + 0.008; txt = 'Impacto en el torso: sangras'; }
+  else if (zone === 'arm') { dmg = 0.14; z.arm++; txt = 'Impacto en el brazo: apuntas peor y recargas más despacio'; }
+  else { dmg = 0.18; z.leg++; txt = 'Impacto en la pierna: cojeas y no puedes correr'; }
+  srHurt(c, dmg, brg, false); c.hurtZone = zone; c.hurtZoneT = tU;
+  return txt;
+}
+// ---- paso: balas, humo y estruendo ----
+const _ctrlStepBAL = ctrlStep;
+ctrlStep = function (S, V, blk, dt) {
+  const r = _ctrlStepBAL.apply(this, arguments), c = SOLD.ctrl; if (!c) return r;
+  const tU = performance.now() / 1000, rdt = clamp(tU - (BAL.lt || tU), 0, 0.1); BAL.lt = tU;
+  try { balStep(S, V, c, rdt, tU); balSmoke(V, c, tU, rdt); } catch (e) { if (!BAL.err) { BAL.err = 1; console.warn('balística', e); } }
+  return r;
+};
+// densidad de humo delante del jugador (suma de nubes cercanas a lo largo de la visual)
+function balSmoke(V, c, tU, rdt) {
+  let d = 0; const fx = Math.cos(c.cyaw), fz = Math.sin(c.cyaw);
+  V.parts.forEach(p => { if (p.k !== 'smoke') return; const a = 1 - p.age / (p.life || 2); if (a <= 0) return; const R = (p.r || 4) * 1.3;
+    for (let u = 0; u <= 30; u += 10) { const dd = Math.hypot(p.x - (c.x + fx * u), p.y - (c.z + fz * u)); if (dd < R) { d += a * (1 - dd / R) * (u === 0 ? 1.4 : 0.8); break; } } });
+  BAL.smoke += (Math.min(2.2, d) - BAL.smoke) * Math.min(1, rdt * 2.5);
+  if (BAL.deaf > tU && typeof MUS !== 'undefined' && MUS.bus && MUS.bus.gain) { try { MUS.bus.gain.value = (BAL.bus0 || 0.8) * 0.25; } catch (e) { } }
+  else if (BAL.deafOn) { BAL.deafOn = false; try { MUS.bus.gain.value = BAL.bus0 || MUS.bus.gain.value; } catch (e) { } }
+}
+// estruendo del cañón cercano
+const _bvPartBAL = bvPart;
+bvPart = function (V, p) {
+  _bvPartBAL.apply(this, arguments);
+  const c = SOLD.ctrl; if (!c || c.dead || !(p.k === 'flash' && p.big)) return;
+  const d = Math.hypot(p.x - c.x, p.y - c.z) * 0.6, tU = performance.now() / 1000;                       // en metros
+  if (d < 90) { c.kick += 0.03 * (1 - d / 90); if (d < 35) { BAL.deaf = Math.max(BAL.deaf, tU + 2 + 6 * (1 - d / 35)); balTinnitus(tU); } }
+};
+function balTinnitus(tU) {
+  try {
+    if (typeof MUS === 'undefined' || !MUS.ctx || !MUS.on) return; if (!BAL.deafOn) { BAL.bus0 = MUS.bus && MUS.bus.gain ? MUS.bus.gain.value : 0.8; BAL.deafOn = true; }
+    if (BAL.tone && BAL.toneEnd > MUS.ctx.currentTime) return; const o = MUS.ctx.createOscillator(), g = MUS.ctx.createGain(), t = MUS.ctx.currentTime, T = Math.max(2, BAL.deaf - tU);
+    o.type = 'sine'; o.frequency.value = 3600; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + T); o.connect(g); g.connect(MUS.ctx.destination); o.start(t); o.stop(t + T + 0.1); BAL.tone = o; BAL.toneEnd = t + T;
+  } catch (e) { }
+}
+// ---- HUD: velo de humo, aturdimiento y silueta de heridas ----
+const _b3FrameBAL = b3Frame;
+b3Frame = function (V, b, g, lines, all) {
+  const r = _b3FrameBAL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c) return r; const tU = performance.now() / 1000;
+  try {
+    if (BAL.smoke > 0.08) { g.save(); g.fillStyle = `rgba(150,146,138,${Math.min(0.62, BAL.smoke * 0.3).toFixed(3)})`; g.fillRect(0, 0, BV_W, BV_H); g.restore(); }
+    if (c.stun > tU) { g.save(); const a = Math.min(0.5, (c.stun - tU) * 0.25); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(0, 0, BV_W, BV_H); g.restore(); }
+    const z = c.wz || {arm: 0, leg: 0}, px = BV_W - 452, py = BV_H - 150, hz = tU - (c.hurtZoneT || -9) < 3 ? c.hurtZone : '';
+    g.save(); g.fillStyle = 'rgba(8,12,16,.85)'; g.fillRect(px, py - 50, 66, 174);
+    const part = (ok, bad, x, y, w, h, hot) => { g.fillStyle = hot ? '#ff5a3c' : bad ? '#d9822b' : '#8aa488'; g.fillRect(px + x, py - 44 + y, w, h); };
+    part(0, 0, 25, 0, 16, 16, hz === 'head'); part(0, c.bleed > 0, 20, 20, 26, 44, hz === 'torso'); part(0, z.arm, 6, 20, 12, 40, hz === 'arm'); part(0, z.arm, 48, 20, 12, 40, hz === 'arm'); part(0, z.leg, 20, 68, 12, 52, hz === 'leg'); part(0, z.leg, 34, 68, 12, 52, hz === 'leg');
+    if (BAL.deaf > tU) { g.fillStyle = '#f2e6bf'; g.font = '11px sans-serif'; g.textAlign = 'center'; g.fillText('👂 pitido', px + 33, py + 120); }
+    g.restore();
+  } catch (e) { }
+  return r;
 };
 
 /* ===== BATALLA NAVAL EN 3D =====

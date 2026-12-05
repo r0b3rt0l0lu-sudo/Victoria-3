@@ -70,7 +70,7 @@ function ctrlRay(S, O, D, maxT) {
     const qx = O.x + D.x * t - p.x, qy = O.y + D.y * t - (ay + sS), qz = O.z + D.z * t - p.z; if (Math.hypot(qx, qy, qz) > (p.cav ? 1.6 : 0.85) + Math.min(1.5, t * 0.014)) return;
     if (best && t >= best.t) return;
     for (let u = 6; u < t; u += 6) { if (b3H(S.tf, O.x + D.x * u, O.z + D.z * u) > O.y + D.y * u) return; }          // el terreno tapa el disparo
-    best = {t, p, key, head: sS > 2.0, ay: ay + sS};
+    best = {t, p, key, head: sS > 2.0, sS, lat: qx * Math.cos(p.yaw || 0) - qz * Math.sin(p.yaw || 0), ay: ay + sS};
   });
   if (best) { const cb = covBlock(S, O.x, O.y, O.z, best.p.x, best.ay, best.p.z); if (cb) return {blocked: cb, t: cb.t * best.t, x: cb.x, y: cb.y, z: cb.z}; }
   return best;

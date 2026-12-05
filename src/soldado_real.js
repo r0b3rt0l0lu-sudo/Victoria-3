@@ -57,26 +57,21 @@ ctrlFire = function (S, V, blk, O, D) {
   if (c.pt || c.rl || tU < c.busyUntil) return;
   if (c.bayo && tU - c.melT > 1.0) { const dx0 = Math.cos(c.cyaw), dz0 = Math.sin(c.cyaw); let near = false; SOLD.vis.forEach((q, k) => { const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz); if (d < 3.9 && d > 0.1 && (dx * dx0 + dz * dz0) / d > 0.5 && !(V.kmap && V.kmap[k])) near = true; }); if (near) { SR_K.melee = 1; return; } }
   if (c.mag <= 0) { if (c.pouch <= 0) { if (tU - (c.noAmmoT || -9) > 2) { toast('⚠️', 'Sin cartuchos: golpea con la bayoneta o la culata (E).'); c.noAmmoT = tU; } } else srReload(c, tU); return; }
-  c.mag--; c.cd = c.cyc; c.fireT = tU; c.shots++; c.kick = 0.07 * (c.prone ? 0.5 : c.kneel ? 0.75 : 1);
+  c.mag--; c.cd = c.cyc * (c.wz && c.wz.arm ? 1.4 : 1); c.fireT = tU; c.shots++; c.kick = 0.07 * (c.prone ? 0.5 : c.kneel ? 0.75 : 1);
   if (c.cap === 1) { if (c.pouch > 0) { c.pouch--; c.mag = 1; } else c.mag = 0; }                    // avancarga: cada ciclo carga el siguiente cartucho
   const poseK = c.prone ? 0.4 : c.kneel ? 0.65 : 1, mov = c.mv ? (c.prone ? 2 : c.run ? 3 : 1.8) : 1, tired = 1 + Math.max(0, 0.4 - c.stam) * 3, hurtK = c.hp < 0.55 ? 1.4 : 1, steady = 1 - 0.5 * (c.steady || 0);
-  const spread = (c.ads ? 0.004 : 0.016) * poseK * mov * tired * hurtK * (c.ads ? steady : 1) * (c.bayo ? 1.1 : 1);
+  const spread = (c.ads ? 0.004 : 0.016) * poseK * mov * tired * hurtK * (c.ads ? steady : 1) * (c.bayo ? 1.1 : 1) * (c.wz && c.wz.arm ? 1 + 0.9 * Math.min(2, c.wz.arm) : 1) * (c.stun > tU ? 2.5 : 1);
   let dx = D.x + (Math.random() - 0.5) * spread, dy = D.y + (Math.random() - 0.5) * spread, dz = D.z + (Math.random() - 0.5) * spread; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
   const DD = {x: dx, y: dy, z: dz};
   if (SOLD.vm && SOLD.fp) { SOLD.vm.play(c.ads ? 'disparar_ads_vm' : 'disparar_vm', {next: c.ads ? 'ads_vm' : (c.prone ? 'tumbado_idle_vm' : 'idle_vm')}); c.reloaded = false; c.vmBusy = tU + 0.45; }
   fxFlash(O.x + dx * 2.6, O.y + dy * 2.6 - 0.4, O.z + dz * 2.6, 0.09); bvPart(V, {k: 'smoke', x: O.x + dx * 30 - dz * 3, y: O.z + dz * 30 + dx * 3, life: 1.1});
   if (typeof SFX !== 'undefined' && SFX.volley) { try { SFX.volley(0.5); } catch (e) { } }
-  const hit = ctrlRay(S, O, DD, 260), tEnd = hit ? hit.t : 200;
-  for (let i = 1; i <= 7; i++) { const u = tEnd * i / 7; fxFlash(O.x + dx * u, O.y + dy * u, O.z + dz * u, 0.04 + i * 0.012); }
-  SOLD.suppress = {x: hit && hit.p ? hit.p.x : O.x + dx * 120, z: hit && hit.p ? hit.p.z : O.z + dz * 120, t: tU};
+  balLaunch(S, V, c, O, DD, era, tU);                                         // la bala vuela: tiempo de vuelo, caída y resistencia del aire (balistica.js)
   if (c.cap > 1 && c.mag <= 0 && c.pouch > 0) c.autoRel = tU + 0.7;
-  if (hit && hit.blocked) { fxFlash(hit.x, hit.y, hit.z, 0.16); bvPart(V, {k: 'dust', x: hit.x, y: hit.z, life: 0.8}); return; }
-  if (!hit) { const gx = O.x + dx * 120, gz = O.z + dz * 120; bvPart(V, {k: 'dust', x: gx, y: gz, life: 0.8}); return; }
-  c.hits++; c.hitT = tU; srKill(S, V, c, hit.key, hit.p, hit, {dx, dz});
 };
 function srReload(c, tU) {
   if (c.cap === 1 || c.rl || c.pt || c.pouch <= 0 || c.mag >= c.cap) return; const need = Math.min(c.cap - c.mag, c.pouch);
-  c.rl = {t0: tU, t1: tU + c.rel * (c.prone ? 1.2 : c.kneel ? 1.05 : 1), n: need}; c.cd = 0;
+  c.rl = {t0: tU, t1: tU + c.rel * (c.prone ? 1.2 : c.kneel ? 1.05 : 1) * (c.wz && c.wz.arm ? 1.5 : 1), n: need}; c.cd = 0;
   if (SOLD.vm && SOLD.fp) { SOLD.vm.play('recargar_vm', {next: c.prone ? 'tumbado_idle_vm' : 'idle_vm'}); c.vmBusy = c.rl.t1; }
 }
 // ---- granadas: lanzamiento, balística, rebote y explosión (también las de los soldados cercanos) ----
@@ -119,7 +114,7 @@ ctrlStep = function (S, V, blk, dt) {
   srPoseTick(c, tU);
   const busy = tU < c.busyUntil || !!c.pt, f = (CK.w ? 1 : 0) - (CK.s ? 1 : 0), r = (CK.d ? 1 : 0) - (CK.a ? 1 : 0), aim = c.cyaw;
   c.mv = !busy && !!(f || r); c.ads = !!CK.ads && !busy && !c.rl;
-  const canRun = c.stam > 0.12 && c.hp > 0.4 && !c.kneel && !c.prone && !c.pt;
+  const canRun = c.stam > 0.12 && c.hp > 0.4 && !c.kneel && !c.prone && !c.pt && !(c.wz && c.wz.leg);
   c.run = !!(CK.shift && c.mv && canRun && !c.ads); c.crawl = c.prone && c.mv ? (CK.shift ? 2 : 1) : 0;
   // aliento: correr gasta, descansar recupera (más agachado o tumbado); asentar la mira quieto con el botón derecho
   if (c.run) c.stam = Math.max(0, c.stam - rdt * 0.10); else c.stam = Math.min(1, c.stam + rdt * (c.mv ? 0.03 : c.prone || c.kneel ? 0.11 : 0.07));
@@ -128,7 +123,7 @@ ctrlStep = function (S, V, blk, dt) {
   { let tvx = 0, tvz = 0;
     if (c.mv) {
       const base = c.prone ? (CK.shift ? 1.9 : 1.1) : c.kneel ? CTRL_KNEEL : c.run ? CTRL_RUN : CTRL_WALK;
-      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
+      const sp = base * (c.ads ? 0.55 : 1) * (f < 0 ? 0.75 : (!f && r ? 0.9 : 1)) * (c.hp < 0.65 ? 0.8 : 1) * (c.wz && c.wz.leg ? (c.wz.leg > 1 ? 0.4 : 0.65) : 1) * (c.stam < 0.12 && !c.prone ? 0.8 : 1);
       let vx = Math.cos(aim) * f - Math.sin(aim) * r, vz = Math.sin(aim) * f + Math.cos(aim) * r; const L = Math.hypot(vx, vz) || 1; tvx = vx / L * sp; tvz = vz / L * sp; c.face = Math.atan2(vz, vx);
     }
     // aceleración y frenado con inercia corta (≈ 90 ms para arrancar, ≈ 70 ms para parar): el control responde al instante pero no «patina» ni se siente rígido
@@ -151,7 +146,7 @@ ctrlStep = function (S, V, blk, dt) {
   if (SR_K.gren && !c.pt && !c.rl) { SR_K.gren = 0; srGrenade(S, V, c, tU, cp, aim); } else SR_K.gren = 0;
   if (SR_K.reload) { SR_K.reload = 0; if (c.cap > 1 && c.mag < c.cap && c.pouch > 0) srReload(c, tU); }
   if (SR_K.band) { SR_K.band = 0; if (tU >= c.busyUntil && !c.pt && (c.hp < 1 || c.bleed)) { c.bdT = tU; c.busyUntil = tU + 3.5; c.bandT = tU; if (SOLD.vm && SOLD.fp) { SOLD.vm.play('curar_vm', {next: c.prone ? 'tumbado_idle_vm' : 'idle_vm'}); c.vmBusy = tU + 3.5; } } }
-  if (c.bandT && tU >= c.bandT + 3.5 - 0.02) { c.bandT = 0; c.bdT = 0; c.bleed = 0; c.hp = Math.min(1, c.hp + 0.14); toast('🩹', 'Te has vendado la herida: dejas de sangrar.'); }
+  if (c.bandT && tU >= c.bandT + 3.5 - 0.02) { c.bandT = 0; c.bdT = 0; c.bleed = 0; c.hp = Math.min(1, c.hp + 0.14); if (c.wz) { if (c.wz.arm) c.wz.arm--; else if (c.wz.leg) c.wz.leg--; } toast('🩹', 'Te has vendado: dejas de sangrar.' + (c.wz && (c.wz.arm || c.wz.leg) ? ' Aún te duele: el vendaje no cura del todo.' : '')); }
   if (c.flag && Math.hypot(c.x - blk.x, c.z - blk.y) < 40) blk.mm = Math.min(1, (blk.mm !== undefined ? blk.mm : 0.8) + 0.006 * rdt);
   srGrenStep(S, V, c, rdt, tU);
   // disparos, golpes y metralla enemigos
@@ -162,7 +157,7 @@ ctrlStep = function (S, V, blk, dt) {
     if (blkd || ter) { const q = blkd || {x: c.x, y: ty, z: c.z}; fxFlash(q.x, q.y, q.z, 0.16); bvPart(V, {k: 'dust', x: q.x, y: q.z, life: 0.7}); c.coverT = tU; c.coverWhy = ter ? 'terreno' : 'cobertura'; c.hurt = {ang: brg, t: tU, blk: true}; c.kick += 0.012; return; }
     c.hurt = {ang: brg, t: tU, blk: false}; c.kick += 0.02;
     const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1);
-    if (Math.random() < pHit && !c.god) { const head = Math.random() < (c.prone ? 0.22 : 0.15); srHurt(c, head ? 1 : 0.3 + Math.random() * 0.25, brg, false); if (c.dieNow) died = true; else toast('🩸', 'Te han herido: ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
+    if (Math.random() < pHit && !c.god) { const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
   SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
   if (c.dieNow) died = true;
@@ -202,7 +197,7 @@ function srClips(c, tU, era) {
   if (CK.ads || CK.fire) { c.clip = aimClip(false); c.clipT = null; return; }
   if (c.prone) { c.clip = c.mv ? (c.crawl === 2 ? 'reptar_rapido' : 'reptar') : 'idle_tumbado'; c.clipT = null; return; }
   if (c.kneel) { c.clip = c.mv ? npcClip('correr_agachado', 'agacharse') : npcClip('idle_rodilla', 'agacharse'); c.clipT = null; return; }
-  if (c.mv) { c.clip = c.run ? (c.bayo && npcHas('cargar_bayoneta') ? 'cargar_bayoneta' : 'marcha_rapida') : (c.hp < 0.65 && npcHas('cojear') ? 'cojear' : 'marcha'); c.clipT = null; return; }
+  if (c.mv) { c.clip = c.run ? (c.bayo && npcHas('cargar_bayoneta') ? 'cargar_bayoneta' : 'marcha_rapida') : ((c.hp < 0.65 || (c.wz && c.wz.leg)) && npcHas('cojear') ? 'cojear' : 'marcha'); c.clipT = null; return; }
   if (c.turn) { c.clip = 'marcha'; c.clipT = null; return; } if (c.flag) { c.clip = 'ondear'; c.clipT = null; return; }
   c.clip = c.hp < 0.4 && npcHas('herido_leve') ? 'herido_leve' : 'idle'; c.clipT = null;
 }

@@ -7,7 +7,7 @@
 
 // Arranque del worker (se convierte en texto con toString(): no puede usar nada de fuera)
 function wkWorkerBoot() {
-  const mk = name => { const f = function () { return mk(name); }; return new Proxy(f, {get(t, k) { if (k === Symbol.toPrimitive) return () => 0; if (k === 'then') return undefined; if (k === 'length') return 0; return mk(name); }, set() { return true; }, apply() { return mk(name); }, construct() { return mk(name); }, has() { return true; }}); };
+  const mk = name => { const f = function () { return mk(name); }; return new Proxy(f, {get(t, k) { if (k === Symbol.toPrimitive) return () => 0; if (k === 'then') return undefined; if (k === 'length') { const L = () => 0; L[Symbol.toPrimitive] = () => 0; return L; } return mk(name); }, set() { return true; }, apply() { return mk(name); }, construct() { return mk(name); }, has() { return true; }}); };
   const mem = () => ({getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0});
   const doc = mk('document');
   self.document = new Proxy(doc, {get(t, k) { if (k === 'createElement') return tag => tag === 'canvas' ? new OffscreenCanvas(1, 1) : mk('el'); if (k === 'readyState') return 'loading'; return t[k]; }});

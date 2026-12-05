@@ -6,7 +6,7 @@
    Solo infantería y caballería (no artillería ni carros). Se apoya en la misma fórmula de colocación de figuras que b3Fig (batalla3d.js). */
 const SOLD = {on: false, bid: -1, fi: 0, j: 0, fp: false, yaw: 0, pit: 0.12, dist: 8, pos: null, saved: null, deadT: 0};
 const soldBlocks = V => [...V.blocks.values()].filter(k => (k.type === 'inf' || k.type === 'cav' || k.type === 'art' || (k.type !== 'art' && k.type !== 'tank')) && k.figs && k.figs.some(f => f.alive));
-const soldSlots = blk => { const m = blk.type === 'cav' ? 2 : R.lowEnd ? 2 : B3_PER, out = []; blk.figs.forEach(f => { if (!f.alive) return; if (blk.type === 'art') { if (f.kind === 'gun') out.push([f.i, 0]); return; } if (f.kind === 'gun') return; for (let j = 0; j < m; j++) out.push([f.i, j]); }); return out; };
+const soldSlots = blk => { const m = b3M(blk), out = []; blk.figs.forEach(f => { if (!f.alive) return; if (blk.type === 'art') { if (f.kind === 'gun') out.push([f.i, 0]); return; } if (f.kind === 'gun') return; for (let jk = 0; jk < m; jk++) out.push([f.i, b3JOrd(blk, jk, m)]); }); return out; };
 const soldBlock = V => V && [...V.blocks.values()].find(k => k.id === SOLD.bid);
 function soldWorld(S, blk, f, j) {         // misma colocación que b3Fig
   const cav = blk.type === 'cav', c = Math.cos(blk.hd), s = Math.sin(blk.hd), sp = cav ? 2.9 : 1.65 * (blk.comp || 1);

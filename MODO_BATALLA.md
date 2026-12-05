@@ -139,3 +139,8 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 - **Arma**: ensucia con el uso, fallos de ignición (más con lluvia en eras A/B), encasquillamiento; **L** limpia (3,5 s).
 - **Escuadra**: tres compañeros con nombre y carácter (te vendan, celebran, avisan, lamentan).
 - **Tutorial** la primera vez (se puede saltar) y **controles táctiles** (palanca, arrastre para mirar y botones).
+
+## Rendimiento e interfaz (tanda 4)
+- **Arranque**: el Web Worker que genera el mundo fallaba al cargar el código (el DOM simulado no soportaba `length()`) y todo se hacía en el hilo principal, bloqueando la página varios segundos; ahora funciona y el bloqueo del hilo principal baja de ~8 s a ~2 s en las pruebas.
+- **Densidad de soldados** (`👥 Densidad`: Auto/Baja/Alta): presupuesto de soldados dibujados repartido entre las figuras; con muchos regimientos cada figura representa menos soldados. Tu regimiento siempre completo. Se recuerda.
+- **Avisos**: en el Modo Batalla no salen avisos de campaña, se agrupan los repetidos, duran menos y salen arriba y centrados (ya no tapan «Combatir»).

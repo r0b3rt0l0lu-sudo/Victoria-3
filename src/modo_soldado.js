@@ -40,8 +40,8 @@ ctrlExit = function (why) {
 // ---- panel limpio: solo lo útil ----
 const msBar = (b) => {
   const hint = b.prep ? '<div class="ms-hint">Serás un <b>soldado raso</b> en primera línea. Tu teniente dirige al pelotón y cada soldado lucha por su cuenta; tú decides cómo. Si caes, pasas al siguiente soldado.</div>' : '';
-  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
-  return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
+  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<div class="ms-side"><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button></div>`;
+  return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvdens" data-tip="<b>Densidad de soldados</b><br>Limita cuántos soldados se dibujan para ir fluido y que el campo se lea. Auto se adapta al número de regimientos.">👥 ${RDP.label()}</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
 };
 const _rbpMSOL = renderBattlePanel;
 renderBattlePanel = function () {
@@ -54,6 +54,7 @@ renderBattlePanel = function () {
   st.textContent = `body.bmode #battlepanel{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;z-index:40}
 body.bmode #battlepanel.open{display:flex!important}
 body.bmode #battlepanel .bright,body.bmode #bt-terr,body.bmode #bt-sum,body.bmode .bt-fact,body.bmode #battlepanel .card,body.bmode #bt-orders,body.bmode #bt-strat,body.bmode #bt-log,body.bmode #battlepanel .bhint,body.bmode #battlepanel .bhead .bvplay,body.bmode #battlepanel .bhead .x{display:none!important}
+body.bmode .ms-side{display:flex;flex-direction:column;gap:8px}
 body.bmode #battlepanel .bhead{flex:0 0 auto;padding:6px 14px}
 body.bmode #battlepanel .bgrid{display:flex!important;flex:1 1 auto;min-height:0;padding:8px 12px 10px;gap:8px}
 body.bmode #battlepanel .bleft{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}

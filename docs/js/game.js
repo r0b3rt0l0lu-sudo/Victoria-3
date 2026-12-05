@@ -31436,9 +31436,10 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
   const cav = blk.type === 'cav', tank = blk.type === 'tank', E = era === 'E', comp = E && typeof t3Comp === 'function' && blk.d ? t3Comp(blk.d, tag) : null;
   const kind = tank ? (E ? (comp && comp.spg > comp.tank ? 'cazacarros' : 'tanque_medio') : 'tanque') : cav ? (typeof b3V3CavKind === 'function' ? b3V3CavKind(E ? 'dragon' : B3_CAV[blk.id % B3_CAV.length]) : (E ? 'dragon' : B3_CAV[blk.id % B3_CAV.length])) : 'fusilero', set = b3Set(S, kind, era, tag, null);
   const vk = E && !tank && !cav && comp ? (comp.mech > 3 ? 'semioruga' : comp.mot > 3 ? 'camion' : null) : null, vset = vk ? b3Set(S, vk, era, tag, null) : null, mgset = E && !tank && !cav && comp && comp.mg ? b3Set(S, 'ametrallador', era, tag, null) : null;
-  const m = tank ? 1 : cav ? 2 : (R.lowEnd ? 2 : B3_PER), sp = cav ? 2.9 : tank ? 0 : 1.65 * (blk.comp || 1);
+  const m = b3M(blk), sp = cav ? 2.9 : tank ? 0 : 1.65 * (blk.comp || 1);
   const dyingK = !f.alive && f.dying > 0;
-  for (let j = 0; j < m; j++) {
+  for (let jk = 0; jk < m; jk++) {
+    const j = b3JOrd(blk, jk, m);
     if (typeof b3Hid === 'function' && b3Hid(blk.id, f.i, j)) continue;          // soldado seguido o abatido (soldado3d.js)
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
     let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y;
@@ -31624,7 +31625,7 @@ ACT.bvretreat = () => {
    Solo infantería y caballería (no artillería ni carros). Se apoya en la misma fórmula de colocación de figuras que b3Fig (batalla3d.js). */
 const SOLD = {on: false, bid: -1, fi: 0, j: 0, fp: false, yaw: 0, pit: 0.12, dist: 8, pos: null, saved: null, deadT: 0};
 const soldBlocks = V => [...V.blocks.values()].filter(k => (k.type === 'inf' || k.type === 'cav' || k.type === 'art' || (k.type !== 'art' && k.type !== 'tank')) && k.figs && k.figs.some(f => f.alive));
-const soldSlots = blk => { const m = blk.type === 'cav' ? 2 : R.lowEnd ? 2 : B3_PER, out = []; blk.figs.forEach(f => { if (!f.alive) return; if (blk.type === 'art') { if (f.kind === 'gun') out.push([f.i, 0]); return; } if (f.kind === 'gun') return; for (let j = 0; j < m; j++) out.push([f.i, j]); }); return out; };
+const soldSlots = blk => { const m = b3M(blk), out = []; blk.figs.forEach(f => { if (!f.alive) return; if (blk.type === 'art') { if (f.kind === 'gun') out.push([f.i, 0]); return; } if (f.kind === 'gun') return; for (let jk = 0; jk < m; jk++) out.push([f.i, b3JOrd(blk, jk, m)]); }); return out; };
 const soldBlock = V => V && [...V.blocks.values()].find(k => k.id === SOLD.bid);
 function soldWorld(S, blk, f, j) {         // misma colocación que b3Fig
   const cav = blk.type === 'cav', c = Math.cos(blk.hd), s = Math.sin(blk.hd), sp = cav ? 2.9 : 1.65 * (blk.comp || 1);
@@ -35259,8 +35260,8 @@ ctrlExit = function (why) {
 // ---- panel limpio: solo lo útil ----
 const msBar = (b) => {
   const hint = b.prep ? '<div class="ms-hint">Serás un <b>soldado raso</b> en primera línea. Tu teniente dirige al pelotón y cada soldado lucha por su cuenta; tú decides cómo. Si caes, pasas al siguiente soldado.</div>' : '';
-  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
-  return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
+  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<div class="ms-side"><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button></div>`;
+  return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvdens" data-tip="<b>Densidad de soldados</b><br>Limita cuántos soldados se dibujan para ir fluido y que el campo se lea. Auto se adapta al número de regimientos.">👥 ${RDP.label()}</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
 };
 const _rbpMSOL = renderBattlePanel;
 renderBattlePanel = function () {
@@ -35273,6 +35274,7 @@ renderBattlePanel = function () {
   st.textContent = `body.bmode #battlepanel{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;z-index:40}
 body.bmode #battlepanel.open{display:flex!important}
 body.bmode #battlepanel .bright,body.bmode #bt-terr,body.bmode #bt-sum,body.bmode .bt-fact,body.bmode #battlepanel .card,body.bmode #bt-orders,body.bmode #bt-strat,body.bmode #bt-log,body.bmode #battlepanel .bhint,body.bmode #battlepanel .bhead .bvplay,body.bmode #battlepanel .bhead .x{display:none!important}
+body.bmode .ms-side{display:flex;flex-direction:column;gap:8px}
 body.bmode #battlepanel .bhead{flex:0 0 auto;padding:6px 14px}
 body.bmode #battlepanel .bgrid{display:flex!important;flex:1 1 auto;min-height:0;padding:8px 12px 10px;gap:8px}
 body.bmode #battlepanel .bleft{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
@@ -35927,6 +35929,46 @@ b3Frame = function (V, b, g, lines, all) {
   if (SX.squad.length) { g.fillStyle = 'rgba(8,12,16,.7)'; g.fillRect(12, 182, 190, 14 + SX.squad.length * 18); g.font = '600 12px sans-serif'; g.fillStyle = '#f2e6bf'; g.fillText('ESCUADRA', 20, 196); g.font = '12px sans-serif'; SX.squad.forEach((m, i) => { g.fillStyle = m.dead ? '#8a6a66' : '#d9d2bc'; g.fillText(`${m.dead ? '✝' : '•'} ${m.name} (${m.trait.k})`, 20, 213 + i * 18); }); }
   g.restore();
 };
+
+/* ===== RENDIMIENTO Y LEGIBILIDAD DEL CAMPO + AVISOS ORDENADOS =====
+   · DENSIDAD: cada figura del campo representa a varios soldados (hasta 12). Con muchos regimientos eso son miles de soldados animados y el campo se vuelve una
+     mancha. Ahora hay un presupuesto de soldados dibujados que se reparte entre las figuras de infantería (más regimientos → menos soldados por figura); tu propio
+     regimiento siempre se dibuja completo. Botón «👥 Densidad»: Auto · Baja · Alta (se recuerda).
+   · AVISOS: en el Modo Batalla no salen avisos de campaña (declaraciones de guerra, Estado Mayor…), se agrupan los repetidos y duran menos, arriba y centrados,
+     para no tapar el botón de combatir. */
+const RDP = {modes: ['auto', 'low', 'high'], names: {auto: 'Auto', low: 'Baja', high: 'Alta'}, mode: 'auto', last: '', lastT: 0};
+try { const m = localStorage.getItem('v3_dens'); if (RDP.modes.includes(m)) RDP.mode = m; } catch (e) { }
+RDP.label = () => 'Densidad: ' + RDP.names[RDP.mode];
+const B3_JORD = [5, 6, 9, 2, 4, 7, 10, 1, 8, 3, 0, 11];            // orden en que se ocupan los 12 huecos de una figura (repartidos por la formación)
+function b3JOrd(blk, k, m) { return R.lowEnd ? k : (m >= 12 ? k : B3_JORD[k]); }
+function b3M(blk) {
+  if (blk.type === 'tank') return 1; if (blk.type === 'cav') return 2; const V = R.bviz, base = R.lowEnd ? 2 : B3_PER; if (!V) return base;
+  if (SOLD.on && blk.id === SOLD.bid) return base;
+  const now = performance.now(); if (V._rpM === undefined || now - (V._rpT || 0) > 2500) {
+    let figs = 0; V.blocks.forEach(k => { if (k.type === 'inf') k.figs.forEach(f => { if (f.alive) figs++; }); });
+    const budget = (R.lowEnd ? 1500 : 4200) * ({auto: 1, low: 0.5, high: 2}[RDP.mode] || 1); V._rpM = clamp(Math.floor(budget / Math.max(1, figs)), 1, base); V._rpT = now; }
+  return V._rpM;
+}
+ACT.bvdens = () => { RDP.mode = RDP.modes[(RDP.modes.indexOf(RDP.mode) + 1) % 3]; try { localStorage.setItem('v3_dens', RDP.mode); } catch (e) { } const V = R.bviz; if (V) V._rpM = undefined; try { renderBattlePanel(); } catch (e) { } toast('👥', `Densidad de soldados: ${RDP.names[RDP.mode]}`); };
+// ---- avisos ----
+const RP_SKIP = /declara la guerra|Plan del Estado Mayor|Preparación de la batalla|Inteligencia:/;
+const _toastRP = toast;
+toast = function (icon, text, state) {
+  if (G.bmode) { const k = icon + text, now = performance.now(); if (RP_SKIP.test(text) || (k === RDP.last && now - RDP.lastT < 4000)) return; RDP.last = k; RDP.lastT = now; }
+  _toastRP(icon, text, state);
+  if (G.bmode) { const el = document.getElementById('toasts') && document.getElementById('toasts').lastElementChild; if (el) setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 400); }, 3600); }
+};
+const _drainRP = drainNotifs;
+drainNotifs = function () { if (G.bmode) { G.notifs.length = 0; return; } return _drainRP.apply(this, arguments); };
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `body.bmode #toasts{left:50%!important;right:auto!important;bottom:auto!important;top:76px!important;transform:translateX(-50%)!important;width:min(460px,92vw)!important;min-width:0!important;flex-direction:column!important;z-index:60}
+body.bmode #toasts .toast{padding:6px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+body.bmode #toasts .toast p{font-size:12.5px}
+body.bmode #toasts .toast:nth-last-child(n+3){display:none}
+body.bmode #toasts .toast span{font-size:18px}`;
+  document.head.appendChild(st);
+})();
 
 /* ===== BATALLA NAVAL EN 3D =====
    Misma batalla que el visor 2D (navalviz.js: posiciones, daños, disparos y hundimientos), pero con el mar en 3D y buques modelados:
@@ -37266,7 +37308,7 @@ setInterval(() => { if (MB.el && performance.now() - MB.t > 900) MB.el.style.dis
 
 // Arranque del worker (se convierte en texto con toString(): no puede usar nada de fuera)
 function wkWorkerBoot() {
-  const mk = name => { const f = function () { return mk(name); }; return new Proxy(f, {get(t, k) { if (k === Symbol.toPrimitive) return () => 0; if (k === 'then') return undefined; if (k === 'length') return 0; return mk(name); }, set() { return true; }, apply() { return mk(name); }, construct() { return mk(name); }, has() { return true; }}); };
+  const mk = name => { const f = function () { return mk(name); }; return new Proxy(f, {get(t, k) { if (k === Symbol.toPrimitive) return () => 0; if (k === 'then') return undefined; if (k === 'length') { const L = () => 0; L[Symbol.toPrimitive] = () => 0; return L; } return mk(name); }, set() { return true; }, apply() { return mk(name); }, construct() { return mk(name); }, has() { return true; }}); };
   const mem = () => ({getItem: () => null, setItem() {}, removeItem() {}, clear() {}, key: () => null, length: 0});
   const doc = mk('document');
   self.document = new Proxy(doc, {get(t, k) { if (k === 'createElement') return tag => tag === 'canvas' ? new OffscreenCanvas(1, 1) : mk('el'); if (k === 'readyState') return 'loading'; return t[k]; }});

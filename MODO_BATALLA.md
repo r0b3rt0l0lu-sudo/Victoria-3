@@ -128,3 +128,14 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 - **Salvas**: la voz «¡Fuego!» de un pelotón produce la descarga con sonido (retraso por distancia y volumen según lejanía) y banco de humo en la línea.
 - **Cuadro contra caballería**: un cuadro que aguanta la carga destroza a la caballería (bajas, retroceso, moral) y queda como blanco apretado para la artillería.
 - **Control directo (tecla C sobre el regimiento; R cambia de regimiento)**: *caballería* (W/S aire, A/D giro con radio, clic sablazo, arrollar al trote/galope) y *artillería* (ratón apunta, 1 bala con rebotes / 2 granada / 3 metralla, ciclo de dotación, proyectil con vuelo real y daño de área, también amigo).
+
+## Pulido, cadena de mando y soldado (tanda 3)
+- **Camilleros**: pueden morir bajo fuego (el herido queda en el suelo); el rescatado tarda ~45 s de campo en volver a su unidad.
+- **Artillería**: munición limitada por tipo, observador que informa «corto/largo/derecha/izquierda», cráteres que frenan a la caballería.
+- **Caballería**: lanza (rompe a veces y se sigue con sable), choque de jinetes, más bajas al perseguir fugitivos.
+- **Mensajeros**: las órdenes del jefe viajan con un jinete desde el cuartel general; pueden interceptarse y la orden se pierde.
+- **Niebla de la IA**: el jefe solo reacciona a los regimientos enemigos que ven sus unidades (o vistos hace <25 s de campo).
+- **Estandartes**: caer el abanderado resta moral; otro lo recoge a los 10 s.
+- **Arma**: ensucia con el uso, fallos de ignición (más con lluvia en eras A/B), encasquillamiento; **L** limpia (3,5 s).
+- **Escuadra**: tres compañeros con nombre y carácter (te vendan, celebran, avisan, lamentan).
+- **Tutorial** la primera vez (se puede saltar) y **controles táctiles** (palanca, arrastre para mirar y botones).

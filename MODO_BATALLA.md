@@ -119,3 +119,12 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 - La interfaz se ha limpiado: sin fichas de regimiento, sin cuadros de estrategia por bando, sin paneles de órdenes ni tablas; solo el campo, el minimapa y la ficha del soldado.
 - **El jefe** (`src/jefe_ia.js`): cada bando evalúa a sus regimientos con un sistema de utilidades (relevo, asalto, cambio de posición, envolvimiento, apoyo y caballería en oleadas). El teniente de cada regimiento marca la orden con gestos y su pelotón la ejecuta con la IA individual de cada soldado.
 - Ritmo humano (`src/modo_soldado.js`): velocidad visible limitada a marcha, carrera y galope reales, y animación elegida por la velocidad con la que se mueve la figura. La caballería recibe disparos (cae jinete y caballo).
+
+## Realismo de combate (tanda 2)
+- **Balística real**: la bala tiene tiempo de vuelo, caída por gravedad y rozamiento; impacta en cabeza, torso, brazo o pierna (efectos distintos en ti y en los enemigos).
+- **Heridas por zona**: brazo (puntería peor), pierna (más lento), aturdimiento y sangrado; la venda cura un nivel. Silueta de heridas en pantalla.
+- **Humo y cañón**: el humo de pólvora tapa la vista; el cañonazo cercano sacude el arma y ensordece (pitido).
+- **Camilleros**: dos camilleros por bando recogen a los heridos del campo, los llevan en camilla a un puesto avanzado y los dejan allí (reincorporan algo de fuerza a su unidad).
+- **Salvas**: la voz «¡Fuego!» de un pelotón produce la descarga con sonido (retraso por distancia y volumen según lejanía) y banco de humo en la línea.
+- **Cuadro contra caballería**: un cuadro que aguanta la carga destroza a la caballería (bajas, retroceso, moral) y queda como blanco apretado para la artillería.
+- **Control directo (tecla C sobre el regimiento; R cambia de regimiento)**: *caballería* (W/S aire, A/D giro con radio, clic sablazo, arrollar al trote/galope) y *artillería* (ratón apunta, 1 bala con rebotes / 2 granada / 3 metralla, ciclo de dotación, proyectil con vuelo real y daño de área, también amigo).

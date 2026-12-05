@@ -75,7 +75,7 @@ ctrlCam = function (S, ov) {
 /* ---------- interfaz: retícula, marcadores y avisos ---------- */
 const _b3FramePUL = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
-  _b3FramePUL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.dead) return; const st = PUL.st, now = performance.now(), cx = BV_W / 2, cy = BV_H / 2;
+  _b3FramePUL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.dead || c.sp) return; const st = PUL.st, now = performance.now(), cx = BV_W / 2, cy = BV_H / 2;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   // retícula dinámica (fina, nítida): se abre con el movimiento y el esprint, se cierra al apuntar o agacharse
   const open = (c.ads ? 4 : 11) + Math.min(22, (c.vsp || 0) * 1.6) + (CK.fire ? 6 : 0) + Math.max(0, c.kick * 160) + (c.run ? 8 : 0) - (c.kneel ? 3 : 0) - (c.prone ? 5 : 0), hitK = clamp(1 - (now - st.hit) / 220, 0, 1), killK = clamp(1 - (now - st.kill) / 480, 0, 1);

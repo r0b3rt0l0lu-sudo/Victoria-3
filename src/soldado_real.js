@@ -228,7 +228,7 @@ ctrlCam = function (S, ov) {
 // ---- HUD ampliado ----
 const _b3FrameSR = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
-  _b3FrameSR(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; const S = B3.S; if (S && SOLD.gren && SOLD.gren.length && !c) { try { srGrenStep(S, V, null, 0.05, performance.now() / 1000); } catch (e) { } } if (!c) return;
+  _b3FrameSR(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; const S = B3.S; if (c && c.sp) return; if (S && SOLD.gren && SOLD.gren.length && !c) { try { srGrenStep(S, V, null, 0.05, performance.now() / 1000); } catch (e) { } } if (!c) return;
   const tU = performance.now() / 1000; g.save(); g.textAlign = 'left';
   // panel de estado (sustituye la línea de postura del HUD base)
   const px = BV_W - 380, py = BV_H - 150; g.fillStyle = 'rgba(8,12,16,.92)'; g.fillRect(px + 6, py + 74, 358, 50); g.fillStyle = '#d9d2bc'; g.font = '16px sans-serif';

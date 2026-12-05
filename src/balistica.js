@@ -91,7 +91,7 @@ function balTinnitus(tU) {
 // ---- HUD: velo de humo, aturdimiento y silueta de heridas ----
 const _b3FrameBAL = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
-  const r = _b3FrameBAL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c) return r; const tU = performance.now() / 1000;
+  const r = _b3FrameBAL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.sp) return r; const tU = performance.now() / 1000;
   try {
     if (BAL.smoke > 0.08) { g.save(); g.fillStyle = `rgba(150,146,138,${Math.min(0.62, BAL.smoke * 0.3).toFixed(3)})`; g.fillRect(0, 0, BV_W, BV_H); g.restore(); }
     if (c.stun > tU) { g.save(); const a = Math.min(0.5, (c.stun - tU) * 0.25); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(0, 0, BV_W, BV_H); g.restore(); }

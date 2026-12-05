@@ -52,7 +52,7 @@ ctrlStart = function () {
 };
 /* ---------- interfaz ---------- */
 function b3V3HudN1(g, V) {
-  const c = SOLD.ctrl, blk = soldBlock(V); if (!SOLD.on || !c || !blk) return;
+  const c = SOLD.ctrl, blk = soldBlock(V); if (!SOLD.on || !c || !blk || c.sp) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   // brújula (arriba, centrada): E=0, S=π/2 (la z crece hacia el sur)
   { g.save(); g.translate(BV_W / 2, 96); g.scale(1.5, 1.5); g.translate(-BV_W / 2, -96); const w = 440, x0 = (BV_W - w) / 2, y0 = 96, h = 26, yaw = c.cyaw; g.fillStyle = 'rgba(12,18,26,.72)'; g.fillRect(x0, y0, w, h); g.strokeStyle = 'rgba(200,168,96,.7)'; g.lineWidth = 1.5; g.strokeRect(x0, y0, w, h);

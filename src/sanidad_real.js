@@ -19,6 +19,12 @@ function sanSpawn(S, V, tU) {
 }
 function sanStep(S, V, tU, dt) {
   const M = B3_S;
+  // reincorporaciones diferidas: el herido tarda en volver a filas
+  SAN.back = (SAN.back || []).filter(r => { if (tU < r.t) return true; try { const bk = r.bk; if (bk && bk.d && typeof bk.d.s === 'number') bk.d.s = Math.min(1, bk.d.s + r.amt); } catch (er) { } return false; });
+  // los camilleros bajo fuego pueden caer (el fuego enemigo cercano a su equipo): el herido queda en el suelo
+  SAN.teams.forEach(t => { if (t.ph === 'drop' || t.dead) return; let danger = 0; V.blocks.forEach(o => { if (o.side !== t.side && (o.mode === 'fire' || o.mode === 'artfire' || o.mode === 'skirmish') && Math.hypot(o.x - t.x, o.y - t.z) < (o.type === 'art' ? 420 : 170)) danger += o.type === 'art' ? 0.6 : 1; });
+    if (danger && Math.random() < danger * 0.0035 * Math.min(dt, 0.1) * 60 * Math.min(1, (V._sr || 1) * 2)) { t.dead = true; t.e.taken = false; t.e.lost = (t.e.lost || 0) + 1; t.e.t0 = tU - 3; try { srBark(t.side, 'Soldado', '¡Han matado a los camilleros!', t.x, t.z, tU); fxFlash(t.x, b3H(S.tf, t.x, t.z) + 1.6, t.z, 0.15); } catch (er) { } SR2.bearersLost = (SR2.bearersLost || 0) + 1; } });
+  SAN.teams = SAN.teams.filter(t => !t.dead);
   SAN.teams = SAN.teams.filter(t => {
     const e = t.e, tx = t.ph === 'carry' ? t.post[0] : e.x, tz = t.ph === 'carry' ? t.post[1] : e.z, dx = tx - t.x, dz = tz - t.z, d = Math.hypot(dx, dz);
     if (t.ph === 'go' || t.ph === 'carry') {
@@ -28,7 +34,7 @@ function sanStep(S, V, tU, dt) {
     } else if (t.ph === 'pick' && tU - t.t0 > 3.4) { t.ph = 'carry'; t.t0 = tU; e.x = t.x; e.z = t.z; }
     else if (t.ph === 'drop' && tU - t.t0 > 3) {
       V.kmap && delete V.kmap[e.key]; const i = V.klist.indexOf(e); if (i >= 0) V.klist.splice(i, 1);
-      SR2.rescued = (SR2.rescued || 0) + 1; try { const bk = e.bk; if (bk && bk.d && typeof bk.d.s === 'number') bk.d.s = Math.min(1, bk.d.s + 0.4 * bk.d.s / Math.max(12, bk.figs.length * 6)); } catch (er) { }
+      SR2.rescued = (SR2.rescued || 0) + 1; { const bk = e.bk; if (bk && bk.d && typeof bk.d.s === 'number') (SAN.back = SAN.back || []).push({t: tU + 45, bk, amt: 0.4 * bk.d.s / Math.max(12, bk.figs.length * 6)}); }
       return false;
     }
     if (t.ph === 'carry') { e.x = t.x; e.z = t.z; }

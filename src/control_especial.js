@@ -17,13 +17,20 @@ const SPC_RELOAD = {A: 9, B: 7.5, C: 6, D: 4.5, E: 3.5}, SPC_G = 16;
 const SPC_GAIT = [{n: 'Parado', v: 0}, {n: 'Paso', v: 3}, {n: 'Trote', v: 6.5}, {n: 'Galope', v: 15}];
 const spcSide = V => { const b = soldBlock(V); return b ? b.side : 'A'; };
 
+const spLancer = blk => typeof B3_CAV !== 'undefined' && B3_CAV[blk.id % B3_CAV.length] === 'lancero' && t3Era() < 'D';
+function spCraters(S) { return S._craters || (S._craters = []); }
+function spCrater(S, x, z, r) {
+  const L = spCraters(S); if (L.length >= 40) { const o = L.shift(); S.scene.remove(o.m); o.m.geometry.dispose(); o.m.material.dispose(); }
+  const m = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshBasicMaterial({color: 0x2a1f14, transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2}));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, b3H(S.tf, x, z) + 0.12, z); S.scene.add(m); L.push({x, z, r, m});
+}
 const _ctrlStartSP = ctrlStart;
 ctrlStart = function () {
   const V = R.bviz, blk = SOLD.on && soldBlock(V); if (!blk || !B3.S || SOLD.ctrl || (blk.type !== 'cav' && blk.type !== 'art')) return _ctrlStartSP();
   const f = blk.figs.find(q => q.i === SOLD.fi && q.alive) || blk.figs.find(q => q.alive && (blk.type === 'cav' || q.kind === 'gun')); if (!f) return;
   const w = soldWorld(B3.S, blk, f, SOLD.j), now = performance.now(), art = blk.type === 'art';
   SOLD.ctrl = {sp: blk.type, x: w.x, z: w.z, hd: blk.hd, cyaw: blk.hd, pitch: art ? 0.04 : 0, kick: 0, kneel: false, flag: false, cd: 0, fireT: -99, clip: 'idle', clipT: null, shots: 0, hits: 0, kills: 0, dead: false, deadAt: 0, lt: now, mv: false, run: false, t: 0, hitT: -9, oldTs: V.ts,
-    hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
+    hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
   SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? CTRL_SLOW : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
   toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · clic: sablazo · al galope arrollas a la infantería · Tab salir');
@@ -54,12 +61,15 @@ function spCavStep(S, V, blk, c, rdt, tU, era) {
   c.hd += turn * Math.min(wmax, 2.4) * rdt; c.cyaw += turn * Math.min(wmax, 2.4) * rdt * 0.6;
   c.x += Math.cos(c.hd) * c.v * rdt; c.z += Math.sin(c.hd) * c.v * rdt; { const q = covPush(S, c.x, c.z, 1.2); c.x = q[0]; c.z = q[1]; } c.x = clamp(c.x, 6, BV_W - 6); c.z = clamp(c.z, 6, BV_H - 6);
   c.mv = c.v > 0.5; c.run = c.gait >= 2;
+  spCraters(S).forEach(k => { if (Math.hypot(k.x - c.x, k.z - c.z) < k.r + 1) { c.v *= Math.exp(-rdt * 2.2); if (c.gait >= 2 && Math.random() < rdt * 0.5) { c.stumble = tU; toast('🕳️', 'Tu caballo tropieza en un cráter'); } } });
   // sablazo
   if ((CK.fire || CK.space) && c.cd <= 0) spSabre(S, V, blk, c, tU);
   // arrollar: al trote o más rápido, quien tienes justo delante cae
   if (c.gait >= 2 && c.v > 4) { const fx = Math.cos(c.hd), fz = Math.sin(c.hd);
-    SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key] || p.cav) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 2.4 || (dx * fx + dz * fz) / (d || 1) < 0.35) return;
-      const sq = p.blk && p.blk.sq > V.t, k = Math.min(0.9, 0.35 + c.v / 25); if (sq && Math.random() < 0.45) { spFall(c, tU, 'El cuadro te clava las bayonetas: ¡tu caballo cae!'); return; }
+    SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 2.4 || (dx * fx + dz * fz) / (d || 1) < 0.35) return;
+      if (p.cav) { if (c.v < 8 || Math.random() > 0.5) return; srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < 0.55, dx: fx, dz: fz}); c.hits++; c.hp -= 0.22; c.v *= 0.5; c.kick += 0.05; c.stumble = tU; toast('🐎', '¡Choque de jinetes!'); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } return; }
+      const sq = p.blk && p.blk.sq > V.t, k = Math.min(0.95, 0.35 + c.v / 25 + (c.lance ? 0.2 : 0) + (p.blk && p.blk.mode === 'rout' ? 0.2 : 0));
+      if (c.lance && Math.random() < 0.35) { c.lance = false; toast('🔱', '¡Se te ha quedado la lanza clavada! Sigues con el sable.'); } if (sq && Math.random() < 0.45) { spFall(c, tU, 'El cuadro te clava las bayonetas: ¡tu caballo cae!'); return; }
       srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < k, dx: fx, dz: fz}); c.hits++; c.v *= 0.82; c.kick += 0.02; });
   }
   c.clip = c.gait === 0 ? 'cab_parado' : c.gait === 1 ? 'cab_paso' : c.gait === 2 ? 'cab_trote' : 'cab_galope'; if (tU - c.swing < 0.7) c.clip = 'cab_sable_ataque';
@@ -67,7 +77,7 @@ function spCavStep(S, V, blk, c, rdt, tU, era) {
 function spSabre(S, V, blk, c, tU) {
   c.cd = 0.9; c.swing = tU; c.shots++; const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let hit = 0;
   SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d > (p.cav ? 5.2 : 4.6) || (dx * fx + dz * fz) / d < 0.45) return;
-    const pk = clamp(0.5 + c.gait * 0.12 - (c.wz.arm ? 0.2 : 0), 0.2, 0.95); srKill(S, V, c, key, p, {head: Math.random() < 0.25}, {kill: Math.random() < pk, dx: fx, dz: fz}); hit++; c.hits++; });
+    const pk = clamp(0.5 + c.gait * 0.12 - (c.wz.arm ? 0.2 : 0) + (p.blk && p.blk.mode === 'rout' ? 0.25 : 0), 0.2, 0.97); srKill(S, V, c, key, p, {head: Math.random() < 0.25}, {kill: Math.random() < pk, dx: fx, dz: fz}); hit++; c.hits++; });
   if (hit) c.hitT = tU; fxFlash(c.x + fx * 3.2, b3H(S.tf, c.x, c.z) + 3.4, c.z + fz * 3.2, 0.08);
 }
 function spFall(c, tU, msg) { c.hp -= 0.6; c.v = 0; c.gait = 0; c.stumble = tU; c.cd = 1.5; toast('🐴', msg); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } }
@@ -80,14 +90,20 @@ function spArtStep(S, V, blk, c, rdt, tU, era) {
   c.clip = 'idle';
 }
 function spArtFire(S, V, blk, c, tU, rel) {
+  if (!(c.stock[c.ammo] > 0)) { c.cd = 0.6; toast('📦', 'Sin munición de ese tipo: pide otra carreta (1/2/3 para cambiar)'); return; } c.stock[c.ammo]--;
   const A = SPC_ART[c.ammo], gy = b3H(S.tf, c.x, c.z), el = clamp(c.pitch, 0.005, 0.62), ch = Math.cos(el), mx = c.x + Math.cos(c.cyaw) * 5, mz = c.z + Math.sin(c.cyaw) * 5, my = gy + 2.4;
   c.cd = c.cdMax = rel * (0.9 + Math.random() * 0.25); c.fireT = tU; c.shots++; c.kick += 0.05; c.clip = 'idle';
   bvPart(V, {k: 'flash', x: mx, y: mz, life: 0.14, big: 1}); for (let i = 0; i < 3; i++) bvPart(V, {k: 'smoke', x: mx + Math.cos(c.cyaw) * (3 + i * 4), y: mz + Math.sin(c.cyaw) * (3 + i * 4) + (Math.random() - 0.5) * 3, life: 2.4, r: 6 + i, vx: Math.cos(c.cyaw) * 5 + V.wind * 0.6, vy: Math.sin(c.cyaw) * 5});
   fxFlash(mx, my, mz, 0.18); if (typeof SFX !== 'undefined') { try { SFX.cannon && SFX.cannon(); } catch (e) { } }
   if (c.ammo === 'metralla') { spBlast(S, V, c, mx, mz, {cone: true, yaw: c.cyaw, range: 90, half: 0.22, k: 0.5}); return; }
   const v0 = A.v * (0.95 + Math.random() * 0.1), yaw = c.cyaw + (Math.random() - 0.5) * 0.012;
-  SPC.shots.push({x: mx, y: my, z: mz, vx: Math.cos(yaw) * ch * v0, vy: Math.sin(el + (Math.random() - 0.5) * 0.008) * v0, vz: Math.sin(yaw) * ch * v0, a: c.ammo, side: blk.side, t: 0, b: 0, c, life: 12});
+  SPC.shots.push({obs: spObsTarget(V, c, blk), x: mx, y: my, z: mz, vx: Math.cos(yaw) * ch * v0, vy: Math.sin(el + (Math.random() - 0.5) * 0.008) * v0, vz: Math.sin(yaw) * ch * v0, a: c.ammo, side: blk.side, t: 0, b: 0, c, life: 12});
 }
+// observador: avisa de dónde cae el tiro respecto del blanco más cercano a la línea de puntería
+function spObsTarget(V, c, blk) { let best = null, bs = 1e9; V.blocks.forEach(o => { if (o.side === blk.side || !o.figs.some(f => f.alive)) return; const dx = o.x - c.x, dz = o.y - c.z, d = Math.hypot(dx, dz), a = Math.abs(((Math.atan2(dz, dx) - c.cyaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); if (a < 0.12 && d < bs) { bs = d; best = {x: o.x, z: o.y, d}; } }); return best; }
+function spObsReport(c, s, x, z) { const T = s.obs; if (!T) return; const fx = Math.cos(c.cyaw), fz = Math.sin(c.cyaw), dd = (x - c.x) * fx + (z - c.z) * fz, lat = -(x - c.x) * fz + (z - c.z) * fx, err = dd - T.d;
+  const msg = Math.abs(err) < 12 && Math.abs(lat) < 12 ? '¡Blanco!' : `${Math.abs(err) < 12 ? '' : err < 0 ? 'Corto ' + Math.round(-err) + ' u' : 'Largo ' + Math.round(err) + ' u'}${Math.abs(lat) < 12 ? '' : (Math.abs(err) < 12 ? '' : ' · ') + (lat > 0 ? 'derecha ' : 'izquierda ') + Math.round(Math.abs(lat)) + ' u'}`;
+  setTimeout(() => toast('🔭', 'Observador: ' + msg), 700); }
 function spBlast(S, V, c, x, z, o) {
   const side = c.side, tU = performance.now() / 1000; let nb = 0;
   const inZone = (px, pz) => { const dx = px - x, dz = pz - z, d = Math.hypot(dx, dz); if (o.cone) { if (d > o.range || d < 1) return 0; const a = Math.abs(((Math.atan2(dz, dx) - o.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI); return a > o.half ? 0 : o.k * (1 - d / o.range * 0.7); } return d > o.r ? 0 : o.k * (1 - d / o.r * 0.6); };
@@ -106,16 +122,17 @@ function spShotStep(S, V, dt) {
       // la bala maciza mata a quien cruza su trayectoria baja (a ras de suelo, ≤ 3 u de altura)
       if (s.a === 'bala' && s.y - gy < 3.2 && s.y - gy > -0.5 && s.t > 0.3) spBlast(S, V, s.c, s.x, s.z, {r: 2.6, k: 0.9 * Math.pow(0.8, s.b)});
       if (s.y <= gy) {
-        if (s.a === 'granada') { spBlast(S, V, s.c, s.x, s.z, {r: SPC_ART.granada.r, k: 0.75}); spImpactFx(V, s.x, s.z, true, S, gy); alive = false; }
-        else if (s.b < 3 && Math.hypot(s.vx, s.vz) > 40) { s.b++; s.y = gy + 0.2; s.vy = Math.abs(s.vy) * 0.35 + 3; s.vx *= 0.75; s.vz *= 0.75; spImpactFx(V, s.x, s.z, false, S, gy); }                 // rebote: la bala sigue su camino por el suelo
-        else { spImpactFx(V, s.x, s.z, false, S, gy); alive = false; }
+        if (s.a === 'granada') { spBlast(S, V, s.c, s.x, s.z, {r: SPC_ART.granada.r, k: 0.75}); spImpactFx(V, s.x, s.z, true, S, gy, s); alive = false; }
+        else if (s.b < 3 && Math.hypot(s.vx, s.vz) > 40) { if (s.b === 0) spImpactFx(V, s.x, s.z, false, S, gy, s); s.b++; s.y = gy + 0.2; s.vy = Math.abs(s.vy) * 0.35 + 3; s.vx *= 0.75; s.vz *= 0.75; }                 // rebote: la bala sigue su camino por el suelo
+        else { spImpactFx(V, s.x, s.z, false, S, gy, s.rep ? null : s); alive = false; }
       }
     }
     if (alive) { fxFlash(s.x, s.y, s.z, 0.05); if (s.a === 'granada') fxFlash(s.x, s.y + 0.4, s.z, 0.03); }
     if (alive && s.t < s.life) keep.push(s); });
   SPC.shots = keep;
 }
-function spImpactFx(V, x, z, big, S, gy) {
+function spImpactFx(V, x, z, big, S, gy, s) {
+  if (s && !s.rep) { s.rep = true; spObsReport(s.c, s, x, z); } if (big) spCrater(S, x, z, 4.5); else if (Math.random() < 0.5) spCrater(S, x, z, 1.8);
   for (let i = 0; i < (big ? 4 : 2); i++) bvPart(V, {k: 'dust', x: x + (Math.random() - 0.5) * 4, y: z + (Math.random() - 0.5) * 4, life: big ? 1.4 : 0.9});
   if (big) { bvPart(V, {k: 'flash', x: x, y: z, life: 0.2, big: 1}); bvPart(V, {k: 'smoke', x: x, y: z, life: 2.6, r: 8, vx: V.wind * 0.6}); }
   fxFlash(x, gy + 1.2, z, big ? 0.3 : 0.12);
@@ -141,11 +158,11 @@ b3Frame = function (V, b, g, lines, all) {
   g.save(); g.textAlign = 'left'; g.fillStyle = 'rgba(8,12,16,.78)'; g.fillRect(BV_W - 380, BV_H - 170, 370, 148); g.fillStyle = '#f2e6bf'; g.font = '600 18px sans-serif';
   g.fillText(c.dead ? '💀 Has caído' : c.sp === 'cav' ? '🐎 Caballería: jinete' : '💣 Artillería: pieza', BV_W - 368, BV_H - 146); g.font = '16px sans-serif'; g.fillStyle = '#d9d2bc';
   g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(BV_W - 368, BV_H - 134, 346, 8); g.fillStyle = c.hp > 0.5 ? '#79c35a' : '#d2574a'; g.fillRect(BV_W - 368, BV_H - 134, 346 * clamp(c.hp, 0, 1), 8); g.fillStyle = '#d9d2bc';
-  if (c.sp === 'cav') { g.fillText(`${SPC_GAIT[c.gait].n} · ${(c.v * 0.6 * 3.6).toFixed(0)} km/h · aire ${c.gait}/3`, BV_W - 368, BV_H - 108); g.fillText(`⚔️ bajas ${c.kills} · impactos ${c.hits} · sablazos ${c.shots}`, BV_W - 368, BV_H - 84);
+  if (c.sp === 'cav') { g.fillText(`${SPC_GAIT[c.gait].n} · ${(c.v * 0.6 * 3.6).toFixed(0)} km/h · aire ${c.gait}/3`, BV_W - 368, BV_H - 108); g.fillText(`⚔️ bajas ${c.kills} · impactos ${c.hits} · sablazos ${c.shots}${c.lance ? ' · 🔱 lanza' : ''}`, BV_W - 368, BV_H - 84);
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(BV_W - 368, BV_H - 70, 346, 10); g.fillStyle = c.cd > 0 ? '#c9a45c' : '#79c35a'; g.fillRect(BV_W - 368, BV_H - 70, 346 * (1 - c.cd / 0.9), 10); g.fillStyle = '#d9d2bc'; g.font = '14px sans-serif';
     g.fillText('W/S aire · A/D giro · clic sablazo · Tab salir', BV_W - 368, BV_H - 40); }
   else { const A = SPC_ART[c.ammo], ph = c.cd > 0 ? 1 - c.cd / (c.cdMax || 1) : 1, names = ['Escobillar', 'Cargar', 'Atacar', 'Cebar', 'Apuntar'], idx = Math.min(4, Math.floor(ph * 5));
-    g.fillText(`${A.name} · elevación ${(c.elev * 57.3).toFixed(1)}° · alcance ≈ ${Math.round(c.range)} u`, BV_W - 368, BV_H - 108); g.fillText(c.cd > 0 ? `Dotación: ${names[idx]}…` : '✔ Pieza lista', BV_W - 368, BV_H - 84);
+    g.fillText(`${A.name} (${c.stock[c.ammo]}) · elevación ${(c.elev * 57.3).toFixed(1)}° · alcance ≈ ${Math.round(c.range)} u`, BV_W - 368, BV_H - 108); g.fillText(c.cd > 0 ? `Dotación: ${names[idx]}…` : '✔ Pieza lista', BV_W - 368, BV_H - 84);
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(BV_W - 368, BV_H - 70, 346, 10); g.fillStyle = c.cd > 0 ? '#c9a45c' : '#79c35a'; g.fillRect(BV_W - 368, BV_H - 70, 346 * ph, 10); g.fillStyle = '#d9d2bc'; g.font = '14px sans-serif';
     g.fillText(`🎯 bajas ${c.kills} · disparos ${c.shots} · proyectiles en vuelo ${SPC.shots.length}`, BV_W - 368, BV_H - 50); g.fillText('1 bala · 2 granada · 3 metralla · clic dispara · Tab', BV_W - 368, BV_H - 30); }
   if (c.hurt && tU - c.hurt.t < 1.2 && !c.hurt.blk) { g.fillStyle = `rgba(200,40,30,${0.4 * (1 - (tU - c.hurt.t) / 1.2)})`; g.fillRect(0, 0, BV_W, BV_H); }

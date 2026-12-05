@@ -28,7 +28,7 @@ function jfOrder(V, b, o, kind, plan, T, why) {
   JF.n++;
 }
 function jfSide(V, b, all, s) {
-  const dir = s === 'A' ? 1 : -1, att = b.att === s, mine = all.filter(o => o.side === s && o.mode !== 'rout' && !o.garr), foes = all.filter(o => o.side !== s && o.mode !== 'rout');
+  const dir = s === 'A' ? 1 : -1, att = b.att === s, mine = all.filter(o => o.side === s && o.mode !== 'rout' && !o.garr), foes = all.filter(o => o.side !== s && o.mode !== 'rout' && (typeof mdSeen !== 'function' || mdSeen(V, b, all, s, o)));
   if (!foes.length || !mine.length) return;
   mine.forEach(o => { if (o._jf && o._jf.until <= V.t) { if (o.d.plan && o.d.plan._jf) { delete o.d.plan; o.skey = ''; } o._jf = null; } });
   const reserves = mine.filter(o => o.role === 'reserve' && o.type === 'inf' && !o.d.plan && !o._jf);

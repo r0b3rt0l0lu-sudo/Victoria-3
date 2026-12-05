@@ -20003,6 +20003,13 @@ function tacMorale(V, b, all, dt) {
         bvBanner(V, `🐎 ¡La carga de ${cn} rompe a ${vn}!`, cav.side, ''); (b.log = b.log || []).push({k: 'cav', d: b.day, t: `La caballería de ${cn} rompe una división de ${vn}: huye en desorden.`}); if (b.log.length > 30) b.log.shift();
       } else {                                                                                         // resisten y la caballería sufre
         cav.d.s = Math.max(0, cav.d.s - 0.026); cav.d.o = Math.max(0, cav.d.o - DIVS[cav.d.t].org * 0.12); cav.brk = 4; cav.fat = Math.min(1, (cav.fat || 0) + 0.25);
+        if (v.sq > V.t) {                                                                              // el cuadro: bayonetas hacia fuera y descarga a quemarropa; la caballería se estrella y retrocede con bajas
+          const live = cav.figs.filter(f => f.alive && !f.flee), nk = Math.ceil(live.length * (0.18 + Math.random() * 0.14)); for (let i = 0; i < nk; i++) { const f = live.splice(Math.floor(Math.random() * live.length), 1)[0]; if (f) bvKill(V, cav, f); }
+          cav.d.s = Math.max(0, cav.d.s - 0.03); cav.d.o = Math.max(0, cav.d.o - DIVS[cav.d.t].org * 0.14); cav.brk = 8; cav.fat = Math.min(1, (cav.fat || 0) + 0.15); cav.mor = Math.max(0, (cav.mor === undefined ? 0.8 : cav.mor) - 0.12);
+          cav.figs.forEach(f => { if (f.alive && !f.flee && Math.random() < 0.5) bvFlee(V, cav, f, 0.7); }); v.sqHeld = V.t; v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.02);
+          for (let i = 0; i < 3; i++) bvPart(V, {k: 'smoke', x: v.x + rnd(-v.wid / 2, v.wid / 2), y: v.y + rnd(-v.dep / 2, v.dep / 2), life: 2.2, r: 6, vx: V.wind * 0.6}); if (typeof SFX !== 'undefined') SFX.volley(0.9);
+          bvBanner(V, `🔲 El cuadro de ${vn} rechaza a la caballería de ${cn}`, v.side, ''); return;
+        }
         bvBanner(V, `🛡️ ${vn} resiste la carga de ${cn}`, v.side, '');
       }
     });
@@ -22181,7 +22188,7 @@ bvStepBlock = function (V, b, blk, dt, lines, all) {
 };
 const _tacShellHitC2 = tacShellHit;
 tacShellHit = function (V, b, p, all) {
-  _tacShellHitC2(V, b, p, all); const v = all.find(x => x.id === p.vt); if (v && v.sq > V.t && v.mode !== 'rout') { v.d.s = Math.max(0, v.d.s - 0.004); v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.012); }       // el cuadro es un blanco apretado
+  _tacShellHitC2(V, b, p, all); const v = all.find(x => x.id === p.vt); if (v && v.sq > V.t && v.mode !== 'rout') { v.d.s = Math.max(0, v.d.s - 0.004 * (v.sqHeld && V.t - v.sqHeld < 20 ? 2 : 1) - 0.004); v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.02); }       // el cuadro es un blanco apretado
 };
 const _bvCorpsFlagsC2 = bvCorpsFlags;
 bvCorpsFlags = function (g, V, b) {
@@ -32251,7 +32258,7 @@ b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
   _b3FigC(S, V, blk, f, era, tU, cp, ca);
   if (SOLD._drawT === tU || (!SOLD.on && !(V.klist && V.klist.length))) return; SOLD._drawT = tU; const me = SOLD.on ? soldBlock(V) : null;
   const draw = (set, x, z, yaw, clip, start, tag) => { const y = b3H(S.tf, x, z); _b3o.phase = 0.37; _b3o.h = 0; _b3o.bright = 0.5; _b3o.skin = 1; _b3o.horse = 0; _b3o.start = start; _b3o.tread = 0; try { set.add(Math.hypot(x - ca.x, y - ca.y, z - ca.z), x, y, z, yaw, B3_S, tag, clip, _b3o); } catch (e) { set.add(Math.hypot(x - ca.x, y - ca.y, z - ca.z), x, y, z, yaw, B3_S, tag, 'idle', _b3o); } b3Sh(S, x, y, z, 1.05); };
-  if (V.klist) V.klist.forEach(e => { const set = b3Set(S, 'fusilero', e.era, e.tag, null); draw(set, e.x, e.z, e.yaw, e.clip, e.wound ? null : e.t0, e.tag); });
+  if (V.klist) V.klist.forEach(e => { if (e.taken && e.hurt) return; const set = b3Set(S, 'fusilero', e.era, e.tag, null); draw(set, e.x, e.z, e.yaw, e.clip, e.wound ? null : e.t0, e.tag); });
   const c = SOLD.on && SOLD.ctrl; if (c && me && !SOLD.fp) draw(b3Set(S, 'fusilero', era, me.tag, null), c.x, c.z, Math.PI / 2 - c.hd, c.clip, c.clipT, me.tag);
 };
 // entradas: teclado y ratón
@@ -32441,8 +32448,15 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
 function npcVolleyWait(blk, s, tU, era, dT) {
   if (era > 'B' || blk.mode === 'skirmish' || blk.role === 'skirmish' || dT < 22 || s.shy || s.pin > 0) { s.vw = 0; return false; }
   const P = (CTRL_RELOAD[era] || 3) * 1.9 + 1.2, slot = ((tU + blk.id * 0.7) % P + P) % P, w = slot - (s.grp ? P / 2 : 0);
-  if (w >= 0 && w < 1.1) { if (blk._volT !== Math.floor(tU / P)) { blk._volT = Math.floor(tU / P); try { srBark(blk.side, 'Oficial', '¡Fuego!', blk.x, blk.y, tU); } catch (e) { } } s.vw = 0; return false; }
+  if (w >= 0 && w < 1.1) { if (blk._volT !== Math.floor(tU / P)) { blk._volT = Math.floor(tU / P); try { srBark(blk.side, 'Oficial', '¡Fuego!', blk.x, blk.y, tU); npcVolleyFx(blk, era); } catch (e) { } } s.vw = 0; return false; }
   s.vw = (s.vw || 0) + 0.15; return s.vw < P * 2;
+}
+/* la salva se oye y se ve: el sonido llega con el retraso del sonido (≈340 m/s; 1 u ≈ 0,75 m) y baja con la distancia; la línea echa su banco de humo */
+function npcVolleyFx(blk, era) {
+  const V = R.bviz, c = SOLD.ctrl, ca = B3.cam && B3.cam.position; let lx = c && !c.dead ? c.x : ca ? ca.x : blk.x, lz = c && !c.dead ? c.z : ca ? ca.z : blk.y;
+  const d = Math.hypot(blk.x - lx, blk.y - lz), men = Math.min(1, (blk.d && blk.d.s || 0.5) * 1.4 + 0.2);
+  if (d < 1400 && typeof SFX !== 'undefined' && SFX.volley) { const vol = Math.min(1, (0.25 + 0.75 * men) * 260 / (260 + d)), dl = d * 0.75 / 340 * 1000; setTimeout(() => { try { SFX.volley(vol); if (era <= 'B' && vol > 0.5) SFX.boom && SFX.boom(vol * 0.3); } catch (e) { } }, dl); }
+  if (V && era <= 'B' && !(typeof smokeless === 'function' && smokeless(blk.tag))) { const hx = Math.cos(blk.hd || 0), hy = Math.sin(blk.hd || 0); for (let i = 0; i < 4; i++) { const l = (i / 3 - 0.5) * (blk.wid || 40); bvPart(V, {k: 'smoke', x: blk.x + hx * ((blk.dep || 20) / 2 + 3) - hy * l, y: blk.y + hy * ((blk.dep || 20) / 2 + 3) + hx * l, life: 2.4, r: 7, vx: hx * 5 + V.wind * 0.6}); } }
 }
 // fallos de ignición: la chispa de pedernal falla ~1 de cada 6-7 disparos; la cápsula de percusión, muchos menos
 function npcMisfire(era, h1, h2) { return Math.random() < (era === 'A' ? 0.13 : era === 'B' ? 0.04 : 0.01); }
@@ -34875,7 +34889,7 @@ function b3V3Apoyo(S, V, era, tU, ca) {
     [['pagaduria', P.pag], ['herrar', P.herr]].forEach(([n, pos], q) => { const sc = A.ESCENAS[n]; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, pos[0], pos[1], yaw + q, hash2(hs + q, i, 7), tag, 1)); });
     add('apo_perro_terrier', 'perro_sentado', P.perro[0], P.perro[1], yaw, 0.3, tag, 0.62); add('apo_perro_mastin', 'perro_parado', P.perro[0] + P.dir * 4, P.perro[1] + 3, yaw, 0.6, tag, 1.05); });
   // camilleros junto a los heridos que aún están en el suelo
-  if (V.klist) { let n = 0; V.klist.forEach(e => { if (n >= 4 || !e.wound || tU - e.t0 < 5) return; n++; const sc = A.ESCENAS.camilla_recoger; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, e.x + 1.4, e.z, 0.6, hash2(Math.round(e.x), i, 3), e.tag || tagOf('A'), 1, tU - ((tU % 8)))); }); }
+  if (V.klist) { let n = 0; V.klist.forEach(e => { if (n >= 4 || !e.wound || tU - e.t0 < 5 || e.hurt) return; n++; const sc = A.ESCENAS.camilla_recoger; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, e.x + 1.4, e.z, 0.6, hash2(Math.round(e.x), i, 3), e.tag || tagOf('A'), 1, tU - ((tU % 8)))); }); }
   // columna de prisioneros al terminar la batalla: del campo del vencido a la retaguardia del vencedor
   if (V.over && V.over.t > 2) { const loser = V.over.loser, win = loser === 'A' ? 'B' : 'A', Pw = S._vcAp[win], t = Math.min(60, V.over.t - 2) * 1.9, x0 = BV_W / 2 + (loser === 'A' ? -60 : 60), z0 = BV_H * 0.5, x1 = Pw.bx, dx = x1 - x0, L = Math.abs(dx), k = Math.min(t, L - 30) * Math.sign(dx), yaw = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
     try { place(A.formacion('columna_prisioneros', 6), x0 + k, z0, yaw, tagOf(loser), 21, false); } catch (e) { } }
@@ -35529,6 +35543,58 @@ b3Frame = function (V, b, g, lines, all) {
     g.restore();
   } catch (e) { }
   return r;
+};
+
+/* SANIDAD REAL: camilleros que de verdad recogen heridos del campo (srKillNPC con herida no letal), los llevan en camilla al puesto de socorro
+   de su bando y los dejan allí. Máx. 2 equipos por bando; cada equipo: sale del puesto → llega al herido → recoge (3,4 s) → vuelve con la
+   camilla → posa (3 s). El herido recuperado reincorpora a su unidad una fracción de hombres (SR2.rescued). */
+const SAN = {max: 2, delay: 7, v: 1.25, teams: [], last: 0};
+const _srKillNPC_SAN = srKillNPC;
+srKillNPC = function (S, V, key, p, fx, fz, lethal, tag) {
+  _srKillNPC_SAN(S, V, key, p, fx, fz, lethal, tag);
+  const e = V.kmap && V.kmap[key]; if (e && !lethal) { e.hurt = true; e.side = p.side; e.bk = p.blk; }
+};
+function sanSpawn(S, V, tU) {
+  if (!S._vcAp || !V.klist) return;
+  ['A', 'B'].forEach(side => {
+    if (SAN.teams.filter(t => t.side === side).length >= SAN.max) return;
+    const e = V.klist.find(q => q.hurt && !q.taken && q.side === side && tU - q.t0 > SAN.delay); if (!e) return;
+    const P = S._vcAp[side]; if (!P) return; e.taken = true;
+    const ax = P.socorro[0] - e.x, az = P.socorro[1] - e.z, L = Math.hypot(ax, az) || 1, k = Math.min(1, 150 / L), px = e.x + ax * k, pz = e.z + az * k, k2 = Math.min(1, 70 / L);   // puesto avanzado de socorro a ≤150 u del herido
+    SAN.teams.push({side, e, ph: 'go', x: e.x + ax * k2, z: e.z + az * k2, yaw: 0, t0: tU, post: [px, pz], tag: e.tag});
+  });
+}
+function sanStep(S, V, tU, dt) {
+  const M = B3_S;
+  SAN.teams = SAN.teams.filter(t => {
+    const e = t.e, tx = t.ph === 'carry' ? t.post[0] : e.x, tz = t.ph === 'carry' ? t.post[1] : e.z, dx = tx - t.x, dz = tz - t.z, d = Math.hypot(dx, dz);
+    if (t.ph === 'go' || t.ph === 'carry') {
+      if (d > 2.2) { const v = SAN.v * M * (t.ph === 'carry' ? 0.8 : 1.4) * Math.min(dt, 0.1) * (V._sr || 1); t.x += dx / d * Math.min(v, d); t.z += dz / d * Math.min(v, d); t.yaw = Math.atan2(dx, dz); }
+      else if (t.ph === 'go') { t.ph = 'pick'; t.t0 = tU; t.yaw = Math.atan2(dx, dz); }
+      else { t.ph = 'drop'; t.t0 = tU; }
+    } else if (t.ph === 'pick' && tU - t.t0 > 3.4) { t.ph = 'carry'; t.t0 = tU; e.x = t.x; e.z = t.z; }
+    else if (t.ph === 'drop' && tU - t.t0 > 3) {
+      V.kmap && delete V.kmap[e.key]; const i = V.klist.indexOf(e); if (i >= 0) V.klist.splice(i, 1);
+      SR2.rescued = (SR2.rescued || 0) + 1; try { const bk = e.bk; if (bk && bk.d && typeof bk.d.s === 'number') bk.d.s = Math.min(1, bk.d.s + 0.4 * bk.d.s / Math.max(12, bk.figs.length * 6)); } catch (er) { }
+      return false;
+    }
+    if (t.ph === 'carry') { e.x = t.x; e.z = t.z; }
+    return true;
+  });
+}
+function sanDraw(S, V, era, tU, ca) {
+  const A = window.apoyo3d, K = Troops3D.KINDS || {}, M = B3_S; if (!A || !K.inf_apo_camillero) return;
+  const add = (kind, clip, t, st0) => { if (!K[kind]) return; const set = b3Set(S, kind, era, t.tag, null), y = b3H(S.tf, t.x, t.z), ph = hash2(Math.round(t.e.x), 1, 9); _b3o.phase = ph; _b3o.h = 0; _b3o.bright = (ph * 7.3) % 1; _b3o.skin = (ph * 4) | 0; _b3o.horse = 0; _b3o.start = st0; _b3o.variacion = null; set.add(Math.hypot(t.x - ca.x, y - ca.y, t.z - ca.z), t.x, y, t.z, t.yaw, M, t.tag, clip, _b3o); };
+  SAN.teams.forEach(t => {
+    if (t.ph === 'go') { add('inf_apo_camillero', 'apo_camilla_del_marcha', t, null); add('inf_apo_camillero', 'apo_camilla_tras_marcha', t, null); return; }
+    const sc = A.ESCENAS[t.ph === 'pick' ? 'camilla_recoger' : t.ph === 'drop' ? 'camilla_posar' : 'camilla']; if (!sc) return;
+    sc.forEach(it => add(it.tipo, it.clip, t, t.ph === 'carry' ? null : t.t0));
+  });
+}
+const _b3FigSAN = b3Fig;
+b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
+  _b3FigSAN(S, V, blk, f, era, tU, cp, ca);
+  if (S._sanFr !== tU) { S._sanFr = tU; try { const dt = Math.min(0.2, tU - (SAN.last || tU)); SAN.last = tU; if (!SAN.V || SAN.V !== V) { SAN.V = V; SAN.teams = []; } sanSpawn(S, V, tU); sanStep(S, V, tU, dt); sanDraw(S, V, era, tU, ca); } catch (e) { if (!SAN.err) { SAN.err = 1; console.warn('sanidad', e); } } }
 };
 
 /* ===== BATALLA NAVAL EN 3D =====

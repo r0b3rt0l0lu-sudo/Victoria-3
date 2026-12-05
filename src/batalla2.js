@@ -130,7 +130,7 @@ bvStepBlock = function (V, b, blk, dt, lines, all) {
 };
 const _tacShellHitC2 = tacShellHit;
 tacShellHit = function (V, b, p, all) {
-  _tacShellHitC2(V, b, p, all); const v = all.find(x => x.id === p.vt); if (v && v.sq > V.t && v.mode !== 'rout') { v.d.s = Math.max(0, v.d.s - 0.004); v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.012); }       // el cuadro es un blanco apretado
+  _tacShellHitC2(V, b, p, all); const v = all.find(x => x.id === p.vt); if (v && v.sq > V.t && v.mode !== 'rout') { v.d.s = Math.max(0, v.d.s - 0.004 * (v.sqHeld && V.t - v.sqHeld < 20 ? 2 : 1) - 0.004); v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.02); }       // el cuadro es un blanco apretado
 };
 const _bvCorpsFlagsC2 = bvCorpsFlags;
 bvCorpsFlags = function (g, V, b) {

@@ -151,7 +151,7 @@ b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
   _b3FigC(S, V, blk, f, era, tU, cp, ca);
   if (SOLD._drawT === tU || (!SOLD.on && !(V.klist && V.klist.length))) return; SOLD._drawT = tU; const me = SOLD.on ? soldBlock(V) : null;
   const draw = (set, x, z, yaw, clip, start, tag) => { const y = b3H(S.tf, x, z); _b3o.phase = 0.37; _b3o.h = 0; _b3o.bright = 0.5; _b3o.skin = 1; _b3o.horse = 0; _b3o.start = start; _b3o.tread = 0; try { set.add(Math.hypot(x - ca.x, y - ca.y, z - ca.z), x, y, z, yaw, B3_S, tag, clip, _b3o); } catch (e) { set.add(Math.hypot(x - ca.x, y - ca.y, z - ca.z), x, y, z, yaw, B3_S, tag, 'idle', _b3o); } b3Sh(S, x, y, z, 1.05); };
-  if (V.klist) V.klist.forEach(e => { const set = b3Set(S, 'fusilero', e.era, e.tag, null); draw(set, e.x, e.z, e.yaw, e.clip, e.wound ? null : e.t0, e.tag); });
+  if (V.klist) V.klist.forEach(e => { if (e.taken && e.hurt) return; const set = b3Set(S, 'fusilero', e.era, e.tag, null); draw(set, e.x, e.z, e.yaw, e.clip, e.wound ? null : e.t0, e.tag); });
   const c = SOLD.on && SOLD.ctrl; if (c && me && !SOLD.fp) draw(b3Set(S, 'fusilero', era, me.tag, null), c.x, c.z, Math.PI / 2 - c.hd, c.clip, c.clipT, me.tag);
 };
 // entradas: teclado y ratón

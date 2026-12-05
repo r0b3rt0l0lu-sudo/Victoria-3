@@ -54,7 +54,7 @@ function b3V3Apoyo(S, V, era, tU, ca) {
     [['pagaduria', P.pag], ['herrar', P.herr]].forEach(([n, pos], q) => { const sc = A.ESCENAS[n]; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, pos[0], pos[1], yaw + q, hash2(hs + q, i, 7), tag, 1)); });
     add('apo_perro_terrier', 'perro_sentado', P.perro[0], P.perro[1], yaw, 0.3, tag, 0.62); add('apo_perro_mastin', 'perro_parado', P.perro[0] + P.dir * 4, P.perro[1] + 3, yaw, 0.6, tag, 1.05); });
   // camilleros junto a los heridos que aún están en el suelo
-  if (V.klist) { let n = 0; V.klist.forEach(e => { if (n >= 4 || !e.wound || tU - e.t0 < 5) return; n++; const sc = A.ESCENAS.camilla_recoger; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, e.x + 1.4, e.z, 0.6, hash2(Math.round(e.x), i, 3), e.tag || tagOf('A'), 1, tU - ((tU % 8)))); }); }
+  if (V.klist) { let n = 0; V.klist.forEach(e => { if (n >= 4 || !e.wound || tU - e.t0 < 5 || e.hurt) return; n++; const sc = A.ESCENAS.camilla_recoger; if (sc) sc.forEach((it, i) => add(it.tipo, it.clip, e.x + 1.4, e.z, 0.6, hash2(Math.round(e.x), i, 3), e.tag || tagOf('A'), 1, tU - ((tU % 8)))); }); }
   // columna de prisioneros al terminar la batalla: del campo del vencido a la retaguardia del vencedor
   if (V.over && V.over.t > 2) { const loser = V.over.loser, win = loser === 'A' ? 'B' : 'A', Pw = S._vcAp[win], t = Math.min(60, V.over.t - 2) * 1.9, x0 = BV_W / 2 + (loser === 'A' ? -60 : 60), z0 = BV_H * 0.5, x1 = Pw.bx, dx = x1 - x0, L = Math.abs(dx), k = Math.min(t, L - 30) * Math.sign(dx), yaw = dx > 0 ? Math.PI / 2 : -Math.PI / 2;
     try { place(A.formacion('columna_prisioneros', 6), x0 + k, z0, yaw, tagOf(loser), 21, false); } catch (e) { } }

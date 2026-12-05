@@ -228,6 +228,13 @@ function tacMorale(V, b, all, dt) {
         bvBanner(V, `🐎 ¡La carga de ${cn} rompe a ${vn}!`, cav.side, ''); (b.log = b.log || []).push({k: 'cav', d: b.day, t: `La caballería de ${cn} rompe una división de ${vn}: huye en desorden.`}); if (b.log.length > 30) b.log.shift();
       } else {                                                                                         // resisten y la caballería sufre
         cav.d.s = Math.max(0, cav.d.s - 0.026); cav.d.o = Math.max(0, cav.d.o - DIVS[cav.d.t].org * 0.12); cav.brk = 4; cav.fat = Math.min(1, (cav.fat || 0) + 0.25);
+        if (v.sq > V.t) {                                                                              // el cuadro: bayonetas hacia fuera y descarga a quemarropa; la caballería se estrella y retrocede con bajas
+          const live = cav.figs.filter(f => f.alive && !f.flee), nk = Math.ceil(live.length * (0.18 + Math.random() * 0.14)); for (let i = 0; i < nk; i++) { const f = live.splice(Math.floor(Math.random() * live.length), 1)[0]; if (f) bvKill(V, cav, f); }
+          cav.d.s = Math.max(0, cav.d.s - 0.03); cav.d.o = Math.max(0, cav.d.o - DIVS[cav.d.t].org * 0.14); cav.brk = 8; cav.fat = Math.min(1, (cav.fat || 0) + 0.15); cav.mor = Math.max(0, (cav.mor === undefined ? 0.8 : cav.mor) - 0.12);
+          cav.figs.forEach(f => { if (f.alive && !f.flee && Math.random() < 0.5) bvFlee(V, cav, f, 0.7); }); v.sqHeld = V.t; v.d.o = Math.max(0, v.d.o - DIVS[v.d.t].org * 0.02);
+          for (let i = 0; i < 3; i++) bvPart(V, {k: 'smoke', x: v.x + rnd(-v.wid / 2, v.wid / 2), y: v.y + rnd(-v.dep / 2, v.dep / 2), life: 2.2, r: 6, vx: V.wind * 0.6}); if (typeof SFX !== 'undefined') SFX.volley(0.9);
+          bvBanner(V, `🔲 El cuadro de ${vn} rechaza a la caballería de ${cn}`, v.side, ''); return;
+        }
         bvBanner(V, `🛡️ ${vn} resiste la carga de ${cn}`, v.side, '');
       }
     });

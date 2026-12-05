@@ -145,8 +145,15 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
 function npcVolleyWait(blk, s, tU, era, dT) {
   if (era > 'B' || blk.mode === 'skirmish' || blk.role === 'skirmish' || dT < 22 || s.shy || s.pin > 0) { s.vw = 0; return false; }
   const P = (CTRL_RELOAD[era] || 3) * 1.9 + 1.2, slot = ((tU + blk.id * 0.7) % P + P) % P, w = slot - (s.grp ? P / 2 : 0);
-  if (w >= 0 && w < 1.1) { if (blk._volT !== Math.floor(tU / P)) { blk._volT = Math.floor(tU / P); try { srBark(blk.side, 'Oficial', '¡Fuego!', blk.x, blk.y, tU); } catch (e) { } } s.vw = 0; return false; }
+  if (w >= 0 && w < 1.1) { if (blk._volT !== Math.floor(tU / P)) { blk._volT = Math.floor(tU / P); try { srBark(blk.side, 'Oficial', '¡Fuego!', blk.x, blk.y, tU); npcVolleyFx(blk, era); } catch (e) { } } s.vw = 0; return false; }
   s.vw = (s.vw || 0) + 0.15; return s.vw < P * 2;
+}
+/* la salva se oye y se ve: el sonido llega con el retraso del sonido (≈340 m/s; 1 u ≈ 0,75 m) y baja con la distancia; la línea echa su banco de humo */
+function npcVolleyFx(blk, era) {
+  const V = R.bviz, c = SOLD.ctrl, ca = B3.cam && B3.cam.position; let lx = c && !c.dead ? c.x : ca ? ca.x : blk.x, lz = c && !c.dead ? c.z : ca ? ca.z : blk.y;
+  const d = Math.hypot(blk.x - lx, blk.y - lz), men = Math.min(1, (blk.d && blk.d.s || 0.5) * 1.4 + 0.2);
+  if (d < 1400 && typeof SFX !== 'undefined' && SFX.volley) { const vol = Math.min(1, (0.25 + 0.75 * men) * 260 / (260 + d)), dl = d * 0.75 / 340 * 1000; setTimeout(() => { try { SFX.volley(vol); if (era <= 'B' && vol > 0.5) SFX.boom && SFX.boom(vol * 0.3); } catch (e) { } }, dl); }
+  if (V && era <= 'B' && !(typeof smokeless === 'function' && smokeless(blk.tag))) { const hx = Math.cos(blk.hd || 0), hy = Math.sin(blk.hd || 0); for (let i = 0; i < 4; i++) { const l = (i / 3 - 0.5) * (blk.wid || 40); bvPart(V, {k: 'smoke', x: blk.x + hx * ((blk.dep || 20) / 2 + 3) - hy * l, y: blk.y + hy * ((blk.dep || 20) / 2 + 3) + hx * l, life: 2.4, r: 7, vx: hx * 5 + V.wind * 0.6}); } }
 }
 // fallos de ignición: la chispa de pedernal falla ~1 de cada 6-7 disparos; la cápsula de percusión, muchos menos
 function npcMisfire(era, h1, h2) { return Math.random() < (era === 'A' ? 0.13 : era === 'B' ? 0.04 : 0.01); }

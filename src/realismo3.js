@@ -14,7 +14,6 @@ function bvHeight(tf, x, z) {
   let h = 0.45 * Math.sin(x * 0.021 + z * 0.017) * Math.cos(z * 0.027 - x * 0.011);
   (tf.hills || []).forEach(hl => { const dx = (x - hl.x) / hl.rx, dz = (z - hl.y) / hl.ry, d = dx * dx + dz * dz; if (d < 1) { const k = 1 - d, s = k * k * (3 - 2 * k); h += s * Math.min(30, (hl.rx + hl.ry) * 0.06); } });
   if (tf.river) { const dx = Math.abs(x - tacRiverX(tf, z)), w = tf.river.w * 2.6; if (dx < w) { const k = 1 - dx / w; h -= 1.3 * Math.min(1, k * k * (3 - 2 * k) * 2.2); } }
-  if (tf.pg instanceof Map) h = b3PlatBlend(tf, x, z, h);
   return h;
 }
 function bvSlope(tf, blk) {           // pendiente en el sentido de la marcha (subida > 0), cacheada 0,4 s
@@ -41,7 +40,9 @@ bvFireMods = function (V, b, blk) { const m = _rl3Fire(V, b, blk); if (bvTwiligh
 // ---- cobertura: un bosque calcinado ya no protege; uno en llamas frena ----
 const _rl3Terr = bvTerrAt;
 bvTerrAt = function (tf, x, y, side) {
-  const o = _rl3Terr(tf, x, y, side); if (!tf || !tf.forests || !o.forest) return o;
+  const o = _rl3Terr(tf, x, y, side);
+  if (tf && tf.river && !o.water) { const rx = tacRiverX(tf, y); if (Math.abs(x - rx) < tf.river.w / 2 + 3) { const f = tf.river.fords.find(q => Math.abs(y - q.y) < q.w / 2); if (f && !f.br) { o.ford = true; o.slow = Math.min(o.slow, 0.6); } } }       // vado: se cruza con el agua a las rodillas, más despacio
+  if (!tf || !tf.forests || !o.forest) return o;
   for (let i = 0; i < tf.forests.length; i++) { const f = tf.forests[i]; if (!bvEll(f, x, y)) continue; if (f.burnt) { o.forest = false; if (!o.village) o.cover = false; o.slow = Math.max(o.slow, 0.9); } else if (f.fire) o.slow = Math.min(o.slow, 0.45); }
   return o;
 };

@@ -21,6 +21,7 @@ const B3_EX = 300, B3_EZ = 260;                                                 
 function b3H(tf, x, z) {
   let h = bvHeight(tf, x, z);
   if (tf.ravine) { const rv = tf.ravine, dx = Math.abs(x - (rv.x + Math.sin(z / 70 + rv.ph) * rv.amp)), w = rv.w * 1.5; if (dx < w && !rv.fords.some(f => Math.abs(z - f.y) < f.w / 2 + 8)) { const k = 1 - dx / w; h -= 6.5 * k * k * (3 - 2 * k); } }
+  if (tf.pg instanceof Map) h = b3PlatBlend(tf, x, z, h);       // plataformas bajo los edificios de los pueblos
   return h;
 }
 const b3Rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -47,7 +48,7 @@ function b3Ground(S, V, b) {
   if (R.renderer.capabilities.isWebGL2) mat.onBeforeCompile = sh => { sh.fragmentShader = 'float vh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     { vec2 q = vMapUv * vec2(1700.0, 800.0); float fw = fwidth(q.x); float n1 = vnoise(q * 0.5), n2 = vnoise(q * 1.7); float n = n1 * 0.65 + n2 * 0.35; diffuseColor.rgb *= 1.0 + (n - 0.5) * 0.2 * (1.0 - smoothstep(0.25, 0.8, fw)); }`); };
   S.ground = new THREE.Mesh(geo, mat); S.scene.add(S.ground);
-  const sk = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: S.avg})); sk.position.set(BV_W / 2, -0.9, BV_H / 2); S.scene.add(sk);
+  const sk = new THREE.Mesh(new THREE.PlaneGeometry(16000, 16000).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: S.avg})); sk.position.set(BV_W / 2, -45, BV_H / 2); S.scene.add(sk);
 }
 // pintura variable del suelo: suelo de bosque (verde, ardiendo o calcinado), patios de aldea y barranco
 function b3Compose(S) {

@@ -11,7 +11,7 @@ function b3V3Obs(S, c) {          // colisor de pueblos3d → obstáculo de S.co
   const base = {yaw: 0, gy: 0, cs: 1, sn: 0, occ: 0, pass: false, soft: 0, nocov: false, vil: true};
   if (c.tipo === 'caja') { const h = c.alto, cs = Math.cos(c.rot), sn = -Math.sin(c.rot), gy = b3H(S.tf, c.centro[0], c.centro[1]); return Object.assign(base, {x: c.centro[0], z: c.centro[1], hw: c.ancho / 2, hd: c.fondo / 2, h, kind: 'muro', cs, sn, gy}); }
   if (c.tipo === 'segmento') { const mx = (c.a[0] + c.b[0]) / 2, mz = (c.a[1] + c.b[1]) / 2, L = Math.hypot(c.b[0] - c.a[0], c.b[1] - c.a[1]), th = Math.atan2(c.b[1] - c.a[1], c.b[0] - c.a[0]);
-    return Object.assign(base, {x: mx, z: mz, hw: L / 2, hd: Math.max(0.25, c.grosor / 2), h: c.alto, kind: c.blando ? 'valla' : 'muro', cs: Math.cos(th), sn: Math.sin(th), yaw: th, gy: b3H(S.tf, mx, mz), soft: c.blando ? 1 : 0}); }
+    return Object.assign(base, {x: mx, z: mz, hw: L / 2, hd: Math.max(0.25, c.grosor / 2), h: c.alto, kind: c.blando ? 'valla' : 'muro', cs: Math.cos(th), sn: Math.sin(th), yaw: th, gy: b3H(S.tf, mx, mz), soft: c.blando ? 1 : 0, bridge: !!c.salto}); }
   if (c.tipo === 'circulo') return Object.assign(base, {x: c.centro[0], z: c.centro[1], hw: c.radio, hd: c.radio, h: c.alto, kind: 'muro', gy: b3H(S.tf, c.centro[0], c.centro[1])});
   return null;
 }
@@ -22,7 +22,7 @@ function b3PlatBlend(tf, x, z, h) {
   return h;
 }
 function b3PlatAdd(tf, cx, cz, w, d, rot, m) {
-  const cs = Math.cos(rot), sn = Math.sin(rot), hs = []; for (let a = -0.5; a <= 0.5; a += 0.25) for (let c = -0.5; c <= 0.5; c += 0.25) { const lx = a * w, lz = c * d; hs.push(b3H(tf, cx + lx * cs + lz * sn, cz - lx * sn + lz * cs)); }
+  const cs = Math.cos(rot), sn = -Math.sin(rot), hs = []; for (let a = -0.5; a <= 0.5; a += 0.25) for (let c = -0.5; c <= 0.5; c += 0.25) { const lx = a * w, lz = c * d; hs.push(b3H(tf, cx + lx * cs - lz * sn, cz + lx * sn + lz * cs)); }       // misma convención de giro que pueblos3d/terreno3d
   hs.sort((p, q) => p - q); const p = {cx, cz, hw: w / 2, hd: d / 2, cs, sn, m, h: hs[hs.length >> 1]};
   if (!tf.pg) tf.pg = new Map(); const r = Math.hypot(p.hw, p.hd) + m;
   for (let gx = Math.floor((cx - r) / 40); gx <= Math.floor((cx + r) / 40); gx++) for (let gz = Math.floor((cz - r) / 40); gz <= Math.floor((cz + r) / 40); gz++) { const k = gx * 1000 + gz; (tf.pg.get(k) || tf.pg.set(k, []).get(k)).push(p); }
@@ -33,12 +33,27 @@ function b3PlatRefresh(S) {      // reajusta los vértices del suelo bajo las pl
   for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i); if (!tf.pg.has(Math.floor(x / 40) * 1000 + Math.floor(z / 40))) continue; const h = b3H(tf, x, z); if (Math.abs(h - P.getY(i)) > 1e-3) { P.setY(i, h); ch++; } }
   if (ch) { P.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
 }
+// el pueblo no puede pisar el río (salvo puentes y vados) ni un fuerte: se descartan las parcelas que lo hacen
+function b3PlanClean(S, plan, b) {
+  const tf = S.tf, forts = (b.forts || []).map(f => ({x: f.x, z: f.y, w: f.w, h: f.h}));
+  const n0 = plan.parcelas.length; plan.excluir = forts;
+  if (tf.river && typeof tacRiverX === 'function') { const pc = plan.plaza ? plan.plaza.c : [plan.parcelas[0].cx, plan.parcelas[0].cz], pts = []; for (let z = pc[1] - 260; z <= pc[1] + 260; z += 20) pts.push([tacRiverX(tf, z), z]); plan.rio = {puntos: pts, ancho: tf.river.w + 4}; }   // carros y adoquines evitan el cauce
+  plan.parcelas = plan.parcelas.filter(p => {
+    if (/^(puente|vado)/.test(p.tipo)) return true;
+    const c = Math.cos(p.rot || 0), s = Math.sin(p.rot || 0), pts = []; for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) { const lx = a * p.w / 2, lz = q * p.d / 2; pts.push([p.cx + lx * c - lz * s, p.cz + lx * s + lz * c]); }
+    if (tf.river && typeof tacRiverX === 'function' && pts.some(([x, z]) => Math.abs(x - tacRiverX(tf, z)) < tf.river.w / 2 + 6)) return false;
+    for (const q of (tf.lakes || [])) if (pts.some(([x, z]) => inEll(x, z, {x: q.x, y: q.y, rx: (q.rx || 20) + 6, ry: (q.ry || 20) + 6, rot: q.rot}))) return false;
+    for (const f of forts) if (pts.some(([x, z]) => Math.abs(x - f.x) < f.w / 2 + 14 && Math.abs(z - f.z) < f.h / 2 + 14)) return false;
+    return true;
+  });
+  return n0 - plan.parcelas.length;
+}
 function b3V3Villages(S, b) {
   const tf = S.tf; S.vill = {obs: [], cover: [], loop: [], groups: []}; if (!B3V3.on || !window.pueblos3d || !(tf.villages || []).length) return;
   const era = t3Era(), bio = B3V3.bioma[MAP.provs[b.prov].biome] || 'centroeuropeo', T = {heightAt: (x, z) => b3H(tf, x, z), aplanar: (cx, cz, w, d, rot, m) => b3PlatAdd(tf, cx, cz, w, d, rot, m)};
   tf.villages.forEach((v, vi) => {
     try {
-      const seed = (S.seed || 1) * 31 + vi * 17 + 5, plan = pueblos3d.planoPueblo(seed, bio, era, {centro: [v.x, v.y], tamano: v.big ? 'pueblo' : 'aldea'}), P = pueblos3d.buildVillage(seed, bio, era, T, {plan, separados: true});
+      const seed = (S.seed || 1) * 31 + vi * 17 + 5, plan = pueblos3d.planoPueblo(seed, bio, era, {centro: [v.x, v.y], tamano: v.big ? 'pueblo' : 'aldea'}), _n0 = b3PlanClean(S, plan, b), P = pueblos3d.buildVillage(seed, bio, era, T, {plan, separados: true});
       S.scene.add(P.grupo); S.vill.groups.push(P); v._plan = plan;
       P.colliders.forEach(c => { const o = b3V3Obs(S, c); if (o) S.vill.obs.push(o); }); S.vill.cover.push(...P.cover); S.vill.loop.push(...P.loopholes);
     } catch (e) { console.warn('pueblo 3D', e); }

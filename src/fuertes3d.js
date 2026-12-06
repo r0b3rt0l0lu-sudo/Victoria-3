@@ -18,7 +18,7 @@ function fzBuild(S, b, f) {
   const box = (cx, by, cz, sx, sy, sz, col) => boxes.push({p: [cx, by + sy / 2, cz], s: [sx, sy, sz], c: col});
   const cyl = (cx, by, cz, rad, hh, col, roll, yaw) => cyls.push({p: [cx, by + (roll ? rad : hh / 2), cz], s: [rad, hh, rad], c: col, roll: !!roll, yaw: yaw || 0});
   const cone = (cx, by, cz, rad, hh, col) => cones.push({p: [cx, by + hh / 2, cz], s: [rad, hh, rad], c: col});
-  const ob = (cx, cz, hw, hd, h, kind, secId) => obs.push({secId, x: cx, z: cz, yaw: 0, hw, hd, h, kind: kind || 'fuerte', fort: f.id, fortRect: {x: X, z: Z, w: W, h: H}, gy: g(cx, cz), cs: 1, sn: 0, occ: 0, pass: false, soft: 0, nocov: false});
+  const ob = (cx, cz, hw, hd, h, kind, secId) => { const gc = g(cx, cz), gm = Math.min(gc, g(cx - hw, cz - hd), g(cx + hw, cz - hd), g(cx - hw, cz + hd), g(cx + hw, cz + hd)); obs.push({secId, x: cx, z: cz, yaw: 0, hw, hd, h: h + (gc - gm), kind: kind || 'fuerte', fort: f.id, fortRect: {x: X, z: Z, w: W, h: H}, gy: gm, cs: 1, sn: 0, occ: 0, pass: false, soft: 0, nocov: false}); };
   // tramo de muro con almenas; i/n = posición para las brechas
   const secs = [];
   const wall = (x1, z1, x2, z2, th, hh, col, o) => {

@@ -218,7 +218,7 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
   const dx = tx - blk.x, dy = ty - blk.y, d = Math.hypot(dx, dy) || 1, want = Math.min(spd, d * 2.4);
   blk.vx += (dx / d * want - blk.vx) * Math.min(1, dt * 2.6); blk.vy += (dy / d * want - blk.vy) * Math.min(1, dt * 2.6);
   if (!blk.init) { blk.init = true; const off = b.day > 1 ? 0 : 260; if (blk.enter) { if (blk.edge) { blk.x = clamp(home.x - dir * 20 + rnd(-40, 40), 20, BV_W - 20); blk.y = blk.edge === 'top' ? 36 : BV_H - 24; } else { blk.x = dir > 0 ? 6 : BV_W - 6; blk.y = home.y + rnd(-8, 8); } } else { blk.x = home.x - dir * off + rnd(-8, 8); blk.y = home.y + rnd(-10, 10); } blk.figs.forEach(f => { const s = bvSlot(blk, f); f.x = s[0] + rnd(-3, 3); f.y = s[1] + rnd(-3, 3); }); }
-  blk.x += blk.vx * dt; blk.y += blk.vy * dt; blk.y = clamp(blk.y, 30, BV_H - 22);
+  blk.x += blk.vx * dt; blk.y += blk.vy * dt + (blk.terr && blk.terr.ford ? 1.4 * dt : 0); blk.y = clamp(blk.y, 30, BV_H - 22);       // en el vado la corriente arrastra río abajo
   if (!wasW && V.tf && bvTerrAt(V.tf, blk.x, blk.y, side).water) { blk.x -= blk.vx * dt; blk.y -= blk.vy * dt; blk.vx *= 0.15; blk.vy *= 0.15; }       // no se cruza el agua fuera de los vados
   const sp = Math.hypot(blk.vx, blk.vy); blk.sp = sp;
   // orientación: hacia el enemigo cuando está cerca; hacia donde marcha en las maniobras

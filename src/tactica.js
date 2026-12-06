@@ -18,8 +18,15 @@ const sideIds = (b, s) => s === 'A' ? b.A : b.B;
 const playerSide = b => b.modo && b.prepDone ? null : b.A0 === G.player ? 'A' : b.B0 === G.player ? 'B' : null;       // en el Modo Batalla nadie manda tropas: ambos bandos los dirige la IA (jefes)
 const tacLineBase = (b, side) => BV_W / 2 - (side === 'A' ? 1 : -1) * 36 * BV_K;
 /* ---------- fuertes ---------- */
+// ¿la planta de la obra (con 3 u de margen) pisa agua (río fuera de los vados, lago, barranco)?
+function tacFootWet(tf, x, y, w, h, side) {
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (bvTerrAt(tf, x + i * (w / 4 + 1.5), y + j * (h / 4 + 1.5), side).water) return true;
+  return false;
+}
 function tacAddFort(b, side, kind, x, y, rot) {
   const K = FORT_KINDS[kind]; b.forts = b.forts || []; rot = kind === 'trench' && rot ? 1 : 0;
+  { const tf = battleTerrain(b), fw = rot ? K.h : K.w, fh = rot ? K.w : K.h;      // la obra no se levanta sobre el río: se desplaza al sitio seco más cercano
+    if (tf && tacFootWet(tf, x, y, fw, fh, side)) { let best = null, bd = 1e9; for (let dx = -160; dx <= 160; dx += 20) for (let dy = -200; dy <= 200; dy += 20) { const nx = x + dx, ny = y + dy; if (nx < fw / 2 + 12 || nx > BV_W - fw / 2 - 12 || ny < fh / 2 + 30 || ny > BV_H - fh / 2 - 24 || !tacZoneOk(b, side, nx, ny)) continue; const d = Math.hypot(dx, dy); if (d < bd && !tacFootWet(tf, nx, ny, fw, fh, side)) { bd = d; best = [nx, ny]; } } if (best) { x = best[0]; y = best[1]; } } }
   const f = {id: (b.fortSeq = (b.fortSeq || 0) + 1), side, kind, x, y, rot, w: rot ? K.h : K.w, h: rot ? K.w : K.h, hp: K.hp, hpMax: K.hp, guns: K.guns || 0}; b.forts.push(f); return f;
 }
 const tacForts = (b, side) => (b.forts || []).filter(f => f.side === side && f.hp > 0);
@@ -33,7 +40,7 @@ function tacBuildFort(b, side, kind, x, y) {
   const K = FORT_KINDS[kind], ids = sideIds(b, side), rot = kind === 'trench' && R.bviz && R.bviz.rot ? 1 : 0, fw = rot ? K.h : K.w, fh = rot ? K.w : K.h;
   if ((b.forts || []).filter(f => f.side === side && f.kind !== 'fort').length >= FORT_MAX) return {ok: false, msg: `Solo puedes construir ${FORT_MAX} fuertes como máximo (sin contar el fuerte de la provincia).`};
   if (!tacZoneOk(b, side, x, y)) return {ok: false, msg: 'Solo puedes construir en tu mitad del campo.'};
-  const tf = battleTerrain(b), t = bvTerrAt(tf, x, y, side); if (t.water) return {ok: false, msg: 'No se puede construir en el agua.'};
+  const tf = battleTerrain(b), t = bvTerrAt(tf, x, y, side); if (t.water || tacFootWet(tf, x, y, fw, fh, side)) return {ok: false, msg: 'No se puede construir en el agua ni sobre el cauce de un río.'};
   if ((b.forts || []).some(f => f.hp > 0 && Math.abs(f.x - x) < (f.w + fw) / 2 && Math.abs(f.y - y) < (f.h + fh) / 2)) return {ok: false, msg: 'Ya hay una obra en ese lugar.'};
   if (!tacCan(ids, K.cost)) return {ok: false, msg: `Faltan reservas: ${fmtCost(K.cost)} por división.`};
   spendSideRes(ids, K.cost); const f = tacAddFort(b, side, kind, x, y, rot); return {ok: true, f};
@@ -72,7 +79,7 @@ function tacAiFortify(b, side) {
   const n = isDef ? 3 : 1, ys = [BV_H * 0.28, BV_H * 0.5, BV_H * 0.72];
   for (let i = 0; i < n; i++) {
     const kind = i === 1 && art ? 'battery' : (isDef && i === 0 ? 'redoubt' : G.date.y >= 1900 ? 'trench' : 'redoubt'), K = FORT_KINDS[kind], x = base - dir * (K.w / 2 + 4 + (kind === 'trench' ? 2 : 14)), y = ys[i] + (hash2(b.id, i, 5) - 0.5) * 30;
-    if (!tacCan(ids, K.cost) || bvTerrAt(tf, x, y, side).water) continue; tacBuildFort(b, side, kind, x, y);
+    if (!tacCan(ids, K.cost) || tacFootWet(tf, x, y, K.w, K.h, side)) continue; tacBuildFort(b, side, kind, x, y);
   }
 }
 /* ---------- bonos reales por la preparación ---------- */

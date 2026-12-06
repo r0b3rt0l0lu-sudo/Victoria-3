@@ -166,3 +166,10 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 - Obstáculos de campo: se rechazan sitios con pendiente fuerte, se apoyan en la esquina más baja y no se solapan entre sí ni con pueblos/fuertes.
 - Pueblos: el terreno se allana bajo cada edificio (plataformas `tf.pg`) y el suelo 3D se reajusta; muros de fuertes siguen la pendiente.
 - Destrucción de setos, vallas, muros y coberturas (`destruccion.js`). Límites: los árboles no caen; muros/setos fundidos en la geometría del pueblo no se destruyen.
+
+## Ríos reales
+- Fuera de los vados y puentes el agua no se pisa: los bloques ya no la cruzan y los soldados/caballos/piezas se sacan del cauce al dibujarlos. En un vado se va más despacio (×0,6) y la corriente arrastra río abajo.
+- Los pueblos no ponen edificios, muros, carros ni adoquines sobre el cauce, un lago o un fuerte (se descartan esas parcelas).
+- Los fuertes/reductos/baterías/trincheras no se levantan sobre agua: se desplazan al sitio seco más cercano.
+- Corrección: el plano de fondo del suelo estaba a −0,9 u y tapaba el río con un polígono verde oscuro; ahora está a −45 u.
+- La auditoría B3A ya no excluye muros de fuertes ni de pueblos de las comprobaciones (solo los colisores de pueblo en pendiente y las piedras, que son bloques semienterrados).

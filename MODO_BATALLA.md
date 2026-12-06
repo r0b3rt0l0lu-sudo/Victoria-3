@@ -159,3 +159,10 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 
 ## Campañas de batalla (campana_bm.js)
 5 campañas de 2–4 batallas encadenadas (Napoleón, Unificación alemana, Alemania en la Gran Guerra, Camino aliado, Frente oriental). Progreso en localStorage ('v3_cpb'). Se arrastra: veteranía (+0,07 de instrucción por victoria), cuerpo diezmado (<55 % de supervivientes → un tamaño menos y −0,1), derrota = repetir. Botón «Siguiente batalla» recarga la página y deja el menú listo con el siguiente escenario. No hay héroes persistentes (solo el recuento de bajas causadas con el control de artillería). También se corrigió el botón «Otra batalla», que fallaba si el mundo aún no había cargado.
+
+## Auditoría visual y anti-atravesar (B3A / AAT)
+- `src/auditoria_visual.js` (`B3A.check`): informa de soldados dentro de obstáculos, flotando, matrices no finitas, obstáculos flotando/solapados, edificios flotando.
+- `src/anti_atravesar.js`: en el render, soldados, caballos y piezas se sacan de cualquier obstáculo sólido (búsqueda en anillos).
+- Obstáculos de campo: se rechazan sitios con pendiente fuerte, se apoyan en la esquina más baja y no se solapan entre sí ni con pueblos/fuertes.
+- Pueblos: el terreno se allana bajo cada edificio (plataformas `tf.pg`) y el suelo 3D se reajusta; muros de fuertes siguen la pendiente.
+- Destrucción de setos, vallas, muros y coberturas (`destruccion.js`). Límites: los árboles no caen; muros/setos fundidos en la geometría del pueblo no se destruyen.

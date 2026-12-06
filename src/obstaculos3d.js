@@ -16,7 +16,7 @@ function covEnsure(S) {
   if (S.cov) { S.cov.group.visible = true; return S.cov; }
   const rnd = covRng((S.bid || 1) * 7919 + 13), tf = S.tf, list = [], W = BV_W, Hh = BV_H, kinds = Object.keys(COV_KINDS), wsum = kinds.reduce((n, k) => n + COV_KINDS[k].w, 0);
   const solidNear = (S.vill && S.vill.obs || []).concat(S.fortObs || [], S.vegObs || []).filter(o => o.h > 0.5);
-  const bad = (x, z) => { for (const o of solidNear) if (Math.abs(x - o.x) < o.hw + o.hd + 7 && Math.abs(z - o.z) < o.hw + o.hd + 7) return true; const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
+  const bad = (x, z) => { for (const o of solidNear) { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > o.hw + o.hd + 9 || Math.abs(dz) > o.hw + o.hd + 9) continue; const cs = o.cs == null ? 1 : o.cs, sn = o.sn || 0, lx = dx * cs + dz * sn, lz = -dx * sn + dz * cs; if (Math.hypot(Math.max(Math.abs(lx) - o.hw, 0), Math.max(Math.abs(lz) - o.hd, 0)) < 8) return true; } const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
     for (const f of tf.forests || []) if (Math.hypot(x - f.x, z - f.y) < f.r + 6) return true; for (const v of tf.villages || []) if (Math.hypot(x - v.x, z - v.y) < (v.r || 30) + 12) return true;
     for (const e of (tf.lakes || []).concat(tf.cliffs || [], tf.marsh || [])) if (Math.hypot(x - e.x, z - e.y) < Math.max(e.rx || 20, e.ry || 20) + 8) return true;
     if (tf.river && typeof tacRiverX === 'function' && Math.abs(x - tacRiverX(tf, z)) < (tf.river.w || 14) + 14) return true; return false; };
@@ -25,10 +25,13 @@ function covEnsure(S) {
     let r = rnd() * wsum, kind = kinds[0]; for (const k of kinds) { r -= COV_KINDS[k].w; if (r <= 0) { kind = k; break; } }
     const K = COV_KINDS[kind], len = kind === 'sacos' ? 5 + rnd() * 3 : kind === 'cajas' ? 2.2 + rnd() * 2 : kind === 'barricada' ? 5 + rnd() * 3 : kind === 'piedra' ? 3 + rnd() * 1.5 : kind === 'tronco' ? 6 + rnd() * 3 : kind === 'carreta' ? 4 + rnd() : 6 + rnd() * 4;
     const dep = kind === 'sacos' ? 1.5 : kind === 'cajas' ? 2.1 : kind === 'barricada' ? 0.9 : kind === 'piedra' ? 3 : kind === 'tronco' ? 1.1 : kind === 'carreta' ? 2.3 : 0.9, yaw = (kind === 'piedra' || kind === 'carreta' ? rnd() * 6.28 : Math.PI / 2 + (rnd() - 0.5) * 0.9);
-    list.push({x, z, yaw, hw: len / 2, hd: dep / 2, h: K.h, kind, gy: b3H(tf, x, z), cs: Math.cos(yaw), sn: Math.sin(yaw), occ: 0});
+    const cs0 = Math.cos(yaw), sn0 = Math.sin(yaw), hs = [[len / 2, dep / 2], [-len / 2, dep / 2], [len / 2, -dep / 2], [-len / 2, -dep / 2], [0, 0]].map(([u, v]) => b3H(tf, x + u * cs0 - v * sn0, z + u * sn0 + v * cs0)), hmin = Math.min(...hs);
+    if (Math.max(...hs) - hmin > 1.1 && kind !== 'piedra') continue;                 // en una pendiente fuerte las cajas rectas quedan flotando o enterradas: se descarta el sitio
+    list.push({x, z, yaw, hw: len / 2, hd: dep / 2, h: K.h + (hs[4] - hmin), kind, gy: hmin, cs: cs0, sn: sn0, occ: 0});
   }
-  const boxes = [], rocks = [], cyls = [], col = new THREE.Color();
-  list.forEach((o, i) => {
+  let curI = 0; const tag = a => { const pu = a.push.bind(a); a.push = (...xs) => { xs.forEach(x => { x.oi = curI; }); return pu(...xs); }; return a; };
+  const boxes = tag([]), rocks = tag([]), cyls = tag([]), col = new THREE.Color();
+  list.forEach((o, i) => { curI = i;
     const K = COV_KINDS[o.kind], pick = () => K.col[Math.floor(rnd() * K.col.length)], L = (lx, ly, lz) => [o.x + lx * o.cs - lz * o.sn, o.gy + ly, o.z + lx * o.sn + lz * o.cs];
     const box = (lx, ly, lz, sx, sy, sz, yw, c) => boxes.push({p: L(lx, ly, lz), s: [sx, sy, sz], yaw: o.yaw + (yw || 0), c: c || pick()});
     if (o.kind === 'sacos') { const n = Math.max(3, Math.round(o.hw * 2 / 1.3)), w = o.hw * 2 / n; for (let ly = 0; ly < 2; ly++) for (let k = 0; k < n - ly; k++) box(-o.hw + (k + 0.5 + ly * 0.5) * w, 0.42 + ly * 0.85, (rnd() - 0.5) * 0.14, w * 0.96, 0.82, o.hd * 2 * 0.95, (rnd() - 0.5) * 0.12); }
@@ -43,10 +46,12 @@ function covEnsure(S) {
     items.forEach((it, i) => { q.setFromAxisAngle(up, -it.yaw); if (it.roll) { qz.setFromAxisAngle(z1, Math.PI / 2); q.multiply(qz); } mt.compose(new THREE.Vector3(it.p[0], it.p[1], it.p[2]), q, new THREE.Vector3(it.s[0], it.s[1], it.s[2])); m.setMatrixAt(i, mt); col.setHex(it.c); m.setColorAt(i, col); });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; m.castShadow = false; return m; };
   const group = new THREE.Group(); group.name = 'coberturas';
-  group.add(mk(new THREE.BoxGeometry(1, 1, 1), boxes), mk(new THREE.IcosahedronGeometry(1, 0), rocks), mk(new THREE.CylinderGeometry(1, 1, 1, 10), cyls));
+  const mB = mk(new THREE.BoxGeometry(1, 1, 1), boxes), mR = mk(new THREE.IcosahedronGeometry(1, 0), rocks), mC = mk(new THREE.CylinderGeometry(1, 1, 1, 10), cyls), parts = list.map(() => []);
+  boxes.forEach((it, k) => parts[it.oi].push([mB, k])); rocks.forEach((it, k) => parts[it.oi].push([mR, k])); cyls.forEach((it, k) => parts[it.oi].push([mC, k]));
+  group.add(mB, mR, mC);
   S.scene.add(group);
   const grid = new Map(), CS = 40; list.forEach((o, i) => { const r = Math.max(o.hw, o.hd) + 1; for (let cx = Math.floor((o.x - r) / CS); cx <= Math.floor((o.x + r) / CS); cx++) for (let cz = Math.floor((o.z - r) / CS); cz <= Math.floor((o.z + r) / CS); cz++) { const k = cx * 1000 + cz; (grid.get(k) || grid.set(k, []).get(k)).push(i); } });
-  return (S.cov = {list, grid, CS, group});
+  return (S.cov = {list, grid, CS, group, parts});
 }
 function covCells(S, x1, z1, x2, z2, pad) {         // obstáculos cuyas celdas cruza el rectángulo del segmento
   const C = S.cov; if (!C) return []; const out = new Set(), CS = C.CS;
@@ -80,7 +85,7 @@ function covBlock(S, x1, y1, z1, x2, y2, z2) {
 function covFind(S, x, z, tx, tz, maxD) {
   const C = S.cov; if (!C) return null; let best = null, bd = 1e9;
   const ux = tx - x, uz = tz - z, ul = Math.hypot(ux, uz) || 1;
-  for (const i of covCells(S, x - maxD, z - maxD, x + maxD, z + maxD, 0)) { const o = C.list[i]; if (o.occ >= 3 || o.kind === 'tronco') continue;
+  for (const i of covCells(S, x - maxD, z - maxD, x + maxD, z + maxD, 0)) { const o = C.list[i]; if (o.occ >= 3 || o.kind === 'tronco' || o.dead) continue;
     const dx = o.x - x, dz = o.z - z, d = Math.hypot(dx, dz); if (d > maxD || d < 0.5) continue; if ((dx * ux + dz * uz) / (d * ul) < 0.15 && d > 4) continue;          // debe quedar delante o a un lado, no detrás
     if (d < bd) { bd = d; best = i; } }
   if (best === null) return null; const o = C.list[best], vx = (o.x - tx) / (Math.hypot(o.x - tx, o.z - tz) || 1), vz = (o.z - tz) / (Math.hypot(o.x - tx, o.z - tz) || 1);

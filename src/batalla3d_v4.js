@@ -46,7 +46,7 @@ function b3V4InCampo(S, x, z, m) { const p = S.escPlan; return !!p && p.circ.som
 function b3V4Escenario(S, b) {
   if (!B3V4.escenario || !window.escenario3d || S.esc || !S.tf) return; const plan = b3V4Plan(S, b), est = 'verano'; if (!plan.cultivos.length) return; const tf = S.tf, cultivos = plan.cultivos, setos = plan.setos;
   S.esc = escenario3d.crearEscenario({heightAt: (x, z) => b3H(tf, x, z)}, {semilla: (S.seed || 1) & 1023, era: typeof t3Era === 'function' ? t3Era() : 'B', estacion: est, cultivos, setos, maxInst: R.lowEnd ? 600 : 1500, sombras: !R.lowEnd});
-  S.scene.add(S.esc.grupo); S.esc.colliders.forEach(c => { try { const o = b3V3Obs(S, c); if (o) S.vill.obs.push(o); } catch (e) { } }); if (S.cov) S.cov.vilSync = 0;
+  S.scene.add(S.esc.grupo); S.esc.colliders.forEach(c => { try { const o = b3V3Obs(S, c); if (o) { o.pz = c.pieza; S.vill.obs.push(o); } } catch (e) { } }); if (S.cov) S.cov.vilSync = 0;
 }
 function b3V4Step(V, S) {
   if (!S || !S.fx4) return; const fx = S.fx4, now = performance.now(), dt = Math.min(0.1, (now - (S.fxT || now)) / 1000) * (R.bviz && R.bviz.ts !== undefined ? R.bviz.ts : 1); S.fxT = now;

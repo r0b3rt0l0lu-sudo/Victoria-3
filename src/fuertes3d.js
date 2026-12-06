@@ -49,7 +49,7 @@ function fzBuild(S, b, f) {
     wall(X - W / 2, Z - H / 2, X + W / 2, Z - H / 2, th, hh, C.earth); wall(X - W / 2, Z + H / 2, X + W / 2, Z + H / 2, th, hh, C.earth); wall(X + dir * W / 2, Z - H / 2, X + dir * W / 2, Z + H / 2, th, hh, C.earth, {front: true});
     wall(X - dir * W / 2, Z - H / 2, X - dir * W / 2, Z - 5, th, hh, C.earth); wall(X - dir * W / 2, Z + 5, X - dir * W / 2, Z + H / 2, th, hh, C.earth);          // entrada trasera de 10 u
     box(X, g(X, Z) - 0.1, Z, W - 8, 0.2, H - 8, C.dirt);
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => { const tx = X + a * W / 2, tz = Z + c * H / 2; box(tx, g(tx, tz) - 0.5, tz, 7, hh + 1.2, 7, C.earth2); ob(tx, tz, 3.5, 3.5, hh + 0.8, 'bastion'); });
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => { const tx = X + a * W / 2, tz = Z + c * H / 2, gmn = Math.min(g(tx, tz), g(tx - 3.5, tz - 3.5), g(tx + 3.5, tz - 3.5), g(tx - 3.5, tz + 3.5), g(tx + 3.5, tz + 3.5)); box(tx, gmn - 0.5, tz, 7, hh + 1.2 + (g(tx, tz) - gmn), 7, C.earth2); ob(tx, tz, 3.5, 3.5, hh + 0.8, 'bastion'); });
     for (let k = 0; k < 14; k++) { const zz = Z - H / 2 + 3 + k * (H - 6) / 13; box(X + dir * (W / 2 + 3.4), g(X + dir * W / 2, zz) - 0.4, zz, 0.3, 2.4, 0.3, C.wood); }          // empalizada de estacas
   } else if (kind === 'battery') {
     const th = 5, hh = 3.0, fx = X + dir * (W / 2 - 3), gunsN = Math.max(1, f.guns || 2), gap = 5, sp = (H - 8) / Math.max(1, gunsN);
@@ -70,6 +70,7 @@ function fzBuild(S, b, f) {
   const order = secs.slice().sort((a, c) => nearFront(a) - nearFront(c)), nRem = dead ? secs.length : Math.min(secs.length, Math.round((1 - r) * secs.length * (kind === 'trench' ? 0.7 : 0.85) + (kind === 'fort' && r < 0.5 ? 1 : 0)));
   const gone = new Set(order.slice(0, nRem).map(s => s.id)); (f._gone || []).forEach(i => gone.add(i));
   secs.forEach(s => {
+    { const hx = s.horiz ? s.len / 2 : s.th / 2, hz = s.horiz ? s.th / 2 : s.len / 2, hs = [g(s.cx - hx, s.cz - hz), g(s.cx + hx, s.cz - hz), g(s.cx - hx, s.cz + hz), g(s.cx + hx, s.cz + hz), g(s.cx, s.cz)], c0 = g(s.cx, s.cz), up = s.top - c0, mn = Math.min(...hs), mx = Math.max(...hs); s.by = Math.min(s.by, mn - 0.4); s.top = mx + up; }   // sigue la pendiente: ni flota ni queda enterrado
     const sz = s.horiz ? [s.len, s.top - s.by, s.th] : [s.th, s.top - s.by, s.len];
     if (gone.has(s.id) || (s.gate && f.kind === 'fort' && r < 0.5)) { f._gaps.push({x: s.cx, z: s.cz, gate: !!s.gate}); for (let k = 0; k < 3; k++) box(s.cx + (hashf(s.id * 5 + k) - 0.5) * s.len * 0.8, g(s.cx, s.cz) - 0.3, s.cz + (hashf(s.id * 5 + k + 9) - 0.5) * s.th, 1.4 + hashf(k + s.id) * 1.4, 0.6 + hashf(k + 3) * 0.9, 1.2 + hashf(k) * 1.2, C.rubble); return; }
     if (s.gate) { box(s.cx, s.by, s.cz, s.horiz ? 0.4 : s.th * 0.7, 5, s.horiz ? s.th * 0.7 : 0.4, C.wood); ob(s.cx, s.cz, s.hw, s.hd, 4.2, 'puerta', s.id); return; }

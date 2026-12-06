@@ -25,11 +25,15 @@ covEnsure = function (S) {
   if (S.cov) { S.cov.group.visible = true; return S.cov; }
   const era = typeof t3Era === 'function' ? t3Era() : 'C', rnd = covRng((S.bid || 1) * 7919 + 13), tf = S.tf, list = [], W = BV_W, Hh = BV_H, wts = COV_ERA[era] || COV_ERA.C, kinds = Object.keys(wts), wsum = kinds.reduce((n, k) => n + wts[k], 0);
   const total = era === 'A' || era === 'B' ? 105 : era === 'C' ? 130 : 160;
-  const bad = (x, z) => { const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
+  const solidNear = (S.vill && S.vill.obs || []).concat(S.fortObs || [], S.vegObs || []).filter(o => o.h > 0.5);
+  const bad = (x, z) => { for (const o of solidNear) { const dx = x - o.x, dz = z - o.z; if (Math.abs(dx) > o.hw + o.hd + 9 || Math.abs(dz) > o.hw + o.hd + 9) continue; const cs = o.cs == null ? 1 : o.cs, sn = o.sn || 0, lx = dx * cs + dz * sn, lz = -dx * sn + dz * cs; if (Math.hypot(Math.max(Math.abs(lx) - o.hw, 0), Math.max(Math.abs(lz) - o.hd, 0)) < 8) return true; } const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
     for (const f of tf.forests || []) if (Math.hypot(x - f.x, z - f.y) < f.r + 6) return true; for (const v of tf.villages || []) if (Math.hypot(x - v.x, z - v.y) < (v.r || 30) + 12) return true;
     for (const e of (tf.lakes || []).concat(tf.cliffs || [], tf.marsh || [])) if (Math.hypot(x - e.x, z - e.y) < Math.max(e.rx || 20, e.ry || 20) + 8) return true;
     if (tf.river && typeof tacRiverX === 'function' && Math.abs(x - tacRiverX(tf, z)) < (tf.river.w || 14) + 14) return true; return false; };
-  const push = (o) => list.push(Object.assign({gy: b3H(tf, o.x, o.z), cs: Math.cos(o.yaw), sn: Math.sin(o.yaw), occ: 0}, o));
+  const push = (o) => { const cs = Math.cos(o.yaw), sn = Math.sin(o.yaw), hs = [[o.hw, o.hd], [-o.hw, o.hd], [o.hw, -o.hd], [-o.hw, -o.hd], [0, 0]].map(([u, v]) => b3H(tf, o.x + u * cs - v * sn, o.z + u * sn + v * cs)), hmin = Math.min(...hs), spread = Math.max(...hs) - hmin;
+    if (spread > (o.kind === 'crater' ? 1.8 : o.kind === 'piedra' ? 3.2 : o.kind === 'alambrada' || o.kind === 'seto' || o.kind === 'valla' ? 1.6 : 1.1)) return false;
+    for (const q of list) { if (Math.hypot(q.x - o.x, q.z - o.z) > q.hw + q.hd + o.hw + o.hd + 1) continue; const dx = o.x - q.x, dz = o.z - q.z, lx = dx * q.cs + dz * q.sn, lz = -dx * q.sn + dz * q.cs; if (Math.abs(lx) < q.hw + o.hw * 0.7 + 0.6 && Math.abs(lz) < q.hd + o.hd + 0.6 && o.kind !== 'alambrada' && q.kind !== 'alambrada') return false; }
+    list.push(Object.assign({gy: hmin, cs, sn, occ: 0}, o, {h: o.h > 0 ? o.h + (hs[4] - hmin) : 0})); return true; };
   // trincheras en zigzag con alambrada delante (épocas D y E): una línea por cada bando
   if (era === 'D' || era === 'E') {
     [-1, 1].forEach(sd => { const x0 = W / 2 + sd * (140 + rnd() * 30), n = 7 + Math.floor(rnd() * 3), z0 = 70 + rnd() * 30, step = (Hh - 140) / n;
@@ -43,8 +47,9 @@ covEnsure = function (S) {
     if (kind === 'ruina') { let off = 0; const n = 2 + Math.floor(rnd() * 3); for (let q = 0; q < n; q++) { const l = 2.2 + rnd() * 2.2, hh = [2.8, 1.6, 2.4, 1.2][Math.floor(rnd() * 4)]; push({x: x + Math.cos(yaw) * off, z: z + Math.sin(yaw) * off, yaw, hw: l / 2, hd: 0.4, h: hh, kind, pass: false}); off += l + (rnd() < 0.5 ? 1.2 : 0.2); } continue; }
     push({x, z, yaw, hw: len / 2, hd: dep / 2, h: K.h, kind, pass: !!K.pass, soft: K.soft || 0, nocov: !!K.nocov, wire: !!K.wire});
   }
-  const boxes = [], rocks = [], cyls = [], col = new THREE.Color();
-  list.forEach((o) => {
+  let curI = 0; const tag = a => { const pu = a.push.bind(a); a.push = (...xs) => { xs.forEach(x => { x.oi = curI; }); return pu(...xs); }; return a; };
+  const boxes = tag([]), rocks = tag([]), cyls = tag([]), col = new THREE.Color();
+  list.forEach((o, oi) => { curI = oi;
     const K = COV_KINDS[o.kind], pick = () => K.col[Math.floor(rnd() * K.col.length)], L = (lx, ly, lz) => [o.x + lx * o.cs - lz * o.sn, o.gy + ly, o.z + lx * o.sn + lz * o.cs];
     const box = (lx, ly, lz, sx, sy, sz, yw, c) => boxes.push({p: L(lx, ly, lz), s: [sx, sy, sz], yaw: o.yaw + (yw || 0), c: c || pick()});
     if (o.kind === 'sacos') { const n = Math.max(3, Math.round(o.hw * 2 / 1.3)), w = o.hw * 2 / n; for (let ly = 0; ly < 2; ly++) for (let k = 0; k < n - ly; k++) box(-o.hw + (k + 0.5 + ly * 0.5) * w, 0.42 + ly * 0.85, (rnd() - 0.5) * 0.14, w * 0.96, 0.82, o.hd * 2 * 0.95, (rnd() - 0.5) * 0.12); }
@@ -70,10 +75,12 @@ covEnsure = function (S) {
     items.forEach((it, i) => { q.setFromAxisAngle(up, -it.yaw); if (it.roll) { qz.setFromAxisAngle(z1, Math.PI / 2); q.multiply(qz); } mt.compose(new THREE.Vector3(it.p[0], it.p[1], it.p[2]), q, new THREE.Vector3(it.s[0], it.s[1], it.s[2])); m.setMatrixAt(i, mt); col.setHex(it.c); m.setColorAt(i, col); });
     m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.frustumCulled = false; m.castShadow = false; return m; };
   const group = new THREE.Group(); group.name = 'coberturas';
-  group.add(mk(new THREE.BoxGeometry(1, 1, 1), boxes), mk(new THREE.IcosahedronGeometry(1, 0), rocks), mk(new THREE.CylinderGeometry(1, 1, 1, 10), cyls));
+  const mB = mk(new THREE.BoxGeometry(1, 1, 1), boxes), mR = mk(new THREE.IcosahedronGeometry(1, 0), rocks), mC = mk(new THREE.CylinderGeometry(1, 1, 1, 10), cyls), parts = list.map(() => []);
+  boxes.forEach((it, k) => parts[it.oi].push([mB, k])); rocks.forEach((it, k) => parts[it.oi].push([mR, k])); cyls.forEach((it, k) => parts[it.oi].push([mC, k]));
+  group.add(mB, mR, mC);
   S.scene.add(group);
   const grid = new Map(), CS = 40; list.forEach((o, i) => { const r = Math.max(o.hw, o.hd) + 1; for (let cx = Math.floor((o.x - r) / CS); cx <= Math.floor((o.x + r) / CS); cx++) for (let cz = Math.floor((o.z - r) / CS); cz <= Math.floor((o.z + r) / CS); cz++) { const k = cx * 1000 + cz; (grid.get(k) || grid.set(k, []).get(k)).push(i); } });
-  return (S.cov = {list, grid, CS, group});
+  return (S.cov = {list, grid, CS, group, parts});
 };
 covPush = function (S, x, z, r) {
   const C = S.cov; if (!C) return [x, z];

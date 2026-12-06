@@ -306,6 +306,7 @@ function buildVillage(seed, bioma, era, tf, op) {
     hojaM.fromArray(pu.base).multiply(hojaR.makeRotationY(ang)).multiply(hojaS.makeScale(pu.anchoM, pu.altoM, 0.06)); g.setMatrixAt(pu.indice, hojaM); g.instanceMatrix.needsUpdate = true; return true; }
   // daño en vivo (solo con op.separados): rehace el edificio i con el nivel pedido
   function danarEdificio(i, nivel) { if (!op.separados) return false; const p = plan.parcelas[i], E = porEdificio[i]; if (!p || !E) return false; p.danio = Math.max(0, Math.min(3, nivel | 0));
+    for (let k = moviles.length - 1; k >= 0; k--) if (E.grupos.some(g => g.children.includes(moviles[k].malla))) moviles.splice(k, 1);   // aspas/ruedas del edificio viejo: ya no existen
     grupoRaiz.remove(E.lod); E.grupos.forEach(g => g.traverse(o => { if (o.geometry && o.isMesh && !o.isInstancedMesh) o.geometry.dispose(); }));
     const L = nuevoL(), info = construye(L, p, i, false), E2 = nuevoLOD(L, 'edificio_' + i); grupoRaiz.add(E2.lod); porEdificio[i] = E2; const e = edificios.find(x => x.indice === i); if (e) { e.danio = p.danio; e.tris = info.tris; } return true; }
   const update = cam => { lodObj.update(cam); porEdificio.forEach(E => E && E.lod.update(cam)); };
@@ -380,7 +381,7 @@ function paredes(ctx, w, d, y, h, col) {
     [[w, d / 2, 0], [w, -d / 2, Math.PI], [d, w / 2, -Math.PI / 2], [d, -w / 2, Math.PI / 2]].forEach(([len, off, ry], k) => {
       const n = ctx.lod === 2 ? 1 : ctx.lod === 1 ? Math.min(2, k < 2 ? seg : segd) : k < 2 ? seg : segd; for (let i = 0; i < n; i++) { const hh = h * (0.25 + R() * 0.75); if (R() < 0.15) continue; const lx = -len / 2 + (i + 0.5) * len / n;
         const px = k < 2 ? lx : off, pz = k < 2 ? off : lx; G.caja(px, y, pz, k < 2 ? len / n + 0.02 : 0.45, hh, k < 2 ? 0.45 : len / n + 0.02, col); } });
-    if (ctx.lod === 0) for (let k = 0; k < 3; k++) { const x0 = (R() - 0.5) * w * 0.8; ctx.G.detalle.caja(x0, y + h * 0.15, (R() - 0.5) * d * 0.5, 0.2, 0.2, d * 0.9, C.quemado, {rx: 0, rz: 0.25 + R() * 0.3}); }   // vigas quemadas
+    if (ctx.lod === 0) for (let k = 0; k < 3; k++) { const x0 = (R() - 0.5) * w * 0.8; ctx.G.detalle.caja(x0 * 0.7, y + 0.12, (R() - 0.5) * d * 0.3, 0.2, 0.2, d * 0.6, C.quemado, {rx: 0, rz: 0.04 + R() * 0.06}); }   // vigas quemadas
     return y + h * 0.5;
   }
   const hu = ctx.hueco;
@@ -469,8 +470,8 @@ function ventana(ctx, w, d, cara, u, y, vw, vh, planta) {
   const st = ctx.st, G = ctx.G.detalle, e = 0.025, P = (a, b, c) => cara === 0 ? [a, b, d / 2 + c] : cara === 1 ? [-a, b, -d / 2 - c] : cara === 2 ? [w / 2 + c, b, -a] : [-w / 2 - c, b, a];
   const pRoto = [0, 0.6, 0.55, 0.9][ctx.danio] || 0, roto = ctx.r() < pRoto, col = roto ? C.hueco : st.shoji ? C.shoji : C.cristal;
   const Q = (a0, a1, b0, b1, cc, col2) => G.quad(P(a0, b0, cc), P(a1, b0, cc), P(a1, b1, cc), P(a0, b1, cc), col2);
-  if (ctx.lod <= 1) Q(u - vw / 2, u + vw / 2, y, y + vh, e * 2, col);
-  if (ctx.lod === 0) { const f = 0.12; Q(u - vw / 2 - f, u + vw / 2 + f, y - f, y + vh + f, e, st.marco);
+  if (ctx.lod <= 1 && ctx.danio < 3) Q(u - vw / 2, u + vw / 2, y, y + vh, e * 2, col);          // ruina: los muros están rotos a alturas distintas, un hueco dibujado quedaría flotando
+  if (ctx.lod === 0 && ctx.danio < 3) { const f = 0.12; Q(u - vw / 2 - f, u + vw / 2 + f, y - f, y + vh + f, e, st.marco);
     if (!st.shoji) Q(u - vw / 2 - f * 1.5, u + vw / 2 + f * 1.5, y - f * 1.6, y - f * 0.6, e * 3, C.piedra);   // alféizar
     if (!roto && (st.shoji || !st.postigo || ctx.sinPostigo)) { Q(u - 0.02, u + 0.02, y, y + vh, e * 2.6, st.shoji ? st.viga : st.marco); Q(u - vw / 2, u + vw / 2, y + vh * 0.5 - 0.02, y + vh * 0.5 + 0.02, e * 2.6, st.shoji ? st.viga : st.marco); }   // parteluz y travesaño (guillotina / shoji)
     if (st.postigo && !ctx.sinPostigo) { const pc = st.postigo[Math.floor(ctx.r() * st.postigo.length)], estado = ctx.danio >= 1 && ctx.r() < 0.4 ? 'caido' : ctx.r() < 0.25 ? 'cerrado' : 'abierto';
@@ -485,8 +486,8 @@ function ventana(ctx, w, d, cara, u, y, vw, vh, planta) {
 // puerta: en el LOD0 una hoja instanciada (se abre con P.abrirPuerta) delante del hueco oscuro; con ctx.hueco la pared ya está abierta
 function puerta(ctx, w, d, u, y, pw, ph, col) {
   const G = ctx.G.detalle, e = 0.03, ruina = ctx.danio >= 3;
-  if (ctx.lod > 0) G.quad([u - pw / 2, y, d / 2 + e * 2], [u + pw / 2, y, d / 2 + e * 2], [u + pw / 2, y + ph, d / 2 + e * 2], [u - pw / 2, y + ph, d / 2 + e * 2], col || ctx.st.puerta);
-  if (ctx.lod === 0) { if (!ctx.hueco) G.quad([u - pw / 2, y, d / 2 + e * 2], [u + pw / 2, y, d / 2 + e * 2], [u + pw / 2, y + ph, d / 2 + e * 2], [u - pw / 2, y + ph, d / 2 + e * 2], C.hueco);
+  if (ctx.lod > 0 && !ruina) G.quad([u - pw / 2, y, d / 2 + e * 2], [u + pw / 2, y, d / 2 + e * 2], [u + pw / 2, y + ph, d / 2 + e * 2], [u - pw / 2, y + ph, d / 2 + e * 2], col || ctx.st.puerta);
+  if (ctx.lod === 0 && !ruina) { if (!ctx.hueco) G.quad([u - pw / 2, y, d / 2 + e * 2], [u + pw / 2, y, d / 2 + e * 2], [u + pw / 2, y + ph, d / 2 + e * 2], [u - pw / 2, y + ph, d / 2 + e * 2], C.hueco);
     G.quad([u - pw / 2 - 0.14, y, d / 2 + e], [u + pw / 2 + 0.14, y, d / 2 + e], [u + pw / 2 + 0.14, y + ph + 0.14, d / 2 + e], [u - pw / 2 - 0.14, y + ph + 0.14, d / 2 + e], ctx.st.marco);
     G.caja(u, y - 0.18, d / 2 + 0.3, pw + 0.4, 0.18, 0.5, C.piedra);
     if (!ruina) { const ang = ctx.danio >= 2 && ctx.r() < 0.5 ? 1.3 : ctx.r() < 0.12 ? 1.1 : 0, base = ctx.mat.clone().multiply(new THREE.Matrix4().makeTranslation(u - pw / 2, y, d / 2 - (ctx.hueco ? 0.12 : -0.05)));
@@ -774,7 +775,7 @@ const CONSTR = {
     if (ctx.danio < 3) { G.tejado.cil(0, y0 + h + 0.35, 0, rt + 0.3, 0, med ? 2.2 : 3.2, n, med ? 0x7a6a52 : st.tejado);
       if (ctx.lod < 2) { const ys = y0 + h - 0.6, zs = rt + 0.6, rotas = ctx.danio === 2;
         movil(ctx, 'aspas', [0, ys, zs], [0, 0, 1], rotas ? 0 : 0.9, g => { for (let k = 0; k < 4; k++) { if (rotas && k === 1) continue; conMatriz([g], new THREE.Matrix4().makeRotationZ(k * Math.PI / 2), () => {
-          g.caja(0, 0, 0, 0.25, 8.5, 0.18, C.maderaO); if (ctx.lod === 0) { g.quad([0.15, 2, 0.1], [1.4, 2, 0.1], [1.4, 8.3, 0.1], [0.15, 8.3, 0.1], ctx.danio ? C.hueco : 0xd8d0b8); g.quad([1.4, 2, 0.1], [0.15, 2, 0.1], [0.15, 8.3, 0.1], [1.4, 8.3, 0.1], ctx.danio ? C.hueco : 0xd8d0b8); } }); } g.cil(0, -0.3, 0, 0.3, 0.3, 0.6, 6, C.maderaO); }); } }
+          g.caja(0, 0, 0, 0.25, 8.5, 0.18, C.maderaO); if (ctx.lod === 0) { g.quad([0.15, 2, 0.1], [1.4, 2, 0.1], [1.4, 8.3, 0.1], [0.15, 8.3, 0.1], ctx.danio >= 2 ? C.hueco : 0xd8d0b8); g.quad([1.4, 2, 0.1], [0.15, 2, 0.1], [0.15, 8.3, 0.1], [1.4, 8.3, 0.1], ctx.danio >= 2 ? C.hueco : 0xd8d0b8); } }); } g.cil(0, -0.3, 0, 0.3, 0.3, 0.6, 6, C.maderaO); }); } }
     puerta(ctx, rb * 2, rb * 2 - 0.3, 0, y0 + 0.35, 1.1, 2, null);
     if (ctx.salida) { const [x, z] = aMundo(ctx, 0, 0); ctx.salida.colliders.push({tipo: 'circulo', centro: [x, z], radio: rb * ctx.M, alto: hh * ctx.M, base: ctx.p.suelo, edificio: 'molino', blando: false}); ctx.salida.info.alto = (hh + 3) * ctx.M; ctx.salida.info.plantas = 3;
       [0, 1, 2].forEach(k => { const a = k * 2.1 + 0.4, [px, pz] = aMundo(ctx, Math.sin(a) * rt, Math.cos(a) * rt); ctx.salida.loopholes.push({tipo: 'aspillera', pos: [px, (y0 + 3 + k * 2.6) * ctx.M, pz], dir: dirMundo(ctx, Math.sin(a), Math.cos(a)), planta: k, edificio: 'molino', ancho: 0.4 * ctx.M}); }); }

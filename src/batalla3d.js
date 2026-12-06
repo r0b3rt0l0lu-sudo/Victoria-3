@@ -273,6 +273,7 @@ function b3Parts(S, V) {
   { const md = V.mud || 0; S.ground.material.color.setRGB(1 - 0.34 * md, 1 - 0.42 * md, 1 - 0.5 * md); }
   (S.tf.forests || []).forEach(f => { if (!f.fire) return; for (let i = 0; i < 7; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * f.r * 0.85, x = f.x + Math.cos(a) * d, z = f.y + Math.sin(a) * d * 0.8, y = b3H(S.tf, x, z) + 3 + Math.random() * 7; b3Push(S.boom, x, y, z, 1, 0.5 + Math.random() * 0.3, 0.12, 0.55); } b3Push(S.boom, f.x, b3H(S.tf, f.x, f.y) + 6, f.y, 1, 0.45, 0.1, 0.35); });
   S.scene.fog.near = on ? 700 : 1500; S.scene.fog.far = on ? 2400 : 3600; S.amb.intensity = (on ? 0.5 : 0.62) * (0.55 + 0.45 * (S.hourK || 1)); S.hemi.intensity = (on ? 0.26 : 0.34) * (S.hourK || 1); S.sun.intensity = (on ? 0.55 : 0.88) * (S.hourK || 1);
+  if (typeof clhLight === 'function') clhLight(S, V);          // noche / niebla / nieve (clima_hora.js)
 }
 
 /* ---------- cámara y dibujado ---------- */

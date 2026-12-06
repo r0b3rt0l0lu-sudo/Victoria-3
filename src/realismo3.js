@@ -31,7 +31,7 @@ bvSpeedMul = function (V, b, blk) {
 };
 // ---- hora del día ----
 function bvHour(V) { const len = Math.max(1800, typeof dayMs === 'function' ? dayMs() : 1800); return 6 + 14 * clamp((performance.now() - (V.dayT || performance.now())) / len, 0, 1); }
-function bvLight(h) { return h < 8 ? {k: 0.8 + 0.2 * (h - 6) / 2, warm: 1 - (h - 6) / 2} : h < 17 ? {k: 1, warm: 0} : {k: 1 - 0.26 * (h - 17) / 3, warm: (h - 17) / 3}; }
+function bvLight(h) { h = ((h % 24) + 24) % 24; if (h > 20) return {k: Math.max(0.3, 0.74 - 0.22 * (h - 20)), warm: 0}; if (h < 6) return {k: Math.max(0.3, 0.3 + 0.5 * Math.max(0, h - 5)), warm: Math.max(0, h - 5)}; return h < 8 ? {k: 0.8 + 0.2 * (h - 6) / 2, warm: 1 - (h - 6) / 2} : h < 17 ? {k: 1, warm: 0} : {k: 1 - 0.26 * (h - 17) / 3, warm: (h - 17) / 3}; }
 const bvTwilight = V => { const h = V.hour || 12; return h < 7.2 || h > 18.8; };
 const _rl3Sight = bvSightRange;
 bvSightRange = function (V, b) { return _rl3Sight(V, b) * (bvTwilight(V) ? 0.8 : 1); };
@@ -80,7 +80,7 @@ bvFxUnder = function (g, V, b) {
 };
 // insignia del estado del campo: hora, barro e incendios
 function rl3Badge(g, V, b) {
-  if (V.replay) return; const h = V.hour || 12, hh = Math.floor(h), mm = Math.floor((h - hh) * 60), fires = (V.tf ? V.tf.forests.filter(f => f.fire).length : 0), sl = h < 8 ? '🌅' : h > 17 ? '🌇' : '☀️';
+  if (V.replay) return; const h = V.hour || 12, hh = Math.floor(h), mm = Math.floor((h - hh) * 60), fires = (V.tf ? V.tf.forests.filter(f => f.fire).length : 0), sl = (h < 5 || h > 20.5) ? '🌙' : h < 8 ? '🌅' : h > 17 ? '🌇' : '☀️';
   const txt = `${sl} ${hh}:${String(mm).padStart(2, '0')}${(V.mud || 0) > 0.15 ? '  ·  🟫 Barro ' + Math.round(V.mud * 100) + '%' : ''}${fires ? '  ·  🔥 ' + fires + (fires === 1 ? ' incendio' : ' incendios') : ''}`;
   g.save(); g.font = '600 13px sans-serif'; g.textAlign = 'right'; const w = g.measureText(txt).width + 16; g.fillStyle = 'rgba(8,12,16,.72)'; g.fillRect(BV_W - 8 - w, BV_H - 26, w, 20); g.fillStyle = fires ? '#ffb27a' : '#e6e0c8'; g.fillText(txt, BV_W - 16, BV_H - 12); g.restore();
 }

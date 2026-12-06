@@ -150,3 +150,6 @@ Ahora hay 37 escenarios históricos (1805–1944) con filtro por época: Austerl
 
 ## Terreno destructible (destruccion.js)
 Los edificios de los pueblos 3D se dañan con la artillería (cañones del campo, granadas del control de artillería): 3 niveles (grietas → tejado hundido y fuego → ruina de muros bajos). La ruina baja su cobertura a ~1,2 u. Coste: los pueblos pasan a edificios separados (~+90 llamadas de dibujo, menos triángulos). Límite: setos, vallas y muros sueltos NO se rompen.
+
+## Clima y hora del día (clima_hora.js)
+Menú: Hora (alba/mañana/mediodía/tarde/ocaso/noche) y Clima (despejado/lluvia/niebla/nieve), con valores históricos en ~20 escenarios (Alamein de noche, Austerlitz con niebla, Stalingrado con nieve…). El reloj avanza 1 h cada 90 s simulados. De noche: luna azulada, vista ×0,55 y fogonazos de las descargas con luz puntual; niebla: visibilidad ~650 u y vista ×0,7. Límite: la nieve no tiene copos 3D (cielo, niebla y barro); fogonazos nocturnos probados solo en SwiftShader.

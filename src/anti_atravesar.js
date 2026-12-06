@@ -1,0 +1,19 @@
+/* ===== LOS SOLDADOS, CABALLOS, CAÑONES Y CARROS YA NO ATRAVIESAN OBSTÁCULOS AL DIBUJARSE =====
+   Las formaciones (bloques) se colocan por geometría de líneas, sin mirar edificios, muros, fuertes ni barricadas. Aquí, en el punto único por el que pasa todo lo que se dibuja
+   (set.add de b3Set), se comprueba una rejilla de ocupación de 3 u (barata: 1 consulta por instancia) y, si la figura cae dentro de un obstáculo sólido, se la empuja fuera
+   con covPush (radio según el tipo: infantería 0,5 · caballería 1,3 · carro/cañón 2,2) y se recalcula la altura del suelo. La rejilla se rehace si cambia la lista de obstáculos
+   (pueblos al cargar, edificios derribados). */
+const AAT = {n: 0, pushed: 0};
+function aatGrid(S) {
+  const C = S.cov; if (!C) return null; const sig = C.list.length + ':' + (C.vilSync ? 1 : 0) + ':' + (typeof DST !== 'undefined' ? DST.n : 0); if (S._aat && S._aat.sig === sig) return S._aat;
+  const cols = Math.ceil(BV_W / 3) + 2, rows = Math.ceil(BV_H / 3) + 2, f = new Uint8Array(cols * rows);
+  C.list.forEach(o => { if (o.h < 0.5 || o.kind === 'tronco') return; const r = Math.max(o.hw, o.hd) + 2.6; for (let cx = Math.max(0, Math.floor((o.x - r) / 3)); cx <= Math.min(cols - 1, Math.floor((o.x + r) / 3)); cx++) for (let cz = Math.max(0, Math.floor((o.z - r) / 3)); cz <= Math.min(rows - 1, Math.floor((o.z + r) / 3)); cz++) f[cz * cols + cx] = 1; });
+  return (S._aat = {sig, cols, rows, f});
+}
+const _aatSet = b3Set;
+b3Set = function (S, kind, era, tag, role) {
+  const set = _aatSet(S, kind, era, tag, role);
+  if (!set._aat) { set._aat = 1; const add = set.add, big = /canon|obus|ametralladora|avantren|carro|carreta|tanque|mark1|camion|semioruga|cazacarros|^art_|^cab_tiro/.test(kind), cav = !big && /^(husar|lancero|dragon|coracero|cab_)/.test(kind), rad = big ? 2.2 : cav ? 1.3 : 0.5;
+    set.add = function (d, x, y, z) { const G = aatGrid(S); if (G && x >= 0 && z >= 0) { const ix = (x / 3) | 0, iz = (z / 3) | 0; if (ix < G.cols && iz < G.rows && G.f[iz * G.cols + ix]) { let q = covPush(S, x, z, rad); q = covPush(S, q[0], q[1], rad); q = covPush(S, q[0], q[1], rad); if (q[0] !== x || q[1] !== z) { arguments[1] = x = q[0]; arguments[3] = z = q[1]; arguments[2] = y = b3H(S.tf, x, z); AAT.pushed++; } } } return add.apply(this, arguments); }; }
+  return set;
+};

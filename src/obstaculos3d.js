@@ -15,7 +15,8 @@ const covRng = seed => { let a = seed >>> 0; return () => { a = (a * 1664525 + 1
 function covEnsure(S) {
   if (S.cov) { S.cov.group.visible = true; return S.cov; }
   const rnd = covRng((S.bid || 1) * 7919 + 13), tf = S.tf, list = [], W = BV_W, Hh = BV_H, kinds = Object.keys(COV_KINDS), wsum = kinds.reduce((n, k) => n + COV_KINDS[k].w, 0);
-  const bad = (x, z) => { const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
+  const solidNear = (S.vill && S.vill.obs || []).concat(S.fortObs || [], S.vegObs || []).filter(o => o.h > 0.5);
+  const bad = (x, z) => { for (const o of solidNear) if (Math.abs(x - o.x) < o.hw + o.hd + 7 && Math.abs(z - o.z) < o.hw + o.hd + 7) return true; const t = tf.town; if (t && Math.hypot(x - t.x, z - t.y) < t.r + 30) return true;
     for (const f of tf.forests || []) if (Math.hypot(x - f.x, z - f.y) < f.r + 6) return true; for (const v of tf.villages || []) if (Math.hypot(x - v.x, z - v.y) < (v.r || 30) + 12) return true;
     for (const e of (tf.lakes || []).concat(tf.cliffs || [], tf.marsh || [])) if (Math.hypot(x - e.x, z - e.y) < Math.max(e.rx || 20, e.ry || 20) + 8) return true;
     if (tf.river && typeof tacRiverX === 'function' && Math.abs(x - tacRiverX(tf, z)) < (tf.river.w || 14) + 14) return true; return false; };

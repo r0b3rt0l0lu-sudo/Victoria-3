@@ -699,7 +699,7 @@ const CONSTR = {
     subZ(-tw / 2, () => { yN = paredes(ctx, w, d - tw, y0 + 0.35, hN, muroCol); const s2 = ctx.w; ctx.w = d - tw;
       const rm = new THREE.Matrix4().makeRotationY(Math.PI / 2); conMatriz([G.tejado, G.muro, G.detalle], rm, () => tejado(ctx, d - tw, w, yN, jap ? 'cuatro' : 'dos', {pend: med ? 25 : 45, colHastial: muroCol})); ctx.w = s2;
       if (ctx.lod <= 1) for (let z = -(d - tw) / 2 + 2.5; z < (d - tw) / 2 - 1.5; z += 3.2) [-1, 1].forEach(s => { const sv = ctx.salida; ctx.salida = null; ventana(ctx, w, d - tw, s > 0 ? 2 : 3, s > 0 ? -z : z, y0 + 3, 1.1, 3.2, 0); ctx.salida = sv; });
-      if (ctx.lod < 2) G.muro.cil(0, y0 + 0.35, -(d - tw) / 2, w * 0.38, w * 0.38, hN * 0.8, ctx.lod ? 6 : 10, muroCol), G.tejado.cil(0, y0 + 0.35 + hN * 0.8, -(d - tw) / 2, w * 0.42, 0, 2.5, ctx.lod ? 6 : 10, st.tejado);
+      if (ctx.lod < 2) { const ru = ctx.danio >= 3, ha = hN * (ru ? 0.4 : 0.8); G.muro.cil(0, y0 + 0.35, -(d - tw) / 2, w * 0.38, w * 0.38, ha, ctx.lod ? 6 : 10, muroCol); if (!ru) G.tejado.cil(0, y0 + 0.35 + ha, -(d - tw) / 2, w * 0.42, 0, 2.5, ctx.lod ? 6 : 10, st.tejado); }
     });
     const hT = ruso ? 15 : 19; G.muro.caja(0, ctx.cim, tz, tw + 0.2, y0 - ctx.cim + 0.35, tw + 0.2, st.zocalo);
     const ruinaT = ctx.danio >= 3, hTr = ruinaT ? hT * 0.55 : ctx.danio === 2 ? hT * 0.85 : hT; G.muro.caja(0, y0 + 0.35, tz, tw, hTr, tw, muroCol, {sinTecho: !ruinaT && ctx.danio < 2, colTecho: C.escombro});

@@ -80,7 +80,7 @@ function bmProv(terr, seed) {
 }
 function bmCreate(cfg) {
   const A = cfg.A, B = cfg.B; if (!G.C[A] || !G.C[B] || A === B) return {ok: false, msg: 'Elige dos países distintos.'};
-  G.bmode = true; G.noOffers = true; G.pendingEvent = null; G.date.y = cfg.y; G.date.m = Math.min(11, G.date.m || 0);
+  G.bmode = true; G.noOffers = true; G.pendingEvent = null; G.date.y = cfg.y; try { applyEraNames(cfg.y); } catch (e) { } G.date.m = Math.min(11, G.date.m || 0);
   [A, B].forEach(t => { const c = G.C[t]; bmTechsAt(cfg.y).forEach(t => { if (c.techs.add) c.techs.add(t); else if (!c.techs.includes(t)) c.techs.push(t); }); c.bloc = null; try { recalcMods(c); } catch (e) { } });
   G.armies = G.armies.filter(a => !a._bm); G.battles = G.battles.filter(x => !x.modo);
   const seed = cfg.seed || Math.floor(Math.random() * 1e6), prov = bmProv(cfg.ter, seed); G.pacts = (G.pacts || []).filter(p => ![A, B].includes(p.a) && ![A, B].includes(p.b));

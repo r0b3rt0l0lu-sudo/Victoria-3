@@ -221,7 +221,8 @@ function bmManual() {
 /* ---------- punto de entrada en la pantalla de inicio ---------- */
 const _selStartBM = selectStartCountry;
 selectStartCountry = function () { const r = _selStartBM.apply(this, arguments); try { const cta = document.querySelector('#st-info .st-cta'); if (cta && !cta.querySelector('[data-act=bmode]')) { const b = document.createElement('button'); b.className = 'cont'; b.dataset.act = 'bmode'; b.dataset.tip = '<b>Modo Batalla</b><br>Una batalla campal independiente: sin campaña, con escenarios históricos y aleatorios.'; b.textContent = '⚔️ Modo Batalla'; cta.appendChild(b); } } catch (e) { } return r; };
-setTimeout(() => { try { if (sessionStorage.getItem('bm-open') === '1') { sessionStorage.removeItem('bm-open'); const c = document.querySelector('#st-list .st-card'); if (typeof UI !== 'undefined' && !UI.started) { if (c) c.click(); setTimeout(() => ACT.bmode(), 400); } } } catch (e) { } }, 2500);
+(() => { let want = false; try { want = sessionStorage.getItem('bm-open') === '1'; sessionStorage.removeItem('bm-open'); } catch (e) { } if (!want) return; let n = 0;
+  const iv = setInterval(() => { try { const c = document.querySelector('#st-list .st-card'); if (++n > 400) return clearInterval(iv); if (typeof UI === 'undefined' || UI.started) return clearInterval(iv); if (!c || !G.tags || !G.tags.length) return; clearInterval(iv); c.click(); setTimeout(() => ACT.bmode(), 500); } catch (e) { } }, 500); })();
 // en el Modo Batalla no salen ofertas de campaña, tutorial ni sucesos
 ['campMenus', 'tutOffer', 'tutAddButton'].forEach(n => { try { const f = window[n] || (typeof eval(n) === 'function' ? eval(n) : null); } catch (e) { } });
 if (typeof campMenus === 'function') { const _cm = campMenus; campMenus = function () { if (G.bmode || BM.on) return; return _cm.apply(this, arguments); }; }

@@ -156,3 +156,6 @@ Menú: Hora (alba/mañana/mediodía/tarde/ocaso/noche) y Clima (despejado/lluvia
 
 ## Objetivos por escenario (objetivos.js)
 El bando A recibe un objetivo según su papel (atacante: capturar punto / quebrantar; defensor: mantener punto / resistir 8 min sim.). Anillo y columna en el campo 3D, rastreador con barra bajo la brújula, línea «Objetivo» en el menú y en la pantalla de resultado; cumplirlo o fracasarlo termina la batalla. Probado forzando el tiempo (resistir); capturar/quebrantar sin jugar a mano. 1 s sim ≈ 1 s real, así que mantener/resistir dura ~8 min reales.
+
+## Campañas de batalla (campana_bm.js)
+5 campañas de 2–4 batallas encadenadas (Napoleón, Unificación alemana, Alemania en la Gran Guerra, Camino aliado, Frente oriental). Progreso en localStorage ('v3_cpb'). Se arrastra: veteranía (+0,07 de instrucción por victoria), cuerpo diezmado (<55 % de supervivientes → un tamaño menos y −0,1), derrota = repetir. Botón «Siguiente batalla» recarga la página y deja el menú listo con el siguiente escenario. No hay héroes persistentes (solo el recuento de bajas causadas con el control de artillería). También se corrigió el botón «Otra batalla», que fallaba si el mundo aún no había cargado.

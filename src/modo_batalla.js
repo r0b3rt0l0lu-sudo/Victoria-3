@@ -126,7 +126,7 @@ const _endBattleBM = endBattle;
 endBattle = function (b, winner) {
   if (b.modo && !b.bmDone) {
     const A = b.A.map(armyById).filter(Boolean), B = b.B.map(armyById).filter(Boolean), org = (L, k) => L.length ? sideStats(b, k, true).org : 0, oA = org(A, b.A), oB = org(B, b.B), act = L => L.some(a => a.divs.some(d => (typeof divFrac === 'function' ? divFrac(d) : 1) > 0));
-    const crush = Math.min(oA, oB) < 0.025 || !act(A) || !act(B) || b.day >= 14;
+    const crush = Math.min(oA, oB) < 0.025 || !act(A) || !act(B) || b.day >= 14 || b.objEnd;
     if (!crush) { b.retreatA = b.retreatB = b.orderly = false; return; }          // nadie se va: sigue la lucha
     b.bmDone = true; _endBattleBM(b, winner); setTimeout(() => bmResult(b, winner), 900); return;
   }
@@ -138,7 +138,7 @@ function bmResult(b, winner) {
   let h = document.getElementById('bmres'); if (h) h.remove(); h = document.createElement('div'); h.id = 'bmres'; h.className = 'bm-ov';
   h.innerHTML = `<div class="bm-box"><h2>${W === G.player ? '🏆 Victoria' : '🏳️ Derrota'} · ${G.C[W].name} vence a ${G.C[L].name}</h2><p class="bm-sub">${cfg.nom || 'Batalla'} · ${b.day} día${b.day === 1 ? '' : 's'} de combate</p>
    <div class="bm-grid"><div><small>Bajas de ${G.C[W].name}</small><b>${fmtN(lostW, 1)}</b></div><div><small>Bajas de ${G.C[L].name}</small><b>${fmtN(lostL, 1)}</b></div><div><small>Plan del vencedor</small><b>${STRATS[(b['str' + winner] || 'frontal')].name}</b></div><div><small>Plan del vencido</small><b>${STRATS[(b['str' + (winner === 'A' ? 'B' : 'A')] || 'frontal')].name}</b></div></div>
-   <p class="bm-sub">${(b.plan && b.plan[winner] && b.plan[winner].text) || ''}</p>
+   <p class="bm-sub">${(b.plan && b.plan[winner] && b.plan[winner].text) || ''}</p>${b.obj ? `<p class="bm-sub"><b>🎯 Objetivo (${OBJ.KINDS[b.obj.kind]}):</b> ${b.obj.st === 'ok' ? '✔ cumplido — ' + b.obj.res : b.obj.st === 'fail' ? '✘ fracasado — ' + b.obj.res : 'sin resolver'}</p>` : ''}
    <div class="bm-btns"><button class="primary" data-act="bmagain">⚔️ Otra batalla</button><button data-act="bmquit">🏠 Menú principal</button><button data-act="bmmanual">📖 Manual de batalla</button><button data-act="bmhide">Ver el campo</button></div></div>`;
   document.body.appendChild(h);
 }

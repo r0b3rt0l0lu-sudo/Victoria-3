@@ -153,3 +153,6 @@ Los edificios de los pueblos 3D se dañan con la artillería (cañones del campo
 
 ## Clima y hora del día (clima_hora.js)
 Menú: Hora (alba/mañana/mediodía/tarde/ocaso/noche) y Clima (despejado/lluvia/niebla/nieve), con valores históricos en ~20 escenarios (Alamein de noche, Austerlitz con niebla, Stalingrado con nieve…). El reloj avanza 1 h cada 90 s simulados. De noche: luna azulada, vista ×0,55 y fogonazos de las descargas con luz puntual; niebla: visibilidad ~650 u y vista ×0,7. Límite: la nieve no tiene copos 3D (cielo, niebla y barro); fogonazos nocturnos probados solo en SwiftShader.
+
+## Objetivos por escenario (objetivos.js)
+El bando A recibe un objetivo según su papel (atacante: capturar punto / quebrantar; defensor: mantener punto / resistir 8 min sim.). Anillo y columna en el campo 3D, rastreador con barra bajo la brújula, línea «Objetivo» en el menú y en la pantalla de resultado; cumplirlo o fracasarlo termina la batalla. Probado forzando el tiempo (resistir); capturar/quebrantar sin jugar a mano. 1 s sim ≈ 1 s real, así que mantener/resistir dura ~8 min reales.

@@ -173,3 +173,9 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 - Los fuertes/reductos/baterías/trincheras no se levantan sobre agua: se desplazan al sitio seco más cercano.
 - Corrección: el plano de fondo del suelo estaba a −0,9 u y tapaba el río con un polígono verde oscuro; ahora está a −45 u.
 - La auditoría B3A ya no excluye muros de fuertes ni de pueblos de las comprobaciones (solo los colisores de pueblo en pendiente y las piedras, que son bloques semienterrados).
+
+## Cráteres, árboles caídos y cercas rotas
+- **Cráteres (`crateres.js`)**: cada impacto explosivo deja un cráter permanente (disco oscuro + anillo de tierra, orientado a la pendiente; máx. 140, se reciclan los viejos; un impacto encima de otro lo agranda). Los soldados lo buscan como refugio (entran, se tumban y se hunden ~0,5 u), los disparos de fuera aciertan ~35 % a quien está dentro, y no impide el paso. No se hacen en el río ni en lagos.
+- **Árboles caídos (`arboles_caidos.js`)**: los obuses (radio ~4,5–7 u) y las balas redondas (~1,6 u) derriban árboles de bosques y huertos; caen alejándose del impacto en ~1,6 s y quedan tumbados.
+- **Cercas de pueblo**: vallas, setos y muros de cercado de cada parcela se rompen con daño acumulado (o cuando el edificio llega a nivel 2): setos y vallas desaparecen, los muros quedan en escombro bajo y se pueden pasar. Corrige además que los muros bajos de pueblo se marcaban por error como puentes.
+- Límites: los árboles caídos no dan cobertura ni bloquean; los cráteres no deforman la malla del terreno (el hundimiento es visual, por figura).

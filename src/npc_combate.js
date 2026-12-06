@@ -105,13 +105,13 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
       if (done) { setSt('cover'); s.hide = tU + 1.2 + h1 * 2.5; } else if (tU - s.t0 > 6) setSt('fire'); break; }
     case 'cover': {
       const co = s.cov >= 0 && S.cov ? S.cov.list[s.cov] : null, kd = co ? co.kind : '', alto = co ? co.h : 1.6, suf = era <= 'B' ? '_A' : '_D';
-      const HI = co && (alto >= 2.2 || co.vil && kd === 'muro' && co.hw > 2.5 && co.hd > 2.5 || kd === 'fuerte'), ROC = kd === 'piedra', TRU = kd === 'tronco';
-      const hideC = HI ? 'pegarse_pared' : ROC ? 'tras_roca' : TRU ? 'agachado_muro_bajo' : 'agachado_muro_bajo', peekC = HI ? 'asomar_esquina_der' : 'asomar_sobre_muro_apuntar', shootC = HI ? 'esquina_der_disparar' + suf : 'muro_disparar' + suf;
+      const HI = co && (alto >= 2.2 || co.vil && kd === 'muro' && co.hw > 2.5 && co.hd > 2.5 || kd === 'fuerte'), ROC = kd === 'piedra', TRU = kd === 'tronco', CRA = kd === 'crater';
+      const hideC = CRA ? 'idle_tumbado' : HI ? 'pegarse_pared' : ROC ? 'tras_roca' : TRU ? 'agachado_muro_bajo' : 'agachado_muro_bajo', peekC = HI ? 'asomar_esquina_der' : 'asomar_sobre_muro_apuntar', shootC = CRA ? 'tumbado_disparar' : HI ? 'esquina_der_disparar' + suf : 'muro_disparar' + suf;
       ncl = 'idle_rodilla'; start = null; face = dir; const since = tU - s.t0;
       if (s.ph === 'aim') { if (tU < s.hide) { ncl = since < 0.9 ? npcClip('ponerse_a_cubierto', 'idle_rodilla') : npcClip(hideC, 'idle_rodilla'); start = since < 0.9 ? s.t0 : (npcHas(hideC) ? s.t0 + 0.9 : null); } else { s.ph = 'peek'; s.phT = tU + 0.55; } }
-      if (s.ph === 'peek') { ncl = npcClip(peekC, npcClip('asomarse', 'idle_rodilla')); start = s.phT - 0.55; if (tU >= s.phT) { s.ph = 'aim2'; s.phT = tU + 0.7 + h2 * 0.9; } }
-      if (s.ph === 'aim2') { ncl = npcAim(era, pitch, 'rodilla', false); start = null; if (tU >= s.phT) { if (po === 'alto_fuego' || (s.r && s.r.ammo <= 0)) { s.phT = tU + 0.6; } else if (!vsPlayer && po !== 'fuego' && npcVolleyWait(blk, s, tU, era, dT)) { s.phT = tU + 0.15; } else { s.ph = 'shoot'; s.phT = tU + 0.7; s.fireT = tU; if (npcMisfire(era, h1, h2)) fxFlash(x + s.ox, b3H(S.tf, x, z) + 1.9, z + s.oz, 0.05); else npcShot(S, V, s, x, z, thr, vsPlayer, dT, true, era, dir); } } }
-      if (s.ph === 'shoot') { ncl = npcHas(shootC) ? shootC : npcAim(era, pitch, 'rodilla', true); start = s.fireT; if (tU >= s.phT) { s.ph = 'aim'; s.hide = tU + 1.5 + h1 * 3.5; setSt('cover'); s.t0 = tU; } }
+      if (s.ph === 'peek') { ncl = CRA ? npcAim(era, pitch, 'tumbado', false) : npcClip(peekC, npcClip('asomarse', 'idle_rodilla')); start = s.phT - 0.55; if (tU >= s.phT) { s.ph = 'aim2'; s.phT = tU + 0.7 + h2 * 0.9; } }
+      if (s.ph === 'aim2') { ncl = npcAim(era, pitch, CRA ? 'tumbado' : 'rodilla', false); start = null; if (tU >= s.phT) { if (po === 'alto_fuego' || (s.r && s.r.ammo <= 0)) { s.phT = tU + 0.6; } else if (!vsPlayer && po !== 'fuego' && npcVolleyWait(blk, s, tU, era, dT)) { s.phT = tU + 0.15; } else { s.ph = 'shoot'; s.phT = tU + 0.7; s.fireT = tU; if (npcMisfire(era, h1, h2)) fxFlash(x + s.ox, b3H(S.tf, x, z) + 1.9, z + s.oz, 0.05); else npcShot(S, V, s, x, z, thr, vsPlayer, dT, true, era, dir); } } }
+      if (s.ph === 'shoot') { ncl = npcHas(shootC) ? shootC : npcAim(era, pitch, CRA ? 'tumbado' : 'rodilla', true); start = s.fireT; if (tU >= s.phT) { s.ph = 'aim'; s.hide = tU + 1.5 + h1 * 3.5; setSt('cover'); s.t0 = tU; } }
       if (s.pin > 1.5 && s.ph !== 'aim') { s.ph = 'aim'; s.hide = tU + 2.5; } break; }
     case 'prone': {
       face = dir;

@@ -13,9 +13,11 @@ function dstList(S) {
 function dstHit(S, V, x, z, r, pow) {
   if (!DST.on || !S) return 0; try { dstProps(S, V, x, z, r, pow); } catch (e) { if (!DST.err) { DST.err = 1; console.warn('dstProps', e); } } if (!S.vill) return 0; let n = 0;
   dstList(S).forEach(q => {
-    const e = q.e, R = Math.hypot(e.ancho, e.fondo) * 0.42 + r, d = Math.hypot(x - e.centro[0], z - e.centro[1]); if (d > R || q.lv >= 3) return;
+    const e = q.e; try { dstCerca(S, V, q, x, z, r, pow); } catch (er) { if (!DST.err2) { DST.err2 = 1; console.warn('dstCerca', er); } }
+    const R = Math.hypot(e.ancho, e.fondo) * 0.42 + r, d = Math.hypot(x - e.centro[0], z - e.centro[1]); if (d > R || q.lv >= 3) return;
     q.dmg += pow * (1 - 0.5 * d / R); const lv = q.dmg >= DST.th[2] ? 3 : q.dmg >= DST.th[1] ? 2 : q.dmg >= DST.th[0] ? 1 : 0; if (lv <= q.lv) return;
     q.lv = lv; n++; DST.n++;
+    if (lv >= 2) dstCercaKill(S, V, q, false);
     try { q.P.danarEdificio(e.indice, lv); } catch (er) { console.warn('dst', er); return; }
     const cx = e.centro[0], cz = e.centro[1], gy = b3H(S.tf, cx, cz);
     try { if (S.fx4) { S.fx4.explosion([cx, gy + 3, cz], {radio: 6 + lv * 2}); if (lv >= 2) S.fx4.fuego.encender([cx, gy + 2, cz], {tipo: 'edificio', radio: 3 + lv, alto: 2.5, intensidad: 1}); } } catch (er) { }
@@ -25,6 +27,22 @@ function dstHit(S, V, x, z, r, pow) {
     if (lv === 3 && typeof toast === 'function' && V.t > 5) toast('🏚️ Un edificio se derrumba bajo el fuego de la artillería');
   });
   return n;
+}
+// vallas, setos y muros de cercado de cada parcela del pueblo: se rompen con acumulación de daño (o al derrumbarse el edificio a nivel 2+)
+function dstCercaObs(S, q) {
+  if (q._cerca) return q._cerca; const e = q.e, c = Math.cos(e.rot || 0), s = Math.sin(e.rot || 0), hw = e.ancho / 2, hd = e.fondo / 2, out = [];
+  (S.vill.obs || []).forEach(o => { if (o.pz != null || o.bridge || !o.vil || o.hd > 1.2 || o.hw < 0.8 || (o.kind !== 'valla' && o.kind !== 'muro')) return; const dx = o.x - e.centro[0], dz = o.z - e.centro[1], lx = dx * c - dz * s, lz = dx * s + dz * c, ex = Math.max(0, Math.abs(lx) - hw), ez = Math.max(0, Math.abs(lz) - hd); if (Math.hypot(ex, ez) < 9) out.push(o); });
+  return (q._cerca = out);
+}
+function dstCerca(S, V, q, x, z, r, pow) {
+  if (q.cercaRota || !S.vill) return; const L = dstCercaObs(S, q); if (!L.length) return; let dmin = 1e9; L.forEach(o => { if (!o.dead) dmin = Math.min(dmin, dstBox(o, x, z)); }); if (dmin > r + 2) return;
+  q.cercaHp = (q.cercaHp == null ? 70 : q.cercaHp) - pow * (1 - 0.6 * dmin / (r + 2)); bvPart(V, {k: 'dust', x, y: z, life: 1}); if (q.cercaHp <= 0) dstCercaKill(S, V, q, true);
+}
+function dstCercaKill(S, V, q, rebuild) {
+  if (q.cercaRota) return; q.cercaRota = true; const p = q.P.plan && q.P.plan.parcelas[q.e.indice]; if (p) p.cercaRota = true; const L = dstCercaObs(S, q);
+  L.forEach(o => { if (o.dead) return; if (o.kind === 'valla' || o.soft) { dstKillObs(S, o); } else { o.h = Math.min(o.h, 0.5); o.pass = true; DST.n++; } });
+  for (let k = 0; k < 4; k++) bvPart(V, {k: 'dust', x: q.e.centro[0] + (Math.random() - 0.5) * q.e.ancho, y: q.e.centro[1] + (Math.random() - 0.5) * q.e.fondo, life: 1.6});
+  if (rebuild) { try { q.P.danarEdificio(q.e.indice, q.lv); } catch (er) { console.warn('dst cerca', er); } }
 }
 function dstBox(o, x, z) { const dx = x - o.x, dz = z - o.z, lx = dx * o.cs + dz * o.sn, lz = -dx * o.sn + dz * o.cs; return Math.hypot(Math.max(Math.abs(lx) - o.hw, 0), Math.max(Math.abs(lz) - o.hd, 0)); }
 function dstKillObs(S, o) { o.dead = 1; o.h = 0; o.hw = o.hd = 0.01; o.soft = 1; o.pass = true; DST.n++; }

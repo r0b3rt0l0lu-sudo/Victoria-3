@@ -556,12 +556,13 @@ function salidaCaja(ctx, w, d, alto) {
 // muro bajo o valla a lo largo de un segmento local (m): 'piedra' | 'ladrillo' | 'adobe' | 'valla' | 'seto'; con brecha si hay daño (o o.brecha)
 function muroBajo(ctx, x0, z0, x1, z1, tipo, alto, o) {
   o = o || {}; const G = ctx.G, L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0), macizo = /piedra|ladrillo|adobe/.test(tipo); alto = alto || (macizo ? 1.1 : 1.05);
+  if (ctx.p && ctx.p.cercaRota) { if (!macizo) return; alto *= 0.42; o = Object.assign({}, o, {brecha: true}); }       // cerca destruida por la artillería: setos y vallas desaparecen, los muros quedan en escombro bajo
   const rB = rng(((x0 * 31 + z0 * 17 + x1 * 7) | 0) + ctx.p.cx * 3 | 0), conBrecha = macizo && L > 5 && (o.brecha || ctx.danio >= 2 || (ctx.era >= 3 && rB() < 0.3));
   const rangos = []; let brecha = null;
   if (conBrecha) { const bw = 1.8 + rB() * 1.4, t0 = 0.15 + rB() * (0.7 - bw / L), t1 = t0 + bw / L; rangos.push([0, t0], [t1, 1]); brecha = [t0, t1]; } else rangos.push([0, 1]);
   const col = tipo === 'ladrillo' ? C.ladrillo : tipo === 'adobe' ? C.adobe : C.piedra, colT = tipo === 'ladrillo' ? 0x7a3a2a : tipo === 'adobe' ? 0xb8987a : C.piedraO;
   rangos.forEach(([ta0, tb0]) => { const xa0 = lerp(x0, x1, ta0), za0 = lerp(z0, z1, ta0), xb0 = lerp(x0, x1, tb0), zb0 = lerp(z0, z1, tb0), Ls = L * (tb0 - ta0); if (Ls < 0.2) return;
-    const n = Math.max(1, Math.ceil(Ls / (ctx.lod === 0 ? (macizo ? 4 : 2.6) : 7))), roto = macizo && (ctx.danio || ctx.era >= 3);
+    const n = Math.max(1, Math.ceil(Ls / (ctx.lod === 0 ? (macizo ? 4 : 2.6) : 7))), roto = macizo && (ctx.danio || ctx.era >= 3 || (ctx.p && ctx.p.cercaRota));
     for (let k = 0; k < n; k++) {
       const ta = k / n, tb = (k + 1) / n, xa = lerp(xa0, xb0, ta), za = lerp(za0, zb0, ta), xb = lerp(xa0, xb0, tb), zb = lerp(za0, zb0, tb), xm = (xa + xb) / 2, zm = (za + zb) / 2;
       const ha = ctx.H(xa, za), hb = ctx.H(xb, zb), hm = ctx.H(xm, zm), lo = Math.min(ha, hb, hm) - 0.35, hi = Math.max(ha, hb, hm);

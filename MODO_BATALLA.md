@@ -144,3 +144,6 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 - **Arranque**: el Web Worker que genera el mundo fallaba al cargar el código (el DOM simulado no soportaba `length()`) y todo se hacía en el hilo principal, bloqueando la página varios segundos; ahora funciona y el bloqueo del hilo principal baja de ~8 s a ~2 s en las pruebas.
 - **Densidad de soldados** (`👥 Densidad`: Auto/Baja/Alta): presupuesto de soldados dibujados repartido entre las figuras; con muchos regimientos cada figura representa menos soldados. Tu regimiento siempre completo. Se recuerda.
 - **Avisos**: en el Modo Batalla no salen avisos de campaña, se agrupan los repetidos, duran menos y salen arriba y centrados (ya no tapan «Combatir»).
+
+## Más batallas (tanda 5)
+Ahora hay 37 escenarios históricos (1805–1944) con filtro por época: Austerlitz, Leipzig, Ayacucho, Maipú, Konya, El Álamo, San Jacinto, Isly, Chillianwala, El Alma, Inkerman, Sebastopol, Magenta, Fredericksburg, Gravelotte, Plevna, Isandlwana, Rorke's Drift, Adua, Mukden, Tannenberg, el Marne, el Somme, Caporetto, Passchendaele, El Alamein, Kursk y las Ardenas, además de los nueve anteriores. Cada tarjeta muestra tamaño y terreno.

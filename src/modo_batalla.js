@@ -23,9 +23,38 @@ const BM = {
     {id: 'sedan', nom: 'Sedán · 1870', y: 1870, A: ['FRA'], B: ['PRU', 'GER'], att: 'B', ter: 'alturas', size: 'gra', txt: 'Cerco de las fuerzas francesas por la artillería de acero prusiana.'},
     {id: 'verdun', nom: 'Verdún · 1916', y: 1916, A: ['FRA'], B: ['GER', 'PRU'], att: 'B', ter: 'fuerte', size: 'med', txt: 'Asalto a los fuertes bajo un cañoneo constante; trinchera, ametralladora y gas.'},
     {id: 'stalingrado', nom: 'Stalingrado · 1942', y: 1942, A: ['URS', 'RUS'], B: ['GER', 'PRU'], att: 'B', ter: 'pueblo', size: 'med', txt: 'Combate casa por casa; defensores aferrados a las ruinas.'},
-    {id: 'normandia', nom: 'Normandía · 1944', y: 1944, A: ['GER', 'PRU'], B: ['USA', 'GBR'], att: 'B', ter: 'bosque', size: 'med', txt: 'Bocage, setos y carros; los atacantes aliados con superioridad aérea y artillera.'}
+    {id: 'normandia', nom: 'Normandía · 1944', y: 1944, A: ['GER', 'PRU'], B: ['USA', 'GBR'], att: 'B', ter: 'bosque', size: 'med', txt: 'Bocage, setos y carros; los atacantes aliados con superioridad aérea y artillera.'},
+    {id: 'austerlitz', nom: 'Austerlitz · 1805', y: 1805, A: ['RUS'], B: ['FRA'], att: 'A', ter: 'alturas', size: 'gra', txt: 'Napoleón cede la meseta de Pratzen para atraer a los aliados y los destroza en el centro.'},
+    {id: 'ayacucho', nom: 'Ayacucho · 1824', y: 1824, A: ['SPA'], B: ['COL', 'PER'], att: 'B', ter: 'alturas', size: 'med', txt: 'La última gran batalla de la independencia sudamericana, en la altiplanicie andina.'},
+    {id: 'maipu', nom: 'Maipú · 1818', y: 1818, A: ['SPA'], B: ['CHL', 'ARG'], att: 'B', ter: 'alturas', size: 'peq', txt: 'El Ejército de los Andes cierra el paso a los realistas y asegura la independencia de Chile.'},
+    {id: 'leipzig', nom: 'Leipzig · 1813', y: 1813, A: ['FRA'], B: ['PRU', 'RUS', 'AUS'], att: 'B', ter: 'pueblo', size: 'gra', txt: 'La Batalla de las Naciones: Napoleón, rodeado por cuatro ejércitos, resiste tres días en las afueras de la ciudad.'},
+    {id: 'konya', nom: 'Konya · 1832', y: 1832, A: ['OTT'], B: ['EGY'], att: 'B', ter: 'campo', size: 'med', txt: 'Ibrahim Pachá derrota al ejército del sultán en Anatolia con infantería y artillería modernas.'},
+    {id: 'alamo', nom: 'El Álamo · 1836', y: 1836, A: ['TEX'], B: ['MEX'], att: 'B', ter: 'fuerte', size: 'peq', txt: 'Una guarnición pequeña tras los muros de una misión contra el ejército de Santa Anna.'},
+    {id: 'sanjacinto', nom: 'San Jacinto · 1836', y: 1836, A: ['MEX'], B: ['TEX'], att: 'B', ter: 'campo', size: 'peq', txt: 'Ataque por sorpresa a media tarde sobre el campamento mexicano: la batalla dura dieciocho minutos.'},
+    {id: 'isly', nom: 'Isly · 1844', y: 1844, A: ['MOR'], B: ['FRA'], att: 'B', ter: 'campo', size: 'med', txt: 'Bugeaud forma sus cuadros contra la inmensa caballería marroquí y ataca al campamento del príncipe.'},
+    {id: 'chillianwala', nom: 'Chillianwala · 1849', y: 1849, A: ['SIK'], B: ['GBR'], att: 'B', ter: 'bosque', size: 'med', txt: 'El ejército sij, disciplinado y con artillería potente, aguanta a los británicos entre la maleza.'},
+    {id: 'alma', nom: 'El Alma · 1854', y: 1854, A: ['RUS'], B: ['GBR', 'FRA'], att: 'B', ter: 'alturas', size: 'med', txt: 'Crimea: los aliados asaltan las alturas del río Alma con el fusil Minié contra el mosquete ruso.'},
+    {id: 'inkerman', nom: 'Inkerman · 1854', y: 1854, A: ['GBR'], B: ['RUS'], att: 'B', ter: 'bosque', size: 'med', txt: 'Batalla de los soldados en la niebla: ataque ruso por sorpresa sobre las líneas británicas.'},
+    {id: 'sebastopol', nom: 'Sebastopol · 1855', y: 1855, A: ['RUS'], B: ['FRA', 'GBR'], att: 'B', ter: 'fuerte', size: 'med', txt: 'Asalto al Malakoff y al Redan tras un año de asedio y cañoneo.'},
+    {id: 'magenta', nom: 'Magenta · 1859', y: 1859, A: ['AUS'], B: ['FRA'], att: 'B', ter: 'campo', size: 'med', txt: 'Los franceses cruzan el Tesino y se pelea por el canal y los pueblos con bayoneta y fusil rayado.'},
+    {id: 'fredericksburg', nom: 'Fredericksburg · 1862', y: 1862, A: ['CSA'], B: ['USA'], att: 'B', ter: 'alturas', size: 'gra', txt: 'Oleadas de infantería azul contra el muro de piedra de Marye\'s Heights: un ataque suicida.'},
+    {id: 'gravelotte', nom: 'Gravelotte · 1870', y: 1870, A: ['FRA'], B: ['PRU', 'GER'], att: 'B', ter: 'pueblo', size: 'gra', txt: 'El chassepot francés contra la artillería Krupp: la guardia prusiana es diezmada en Saint-Privat.'},
+    {id: 'plevna', nom: 'Plevna · 1877', y: 1877, A: ['OTT'], B: ['RUS'], att: 'B', ter: 'fuerte', size: 'med', txt: 'Osman Pachá, con rifles Peabody y reductos, rechaza tres asaltos rusos.'},
+    {id: 'isandlwana', nom: 'Isandlwana · 1879', y: 1879, A: ['GBR'], B: ['ZUL'], att: 'B', ter: 'alturas', size: 'med', txt: 'Los impi zulúes rodean un campamento británico mal fortificado: «cuernos del búfalo».'},
+    {id: 'rorkesdrift', nom: 'Rorke\'s Drift · 1879', y: 1879, A: ['GBR'], B: ['ZUL'], att: 'B', ter: 'fuerte', size: 'peq', txt: 'Un puesto de misión defendido con cajas de galleta y fusiles Martini-Henry durante toda la noche.'},
+    {id: 'adwa', nom: 'Adua · 1896', y: 1896, A: ['ETH'], B: ['ITA', 'SAR'], att: 'B', ter: 'alturas', size: 'med', txt: 'Menelik II aplasta a la columna italiana entre las montañas: Etiopía conserva su independencia.'},
+    {id: 'mukden', nom: 'Mukden · 1905', y: 1905, A: ['RUS'], B: ['JAP'], att: 'B', ter: 'campo', size: 'gra', txt: 'La mayor batalla anterior a 1914: ametralladoras, alambre y artillería de tiro rápido en Manchuria.'},
+    {id: 'tannenberg', nom: 'Tannenberg · 1914', y: 1914, A: ['RUS'], B: ['GER', 'PRU'], att: 'B', ter: 'bosque', size: 'gra', txt: 'Hindenburg y Ludendorff envuelven al Segundo Ejército ruso entre lagos y bosques.'},
+    {id: 'marne', nom: 'El Marne · 1914', y: 1914, A: ['FRA'], B: ['GER', 'PRU'], att: 'A', ter: 'campo', size: 'gra', txt: 'Los franceses frenan el avance alemán sobre París; llegan refuerzos en taxis.'},
+    {id: 'somme', nom: 'El Somme · 1916', y: 1916, A: ['GER', 'PRU'], B: ['GBR'], att: 'B', ter: 'fuerte', size: 'gra', txt: 'Una semana de cañoneo y 60.000 bajas británicas el primer día contra trincheras profundas.'},
+    {id: 'caporetto', nom: 'Caporetto · 1917', y: 1917, A: ['ITA', 'SAR'], B: ['AUS', 'GER'], att: 'B', ter: 'alturas', size: 'med', txt: 'Tropas de asalto y gas rompen el frente italiano en los Alpes e infiltran las líneas.'},
+    {id: 'passchendaele', nom: 'Passchendaele · 1917', y: 1917, A: ['GER', 'PRU'], B: ['GBR'], att: 'B', ter: 'bosque', size: 'med', txt: 'Barro, cráteres y cañoneo incesante: tres meses para ganar unos kilómetros.'},
+    {id: 'alamein', nom: 'El Alamein · 1942', y: 1942, A: ['GBR'], B: ['GER', 'PRU'], att: 'B', ter: 'desierto', size: 'med', txt: 'Montgomery detiene a Rommel entre campos de minas y dunas: el giro de la guerra en África.'},
+    {id: 'kursk', nom: 'Kursk · 1943', y: 1943, A: ['URS', 'RUS'], B: ['GER', 'PRU'], att: 'B', ter: 'campo', size: 'gra', txt: 'La mayor batalla de carros: líneas defensivas en profundidad contra la Ciudadela alemana.'},
+    {id: 'ardenas', nom: 'Las Ardenas · 1944', y: 1944, A: ['USA'], B: ['GER', 'PRU'], att: 'B', ter: 'nieve', size: 'med', txt: 'La última ofensiva alemana en un invierno helado y niebla que impide el apoyo aéreo.'}
   ]
 };
+const bmEra = (e, k) => !k || (k === 'a' ? e.y <= 1830 : k === 'b' ? e.y > 1830 && e.y <= 1870 : k === 'c' ? e.y > 1870 && e.y < 1914 : e.y >= 1914);
 const bmTag = list => list.find(t => G.C[t] && G.C[t].states && G.C[t].states.length) || list.find(t => G.C[t]) || null;
 const bmTechsAt = y => ['percussion_cap', 'rifled_muskets', 'breech_loaders', 'steel_artillery', 'machine_guns', 'tanks', 'chemical_weapons', 'mechanized_infantry', 'radio'].filter((t, i) => TECH[t] && y >= [1840, 1855, 1866, 1880, 1885, 1917, 1915, 1939, 1925][i]);
 /* ---------- Estado Mayor: plan de batalla de un bando ---------- */
@@ -123,7 +152,7 @@ function bmResult(b, winner) {
 .bm-f{display:flex;flex-direction:column;gap:5px}.bm-f>small{letter-spacing:.1em;text-transform:uppercase;color:var(--tx-3,#9a9078);font-size:11px}
 .bm-f select{background:var(--sup-0,#0b121a);color:var(--tx-1);border:1px solid var(--filete-suave,#555);padding:7px 8px;font-size:14px}
 .bm-box .seg{flex-wrap:wrap}.bm-box .seg button{flex:1 1 auto}
-.bm-esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 14px}
+.bm-filt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bm-filt button{padding:4px 10px;font-size:12px}.bm-filt button.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#223850)}.bm-meta{display:block;color:#9fb0c0;font-size:11px;margin:1px 0 3px}.bm-esc{max-height:34vh;overflow:auto;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 14px}
 .bm-card{border:1px solid var(--filete-suave,#555);background:var(--sup-2,#18283a);padding:9px 10px;cursor:pointer;text-align:left}.bm-card:hover{border-color:var(--laton-500,#b8903e)}.bm-card.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#223850)}
 .bm-card b{display:block;font-family:var(--f-cap,serif);color:var(--tx-tit,#e0c27a)}.bm-card span{font-size:12px;color:var(--tx-2)}
 .bm-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.bm-btns button{padding:10px 16px}
@@ -141,7 +170,7 @@ function bmRender() {
   const opt = (sel) => tags.map(t => `<option value="${t}" ${t === sel ? 'selected' : ''}>${G.C[t].name}</option>`).join(''), seg = (k, items, cur) => `<div class="seg">${items.map(([v, n, tip]) => `<button class="${cur === v ? 'on' : ''}" data-act="bmset" data-k="${k}" data-v="${v}" ${tip ? `data-tip="${escA(tip)}"` : ''}>${n}</button>`).join('')}</div>`;
   const tmp = {id: 0}; let prev = '';
   ov.innerHTML = `<div class="bm-box"><h2>⚔️ Modo Batalla</h2><p class="bm-sub">Una batalla campal vivida como un soldado más, sin campaña. Los jefes dirigen a los ejércitos; tú combates. El enemigo no huye: se pelea hasta el final.</p>
-   <div class="bm-esc">${BM.esc.map(e => `<button class="bm-card ${c.esc === e.id ? 'on' : ''}" data-act="bmesc" data-id="${e.id}"><b>${e.nom}</b><span>${e.txt}</span></button>`).join('')}<button class="bm-card" data-act="bmrand"><b>🎲 Aleatoria</b><span>Dos países, época, terreno y tamaño al azar.</span></button></div>
+   <div class="bm-filt">${[['', 'Todas'], ['a', 'Napoleónicas · hasta 1830'], ['b', '1831–1870'], ['c', '1871–1913'], ['d', 'Guerras mundiales']].map(([k, n]) => `<button class="${(BM.filt || '') === k ? 'on' : ''}" data-act="bmfilt" data-k="${k}">${n}</button>`).join('')}</div><div class="bm-esc">${BM.esc.filter(e => bmEra(e, BM.filt || '')).sort((a, b) => a.y - b.y).map(e => `<button class="bm-card ${c.esc === e.id ? 'on' : ''}" data-act="bmesc" data-id="${e.id}"><b>${e.nom}</b><small class="bm-meta">${BM.sizes[e.size].nom.split(' · ')[0]} · ${BM.terrenos[e.ter].nom.split(' ')[0]}</small><span>${e.txt}</span></button>`).join('')}<button class="bm-card" data-act="bmrand"><b>🎲 Aleatoria</b><span>Dos países, época, terreno y tamaño al azar.</span></button></div>
    <div class="bm-cols">
     <div class="bm-f"><small>Tu ejército (bando A)</small><select data-act="bmsel" data-k="A">${opt(c.A)}</select></div>
     <div class="bm-f"><small>Ejército enemigo (bando B)</small><select data-act="bmsel" data-k="B">${opt(c.B)}</select></div>
@@ -163,7 +192,8 @@ Object.assign(ACT, {
   bmagain: () => { try { sessionStorage.setItem('bm-open', '1'); } catch (e) { } location.reload(); }, bmhide: () => { const o = document.getElementById('bmres'); if (o) o.remove(); },
   bmset: d => { let v = d.v; if (v === 'true') v = true; else if (v === 'false') v = false; else if (!isNaN(+v) && d.k !== 'att' && d.k !== 'ter' && d.k !== 'size') v = +v; BM.cfg[d.k] = v; BM.cfg.esc = ''; bmRender(); },
   bmsel: (d, el) => { BM.cfg[d.k] = el.value; BM.cfg.esc = ''; bmRender(); },
-  bmesc: d => { const e = BM.esc.find(x => x.id === d.id); if (!e) return; const A = bmTag(e.A), B = bmTag(e.B); if (!A || !B || A === B) { toast('⚠️', 'En este mundo no están los países del escenario; elige otros bandos.'); }
+  bmfilt: d => { BM.filt = d.k; bmRender(); },
+  bmesc: d => { const e = BM.esc.find(x => x.id === d.id); if (!e) return; const A = bmTag(e.A), B = bmTag(e.B.filter(t => t !== A)) || bmTag(e.B); if (!A || !B || A === B) { toast('⚠️', 'En este mundo no están los países del escenario; elige otros bandos.'); }
     Object.assign(BM.cfg, {A: A || BM.cfg.A, B: (B && B !== A) ? B : BM.cfg.B, y: e.y, ter: e.ter, size: e.size, att: e.att, esc: e.id, nom: e.nom, tr: 0.6}); bmRender(); },
   bmrand: () => { const tags = G.tags.filter(t => G.C[t].states.length), p = a => a[Math.floor(Math.random() * a.length)], A = p(tags); let B = p(tags); while (B === A) B = p(tags);
     Object.assign(BM.cfg, {A, B, y: p([1836, 1859, 1866, 1900, 1916, 1942]), ter: p(Object.keys(BM.terrenos)), size: p(['med', 'gra']), att: 'azar', esc: '', nom: 'Batalla aleatoria', tr: p([0.25, 0.5, 0.75]), seed: Math.floor(Math.random() * 1e6)}); bmRender(); },

@@ -147,3 +147,6 @@ Documento `MANUAL_BATALLA.md` y sección «Manual de batalla» dentro del juego:
 
 ## Más batallas (tanda 5)
 Ahora hay 37 escenarios históricos (1805–1944) con filtro por época: Austerlitz, Leipzig, Ayacucho, Maipú, Konya, El Álamo, San Jacinto, Isly, Chillianwala, El Alma, Inkerman, Sebastopol, Magenta, Fredericksburg, Gravelotte, Plevna, Isandlwana, Rorke's Drift, Adua, Mukden, Tannenberg, el Marne, el Somme, Caporetto, Passchendaele, El Alamein, Kursk y las Ardenas, además de los nueve anteriores. Cada tarjeta muestra tamaño y terreno.
+
+## Terreno destructible (destruccion.js)
+Los edificios de los pueblos 3D se dañan con la artillería (cañones del campo, granadas del control de artillería): 3 niveles (grietas → tejado hundido y fuego → ruina de muros bajos). La ruina baja su cobertura a ~1,2 u. Coste: los pueblos pasan a edificios separados (~+90 llamadas de dibujo, menos triángulos). Límite: setos, vallas y muros sueltos NO se rompen.

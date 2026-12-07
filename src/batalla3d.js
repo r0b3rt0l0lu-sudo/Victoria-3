@@ -121,6 +121,7 @@ function b3Build(V, b) {
   { const list = [], capT = R.lowEnd ? 500 : 1500;
     tf.forests.forEach((f, fi) => { const n = Math.round(f.r * 0.8), pine = bio === 5 || bio === 2 || H(fi, 9) < 0.4; for (let i = 0; i < n; i++) { const a = H(i + fi * 200, 70) * 6.283, d = Math.sqrt(H(i + fi * 200, 71)) * f.r; list.push([f.x + Math.cos(a) * d, f.y + Math.sin(a) * d * 0.8, 0.8 + H(i + fi * 200, 72) * 0.7, pine, H(i + fi * 200, 73), fi]); } });
     (tf.orchards || []).forEach((f, fi) => { const n = Math.round(f.r * 0.3); for (let i = 0; i < n; i++) { const a = H(i + fi * 90, 80) * 6.283, d = Math.sqrt(H(i + fi * 90, 81)) * f.r; list.push([f.x + Math.cos(a) * d, f.y + Math.sin(a) * d, 0.6 + H(i, 82) * 0.3, false, 0.9, -1]); } });
+    { const fo = b.forts || []; if (fo.length) for (let i = list.length - 1; i >= 0; i--) { const t = list[i]; if (fo.some(f => Math.abs(t[0] - f.x) < f.w / 2 + 10 && Math.abs(t[1] - f.y) < f.h / 2 + 10)) list.splice(i, 1); } }       // ni un árbol dentro de las obras
     if (list.length > capT) list.length = capT;
     const pines = list.filter(t => t[3]), round = list.filter(t => !t[3]);
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.5, 3, 5).translate(0, 1.5, 0), new THREE.MeshLambertMaterial({color: 0x5a4430}), Math.max(1, list.length));
@@ -300,7 +301,7 @@ function b3Frame(V, b, g, lines, all) {
   Object.keys(S.sets).forEach(k => S.sets[k].begin()); S.shN = 0;
   { const fl = (S.tf.forests || []).map(f => f.burnt ? 2 : f.fire ? 1 : 0).join(''); if (fl !== S.floorSig) { S.floorSig = fl; b3Compose(S); } }
   const cp = S.cam.position, ca = {x: cp.x, y: cp.y, z: cp.z};
-  const vis = all.filter(k => !(typeof tacHidden === 'function' && tacHidden(b, k)) && (typeof bvSeen !== 'function' || bvSeen(V, b, k)));
+  const vis = all.filter(k => !(typeof tacHidden === 'function' && (typeof fvHidden === 'function' ? fvHidden(b, k) : tacHidden(b, k))) && (typeof bvSeen !== 'function' || bvSeen(V, b, k)));
   vis.forEach(blk => blk.figs.forEach(f => { if (f.alive || f.dying > 0) b3Fig(S, V, blk, f, era, tU, null, ca); }));
   V.ghosts.forEach(blk => blk.figs.forEach(f => { if (f.alive || f.dying > 0) b3Fig(S, V, blk, f, era, tU, null, ca); }));
   V.corpses.forEach(c => b3Corpse(S, V, c, era, tU, ca));

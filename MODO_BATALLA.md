@@ -179,3 +179,13 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 - **Árboles caídos (`arboles_caidos.js`)**: los obuses (radio ~4,5–7 u) y las balas redondas (~1,6 u) derriban árboles de bosques y huertos; caen alejándose del impacto en ~1,6 s y quedan tumbados.
 - **Cercas de pueblo**: vallas, setos y muros de cercado de cada parcela se rompen con daño acumulado (o cuando el edificio llega a nivel 2): setos y vallas desaparecen, los muros quedan en escombro bajo y se pueden pasar. Corrige además que los muros bajos de pueblo se marcaban por error como puentes.
 - Límites: los árboles caídos no dan cobertura ni bloquean; los cráteres no deforman la malla del terreno (el hundimiento es visual, por figura).
+
+## Combate pulido y Fuerte v2 (nuevo)
+
+**Combate individual (`npc_combate.js`, `combate_pulido.js`).** El radio de amenaza de cada soldado era fijo (190 u) mientras el bloque abre fuego a `190 × alcance del arma`: con fusil rayado los soldados se quedaban «parados» (idle) aunque su bloque disparaba. Ahora el radio escala con el arma. `combate_pulido.js` es la última capa sobre `b3Free`: si un soldado se mueve de verdad (>1 u/s) con un clip de locomoción hacia delante pero mira en otra dirección, usa el paso atrás/lateral (despacio) o gira hacia donde va (deprisa): nadie camina de espaldas ni corre de lado.
+
+**Fuerte v2 (`fuerte_v2.js`).** Fortaleza de 150 × 110 u sobre una plataforma plana (sin árboles dentro):
+- Muros de cortina de 4 u con **adarve** caminable (+5 u), parapeto con merlones, 4 torres y puerta con arco. **8 escaleras** de piedra (rampa suave con barandilla; es la única forma de subir). Si un tramo cae, el adarve se interrumpe.
+- Patio: cuartel mayor de 4 habitaciones (puertas, ventanas, tabiques), 2 cuartuchos de guardia con ventanas sobre la entrada, 2 barracones, polvorín, cobertizos, pozo, cajas y barriles. Las paredes interiores paran las balas.
+- **Explosivos:** el jugador coloca una carga (P) en cualquier muro, la puerta o un tabique a menos de 8 u (mecha de 6 s; empieza con 2). La IA atacante coloca una carga en la puerta tras ~22 s de asalto. `fvBlow` vuela todos los tramos en 7,5 u, deja escombros y daña a quien esté cerca.
+- **Guarnición con puestos:** cada soldado recibe un puesto (puerta, adarve, ventana, ronda). Sube por la escalera (ruta A* en el patio), y en el adarve o la ventana usa el ciclo de cobertura (agachado → se asoma → apunta → dispara) tras el parapeto/alféizar. Si entra el enemigo en el patio, los de abajo contraatacan a la bayoneta y los del adarve siguen disparando. La guarnición del fuerte nuevo ahora se ve en 3D (antes estaba oculta).

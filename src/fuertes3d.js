@@ -96,7 +96,7 @@ b3Forts = function (S, b) {
   fl.forEach(f => {
     const R_ = fzBuild(S, b, f); f._flag = null; bx.push(...R_.boxes); cy.push(...R_.cyls); cn.push(...R_.cones); allObs.push(...R_.obs);
     if (f.hp > 0) {
-      const tag = f.side === 'A' ? b.A0 : b.B0, gy = b3H(S.tf, f.x, f.y), px = f.x - R_.dir * f.w * 0.2 * (f.kind === 'fort' ? 1 : 0), pz = f.y, fh = f.kind === 'fort' ? 17 : f.kind === 'redoubt' ? 8 : f.kind === 'battery' ? 7.5 : 5.5;
+      const tag = f.side === 'A' ? b.A0 : b.B0, gy = b3H(S.tf, f.x, f.y), px = f._fp ? f._fp.x : f.x - R_.dir * f.w * 0.2 * (f.kind === 'fort' ? 1 : 0), pz = f._fp ? f._fp.z : f.y, fh = f.kind === 'fort' ? 17 : f.kind === 'redoubt' ? 8 : f.kind === 'battery' ? 7.5 : 5.5;
       const fp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.4, 8, 2).translate(1.8, 0, 0), new THREE.MeshBasicMaterial({map: b3FlagTex(tag), side: THREE.DoubleSide})); fp.position.set(px, gy + fh, pz); fp.userData.fortFlag = 1; f._flag = {x: px, z: pz, y: gy + fh}; S.fortG.add(fp);
       cy.push({p: [px, gy + fh / 2 - 0.4, pz], s: [0.14, fh + 1.6, 0.14], c: 0x4a3a28, yaw: 0});
     }
@@ -116,6 +116,6 @@ covEnsure = function (S) { const had = !!S.cov, C = _covEnsureFZ(S); if (!had) f
 const _covBlockFZ = covBlock;
 covBlock = function (S, x1, y1, z1, x2, y2, z2) {
   const C = S.cov; if (!C || !C.list.some(o => o.fort)) return _covBlockFZ(S, x1, y1, z1, x2, y2, z2);
-  const hide = []; C.list.forEach(o => { if (o.fort && o.fortRect && Math.abs(x1 - o.fortRect.x) < o.fortRect.w / 2 + 1 && Math.abs(z1 - o.fortRect.z) < o.fortRect.h / 2 + 1) { hide.push([o, o.h]); o.h = 0; } });
+  const hide = []; C.list.forEach(o => { if (o.fort && !o.interior && o.fortRect && Math.abs(x1 - o.fortRect.x) < o.fortRect.w / 2 + 1 && Math.abs(z1 - o.fortRect.z) < o.fortRect.h / 2 + 1 && (!o.fortRect.gy0 || y1 > o.fortRect.gy0 + 3.4 || o.kind === 'escalera')) { hide.push([o, o.h]); o.h = 0; } });
   const r = _covBlockFZ(S, x1, y1, z1, x2, y2, z2); hide.forEach(([o, h]) => { o.h = h; }); return r;
 };

@@ -7,11 +7,11 @@ const AAT = {n: 0, pushed: 0};
 function aatGrid(S) {
   const C = S.cov; if (!C) return null; const sig = C.list.length + ':' + (C.vilSync ? 1 : 0) + ':' + (typeof DST !== 'undefined' ? DST.n : 0); if (S._aat && S._aat.sig === sig) return S._aat;
   const cols = Math.ceil(BV_W / 3) + 2, rows = Math.ceil(BV_H / 3) + 2, f = new Uint8Array(cols * rows);
-  C.list.forEach(o => { if (o.h < 0.5 || o.kind === 'tronco' || o.kind === 'crater') return; const r = Math.max(o.hw, o.hd) + 2.6; for (let cx = Math.max(0, Math.floor((o.x - r) / 3)); cx <= Math.min(cols - 1, Math.floor((o.x + r) / 3)); cx++) for (let cz = Math.max(0, Math.floor((o.z - r) / 3)); cz <= Math.min(rows - 1, Math.floor((o.z + r) / 3)); cz++) f[cz * cols + cx] = 1; });
+  C.list.forEach(o => { if (o.h < 0.5 || o.kind === 'tronco' || o.kind === 'crater' || o.pass) return; const r = Math.max(o.hw, o.hd) + 2.6; for (let cx = Math.max(0, Math.floor((o.x - r) / 3)); cx <= Math.min(cols - 1, Math.floor((o.x + r) / 3)); cx++) for (let cz = Math.max(0, Math.floor((o.z - r) / 3)); cz <= Math.min(rows - 1, Math.floor((o.z + r) / 3)); cz++) f[cz * cols + cx] = 1; });
   return (S._aat = {sig, cols, rows, f});
 }
 function aatInside(S, x, z, r) {
-  const C = S.cov; for (const i of covCells(S, x, z, x, z, 3)) { const o = C.list[i]; if (o.kind === 'tronco' || o.kind === 'crater' || o.dead || o.h < 0.5) continue;
+  const C = S.cov; for (const i of covCells(S, x, z, x, z, 3)) { const o = C.list[i]; if (o.kind === 'tronco' || o.kind === 'crater' || o.pass || o.dead || o.h < 0.5) continue;
     const dx = x - o.x, dz = z - o.z, lx = dx * o.cs + dz * o.sn, lz = -dx * o.sn + dz * o.cs; if (Math.hypot(Math.max(Math.abs(lx) - o.hw, 0), Math.max(Math.abs(lz) - o.hd, 0)) < r) return true; }
   return false;
 }

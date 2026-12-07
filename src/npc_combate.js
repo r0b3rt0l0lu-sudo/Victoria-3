@@ -33,7 +33,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   // ---- amenaza ----
   const pc = SOLD.ctrl && !SOLD.ctrl.dead ? SOLD.ctrl : null; let thr = null, vsPlayer = false, dT = 0;
   const px = x + s.ox, pz = z + s.oz;
-  const po = (blk._po && (blk.id === SOLD.bid || blk._jf) && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : '';                  // orden del jugador a su pelotón (rueda de órdenes)
+  const po = (blk._po && (blk.id === SOLD.bid || blk._jf) && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : (s.fvAlert ? 'bayoneta' : '');                  // orden del jugador a su pelotón (rueda de órdenes)
   if (enemy && pc) { const dd = Math.hypot(pc.x - px, pc.z - pz); if (dd < 150) { thr = {x: pc.x, z: pc.z}; vsPlayer = true; dT = dd; } }
   if (!thr && blk.foe && blk.foe.role !== 'reserve' && (mode === 'fire' || mode === 'skirmish' || mode === 'hold' || mode === 'advance')) { const dd = Math.hypot(blk.foe.x - px, blk.foe.y - pz); if (dd < 190 * (typeof WEAP_RANGE !== 'undefined' && typeof bvWeap === 'function' ? Math.max(1, WEAP_RANGE[bvWeap(blk)] || 1) : 1)) { thr = {x: blk.foe.x, z: blk.foe.y}; dT = dd; } }
   if (!thr && po === 'avanzar' && blk.foe && Math.hypot(blk.foe.x - px, blk.foe.y - pz) < 420) thr = {x: blk.foe.x, z: blk.foe.y}, dT = Math.hypot(blk.foe.x - px, blk.foe.y - pz);
@@ -60,6 +60,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   const dxT = thr.x - px, dzT = thr.z - pz, dir = Math.atan2(dxT, dzT), ux = dxT / (dT || 1), uz = dzT / (dT || 1), post = s.st === 'prone' ? 'tumbado' : s.post;
   const pitch = vsPlayer ? Math.atan2((b3H(S.tf, thr.x, thr.z) + 2.4) - (gy0 + (s.st === 'cover' ? 1.7 : 2.4)), dT) * 57.3 : 0;
   const defensive = po === 'mantener' || po !== 'avanzar' && (mode === 'hold' || !!(blk.d && blk.d.plan && blk.d.plan.k === 'defend')), movers = po === 'avanzar' || ((Math.floor((tU + blk.id * 2.3) / 9) & 1) === s.grp);
+  if (s.fv && s.fv.at && s.fv.cov >= 0 && (s.st === 'idle' || s.st === 'fire') && S.cov && S.cov.list[s.fv.cov] === s.fv.co) { npcClaim(S, s, key, {i: s.fv.cov, x: px, z: pz}); setSt('cover'); s.hide = tU + 0.4 + h1 * 1.2; }          // guarnición del fuerte: dispara desde el parapeto o la ventana
   if (s.st === 'idle') { setSt(s.pin > 0 ? 'to_cover' : (!defensive && movers && dT > 45 && !s.shy ? 'bound' : 'fire')); if (s.st === 'to_cover' || (s.st === 'fire' && h2 < 0.6 && S.cov)) { const c = covFind(S, px, pz, thr.x, thr.z, 26); if (c) { npcClaim(S, s, key, c); setSt('to_cover'); } else if (s.pin > 0) setSt('prone'); } }
   if (s.pin > 0 && (s.st === 'fire' || s.st === 'bound')) { const c = covFind(S, px, pz, thr.x, thr.z, 30); if (c) { npcClaim(S, s, key, c); setSt('to_cover'); } else setSt('prone'); }
   if (s.pin > 0 && s.r && s.r.mor < 0.18 && !['fallback', 'charge', 'melee', 'prone', 'crawl'].includes(s.st)) { npcRelease(S, s, key); s.fbx = undefined; setSt('fallback'); if (!s.r.fled) { s.r.fled = 1; srBark(blk.side, s.r.rank, '¡No aguanto más!', px, pz, tU); } }
@@ -135,7 +136,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
       break; }
   }
   s.yaw = angLerp(s.yaw, face, Math.min(1, dt * (moveV ? 9 : 5)));
-  const lim = 55, L2 = Math.hypot(s.ox, s.oz); if (L2 > lim) { s.ox *= lim / L2; s.oz *= lim / L2; }
+  const lim = s.fv ? 150 : 55, L2 = Math.hypot(s.ox, s.oz); if (L2 > lim) { s.ox *= lim / L2; s.oz *= lim / L2; }
   const fx = x + s.ox, fz = z + s.oz; if (enemy) SOLD.visNew.set(key, {x: fx, z: fz, yaw: s.yaw, blk});
   return {x: fx, z: fz, yaw: s.yaw, clip: ncl, start};
 }

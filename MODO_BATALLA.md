@@ -196,3 +196,6 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 
 ## Doctrina táctica de la IA (doctrina_ia.js)
 Cada bloque de infantería puntúa 7 técnicas (línea, escaramuza, saltos, flanqueo, supresión, defensa, retirada combatiente) según época/arma, distancia, relación de fuerzas local, moral/organización, densidad de coberturas, fortificación cercana, flanco expuesto del enemigo y vecinos que maniobran; elige con histéresis (mín. 25 s) y el teniente lo grita. La IA individual (`npc_combate.js`) lee `blk.tech`: línea = salvas de pie sin cubrirse; escaramuza = cobertura y fuego libre; saltos = media sección avanza mientras la otra cubre; flanqueo = un grupo se abre 14–24 u por un costado; supresión = fuego rápido e impreciso (−45 % de acierto sobre el jugador); defensa = tras parapetos; retirada = retroceden de cara al enemigo (paso atrás) mientras otros disparan.
+
+## Auditoría (cambios)
+El auditor visual acepta que una figura esté a ras de suelo o en el fondo del cráter, y ya no marca los cráteres como obstáculos flotantes (son huecos, no sólidos). Barrido de 8 escenarios/terrenos: 0 errores, 0 soldados dentro de obstáculos, 0 solapamientos.

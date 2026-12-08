@@ -89,7 +89,7 @@ function srExplode(S, V, c, g) {
   if (c && !c.dead) {                             // metralla contra el jugador: más segura si está de pie y a poca distancia; el cuerpo a tierra y las coberturas reducen el daño
     const d = Math.hypot(c.x - g.x, c.z - g.z); if (d < 9) {
       const cb = covBlock(S, g.x, y + 0.8, g.z, c.x, b3H(S.tf, c.x, c.z) + c.head * 0.6, c.z), k = (1 - d / 9) * (c.prone ? 0.35 : c.kneel ? 0.6 : 1) * (cb ? 0.25 : 1);
-      if (Math.random() < Math.min(0.95, k * 1.4)) srHurt(c, 0.3 + 0.5 * k, Math.atan2(g.z - c.z, g.x - c.x), false); c.kick += 0.05 * k; c.hurt = c.hurt && performance.now() / 1000 - c.hurt.t < 0.3 ? c.hurt : {ang: Math.atan2(g.z - c.z, g.x - c.x), t: performance.now() / 1000, blk: false};
+      if (Math.random() < Math.min(0.95, k * 1.4)) { c.cause = {k: 'metralla', t: performance.now() / 1000}; srHurt(c, 0.3 + 0.5 * k, Math.atan2(g.z - c.z, g.x - c.x), false); } c.kick += 0.05 * k; c.hurt = c.hurt && performance.now() / 1000 - c.hurt.t < 0.3 ? c.hurt : {ang: Math.atan2(g.z - c.z, g.x - c.x), t: performance.now() / 1000, blk: false};
     }
   }
 }
@@ -110,7 +110,7 @@ function srHurt(c, dmg, ang, blk) {
 ctrlStep = function (S, V, blk, dt) {
   const c = SOLD.ctrl, now = performance.now(), rdt = clamp((now - c.lt) / 1000, 0, 0.1), tU = now / 1000; c.lt = now; c.t += rdt; c.cd = Math.max(0, c.cd - rdt); c.kick *= Math.exp(-rdt * 9);
   SOLD.vis = SOLD.visNew; SOLD.visNew = new Map(); const era = t3Era();
-  if (c.dead) { if (now - c.deadAt > 900) { ctrlExit('dead'); return null; } ctrlVMStep(c, rdt, era); return {x: c.x, z: c.z, dead: true}; }
+  if (c.dead) { if (now - c.deadAt > (typeof ZD !== 'undefined' ? ZD.T * 1000 : 900)) { ctrlExit('dead'); return null; } ctrlVMStep(c, rdt, era); return {x: c.x, z: c.z, dead: true}; }
   srPoseTick(c, tU);
   const busy = tU < c.busyUntil || !!c.pt, f = (CK.w ? 1 : 0) - (CK.s ? 1 : 0), r = (CK.d ? 1 : 0) - (CK.a ? 1 : 0), aim = c.cyaw;
   c.mv = !busy && !!(f || r); c.ads = !!CK.ads && !busy && !c.rl;
@@ -157,11 +157,11 @@ ctrlStep = function (S, V, blk, dt) {
     if (blkd || ter) { const q = blkd || {x: c.x, y: ty, z: c.z}; fxFlash(q.x, q.y, q.z, 0.16); bvPart(V, {k: 'dust', x: q.x, y: q.z, life: 0.7}); c.coverT = tU; c.coverWhy = ter ? 'terreno' : 'cobertura'; c.hurt = {ang: brg, t: tU, blk: true}; c.kick += 0.012; return; }
     c.hurt = {ang: brg, t: tU, blk: false}; c.kick += 0.02;
     const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1);
-    if (Math.random() < pHit && !c.god) { const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
+    if (Math.random() < pHit && !c.god) { c.cause = {k: 'bala', dd: sh.dd, t: tU}; const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
-  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
+  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
   if (c.dieNow) died = true;
-  if (died) { c.dead = true; c.deadAt = now; c.clip = 'muerte_adelante'; c.clipT = tU; if (c.flag) { blk.mm = Math.max(0, (blk.mm !== undefined ? blk.mm : 0.8) - 0.12); c.flag = false; } }
+  if (died) { c.dead = true; c.deadAt = now; c.clip = typeof zdDeathClip === 'function' ? zdDeathClip(c) : 'muerte_adelante'; c.clipT = tU; if (typeof zdDied === 'function') zdDied(S, V, c, tU); if (c.flag) { blk.mm = Math.max(0, (blk.mm !== undefined ? blk.mm : 0.8) - 0.12); c.flag = false; } }
   else srClips(c, tU, era);
   ctrlVMStep(c, rdt, era);
   return {x: c.x, z: c.z};

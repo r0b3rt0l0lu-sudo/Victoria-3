@@ -189,3 +189,7 @@ El bando A recibe un objetivo según su papel (atacante: capturar punto / quebra
 - Patio: cuartel mayor de 4 habitaciones (puertas, ventanas, tabiques), 2 cuartuchos de guardia con ventanas sobre la entrada, 2 barracones, polvorín, cobertizos, pozo, cajas y barriles. Las paredes interiores paran las balas.
 - **Explosivos:** el jugador coloca una carga (P) en cualquier muro, la puerta o un tabique a menos de 8 u (mecha de 6 s; empieza con 2). La IA atacante coloca una carga en la puerta tras ~22 s de asalto. `fvBlow` vuela todos los tramos en 7,5 u, deja escombros y daña a quien esté cerca.
 - **Guarnición con puestos:** cada soldado recibe un puesto (puerta, adarve, ventana, ronda). Sube por la escalera (ruta A* en el patio), y en el adarve o la ventana usa el ciclo de cobertura (agachado → se asoma → apunta → dispara) tras el parapeto/alféizar. Si entra el enemigo en el patio, los de abajo contraatacan a la bayoneta y los del adarve siguen disparando. La guarnición del fuerte nuevo ahora se ve en 3D (antes estaba oculta).
+
+## Zonas de daño y muerte del jugador (zonas_dano.js)
+- Cada zona tiene efecto propio: cabeza (sacudida + aturdimiento), torso (pierdes aliento −25 % y sangras), brazo (el arma se tambalea), pierna (tropiezo, se agota la carrera). Salpicadura de sangre en jugador e IA (partícula `blood`).
+- Muerte legible: clip distinto por zona y dirección del impacto, cámara que cae y rueda, destello rojo, viñeta, «HAS CAÍDO», causa (arma, distancia, zona) y cuenta atrás de 4,6 s (antes 0,9 s).

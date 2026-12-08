@@ -59,9 +59,11 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   // ---- con amenaza: fuego y movimiento ----
   const dxT = thr.x - px, dzT = thr.z - pz, dir = Math.atan2(dxT, dzT), ux = dxT / (dT || 1), uz = dzT / (dT || 1), post = s.st === 'prone' ? 'tumbado' : s.post;
   const pitch = vsPlayer ? Math.atan2((b3H(S.tf, thr.x, thr.z) + 2.4) - (gy0 + (s.st === 'cover' ? 1.7 : 2.4)), dT) * 57.3 : 0;
-  const defensive = po === 'mantener' || po !== 'avanzar' && (mode === 'hold' || !!(blk.d && blk.d.plan && blk.d.plan.k === 'defend')), movers = po === 'avanzar' || ((Math.floor((tU + blk.id * 2.3) / 9) & 1) === s.grp);
+  let defensive = po === 'mantener' || po !== 'avanzar' && (mode === 'hold' || !!(blk.d && blk.d.plan && blk.d.plan.k === 'defend')), movers = po === 'avanzar' || ((Math.floor((tU + blk.id * 2.3) / 9) & 1) === s.grp);
+  const tech = blk.tech || ''; s.tech = tech;                                   // doctrina del bloque (doctrina_ia.js)
+  if (tech === 'defensa' || tech === 'linea' || tech === 'retirada') { defensive = true; if (tech !== 'retirada') movers = false; } else if (tech === 'saltos' || tech === 'flanqueo') defensive = false;
   if (s.fv && s.fv.at && s.fv.cov >= 0 && (s.st === 'idle' || s.st === 'fire') && S.cov && S.cov.list[s.fv.cov] === s.fv.co) { npcClaim(S, s, key, {i: s.fv.cov, x: px, z: pz}); setSt('cover'); s.hide = tU + 0.4 + h1 * 1.2; }          // guarnición del fuerte: dispara desde el parapeto o la ventana
-  if (s.st === 'idle') { setSt(s.pin > 0 ? 'to_cover' : (!defensive && movers && dT > 45 && !s.shy ? 'bound' : 'fire')); if (s.st === 'to_cover' || (s.st === 'fire' && h2 < 0.6 && S.cov)) { const c = covFind(S, px, pz, thr.x, thr.z, 26); if (c) { npcClaim(S, s, key, c); setSt('to_cover'); } else if (s.pin > 0) setSt('prone'); } }
+  if (s.st === 'idle') { setSt(s.pin > 0 ? 'to_cover' : (!defensive && movers && dT > 45 && !s.shy ? 'bound' : 'fire')); if (s.st === 'to_cover' || (s.st === 'fire' && (tech === 'escaramuza' || tech === 'defensa' ? true : tech === 'linea' ? false : h2 < 0.6) && S.cov)) { const c = covFind(S, px, pz, thr.x, thr.z, 26); if (c) { npcClaim(S, s, key, c); setSt('to_cover'); } else if (s.pin > 0) setSt('prone'); } }
   if (s.pin > 0 && (s.st === 'fire' || s.st === 'bound')) { const c = covFind(S, px, pz, thr.x, thr.z, 30); if (c) { npcClaim(S, s, key, c); setSt('to_cover'); } else setSt('prone'); }
   if (s.pin > 0 && s.r && s.r.mor < 0.18 && !['fallback', 'charge', 'melee', 'prone', 'crawl'].includes(s.st)) { npcRelease(S, s, key); s.fbx = undefined; setSt('fallback'); if (!s.r.fled) { s.r.fled = 1; srBark(blk.side, s.r.rank, '¡No aguanto más!', px, pz, tU); } }
   if (s.pin > 0 && blk.mm !== undefined && blk.mm < 0.22 && !['fallback', 'charge', 'melee', 'prone', 'crawl'].includes(s.st)) { npcRelease(S, s, key); s.fbx = undefined; setSt('fallback'); }
@@ -74,15 +76,16 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   switch (s.st) {
     case 'fallback': {
       if (s.fbx === undefined) { s.fbx = s.ox - ux * 14; s.fbz = s.oz - uz * 14; }
-      const done = goTo(x + s.fbx, z + s.fbz, NPC_V.run); ncl = npcClip('huida_panico', npcClip('huir', 'correr_agachado')); start = null; face = Math.atan2(-ux, -uz);
+      const done = goTo(x + s.fbx, z + s.fbz, s.orderly ? NPC_V.walk * 1.2 : NPC_V.run); ncl = s.orderly ? 'marcha' : npcClip('huida_panico', npcClip('huir', 'correr_agachado')); start = null; face = s.orderly ? dir : Math.atan2(-ux, -uz);
+      if (s.orderly && (done || tU - s.t0 > 5)) { s.orderly = 0; s.fbx = undefined; setSt('fire'); break; }
       if (done || tU - s.t0 > 5) { s.fbx = undefined; s.pin = 2; setSt('prone'); } break; }
     case 'crawl': {
       const done = goTo(s.ctx, s.ctz, 1.4); ncl = npcClip('reptar_rapido', 'reptar'); start = null; face = Math.atan2(s.ctx - px, s.ctz - pz);
       if (done || tU - s.t0 > 9) { setSt('cover'); s.hide = tU + 1 + h1 * 2; } break; }
     case 'shift': {
-      if (s.shtx === undefined) { const amt = (h2 < 0.5 ? -1 : 1) * (4 + h1 * 5); s.shtx = s.ox - uz * amt; s.shtz = s.oz + ux * amt; }
+      if (s.shtx === undefined) { const amt = s.flk ? s.flk * (14 + h1 * 10) : (h2 < 0.5 ? -1 : 1) * (4 + h1 * 5); s.shtx = s.ox - uz * amt; s.shtz = s.oz + ux * amt; }
       const done = goTo(x + s.shtx, z + s.shtz, NPC_V.crouch); ncl = npcClip('correr_agachado', 'marcha'); start = null; face = dir;
-      if (done || tU - s.t0 > 4) { s.shtx = undefined; setSt('fire'); } break; }
+      if (done || tU - s.t0 > 4) { s.shtx = undefined; s.flk = 0; setSt('fire'); } break; }
     case 'throw': {
       ncl = npcClip(post === 'rodilla' ? 'lanzar_granada_rodilla' : 'lanzar_granada_pie', 'idle_preparado'); start = s.t0; face = dir; const since = tU - s.t0;
       if (!s.thrown && since > 0.62) { s.thrown = true; s.gn--; const jit = () => (Math.random() - 0.5) * 7; srThrowGren(S, {x: px + Math.sin(s.yaw) * 0.8, z: pz + Math.cos(s.yaw) * 0.8}, {x: thr.x + jit(), z: thr.z + jit()}, 0.9 + dT / 45, 'npc'); }
@@ -122,7 +125,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
     }                                                    // sin amenaza inmediata dispara desde el suelo (sigue en la rama de fuego)
     default: {                                   // fire
       if (s.shy) { ncl = 'idle_rodilla'; start = null; face = dir; if (tU - s.t0 > 3 + h1 * 3) { s.shy = false; } break; }
-      face = dir; const rel = (CTRL_RELOAD[era] || 1.6) * (1.4 + h1 * 1.0);
+      face = dir; const rel = (CTRL_RELOAD[era] || 1.6) * (1.4 + h1 * 1.0) * (tech === 'supresion' ? 0.8 : 1);
       if (s.ph === 'aim') { ncl = npcAim(era, pitch, post, false); start = null; if (tU >= s.phT) {
         const brave = s.brave !== undefined ? s.brave : (s.brave = h1 > 0.9), pcc = SOLD.ctrl;
         if (vsPlayer && brave && dT < 42 && dT > 6 && pcc && !pcc.dead && (pcc.cd > 0.4 || pcc.rl) && s.st === 'fire') { npcRelease(S, s, key); setSt('charge'); break; }
@@ -132,7 +135,10 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
         if (!vsPlayer && po !== 'fuego' && npcVolleyWait(blk, s, tU, era, dT)) { s.phT = tU + 0.15; break; }                       // disciplina de fuego: espera la voz de mando de su pelotón
         s.ph = 'shoot'; s.phT = tU + 0.7; s.fireT = tU; if (npcMisfire(era, h1, h2)) { s.mis = true; fxFlash(x + s.ox + Math.sin(s.yaw) * 1.4, b3H(S.tf, x, z) + 2.1, z + s.oz + Math.cos(s.yaw) * 1.4, 0.05); } else { s.mis = false; npcShot(S, V, s, x, z, thr, vsPlayer, dT, false, era, dir); } } }
       else if (s.ph === 'shoot') { ncl = (s.mis && era <= 'B' && npcHas('fallo_ignicion_A')) ? 'fallo_ignicion_' + (era === 'A' ? 'A' : 'B') : npcAim(era, pitch, post, true); start = s.fireT; if (tU >= s.phT) { s.ph = 'reload'; s.phT = tU + rel; s.rt0 = tU; } }
-      else { ncl = npcClip('recargar_' + post + '_' + era, 'idle_preparado'); start = s.rt0; if (tU >= s.phT) { s.ph = 'aim'; s.phT = tU + 0.8 + h2 * 1.4; if (!defensive && movers && dT > 45 && h2 < 0.8) { setSt('bound'); } else if (dT > 22 && !s.shy && Math.random() < 0.15) { s.shtx = undefined; setSt('shift'); } } }
+      else { ncl = npcClip('recargar_' + post + '_' + era, 'idle_preparado'); start = s.rt0; if (tU >= s.phT) { s.ph = 'aim'; s.phT = tU + (tech === 'supresion' ? 0.3 + h2 * 0.5 : 0.8 + h2 * 1.4);
+        if (tech === 'flanqueo' && movers && dT > 25 && blk._doc && Math.hypot(s.ox, s.oz) < 40) { s.shtx = undefined; s.flk = blk._doc.side; setSt('shift'); }
+        else if (tech === 'retirada' && movers && dT < 150 && Math.hypot(s.ox, s.oz) < 34) { s.fbx = undefined; s.orderly = 1; setSt('fallback'); }
+        else if (!defensive && movers && dT > 45 && h2 < 0.8) { setSt('bound'); } else if (dT > 22 && !s.shy && Math.random() < 0.15) { s.shtx = undefined; setSt('shift'); } } }
       break; }
   }
   s.yaw = angLerp(s.yaw, face, Math.min(1, dt * (moveV ? 9 : 5)));
@@ -144,7 +150,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
    dispara, la otra recarga), con una ventana de ~1 s por voz. Los tiradores sueltos (skirmish), los que huyen o los que disparan al jugador
    a quemarropa no esperan. Si pasan más de dos periodos sin voz disparan por su cuenta (humo, ruido y nervios rompen la disciplina). */
 function npcVolleyWait(blk, s, tU, era, dT) {
-  if (era > 'B' || blk.mode === 'skirmish' || blk.role === 'skirmish' || dT < 22 || s.shy || s.pin > 0) { s.vw = 0; return false; }
+  if (era > 'B' || blk.mode === 'skirmish' || blk.role === 'skirmish' || blk.tech === 'escaramuza' || blk.tech === 'supresion' || dT < 22 || s.shy || s.pin > 0) { s.vw = 0; return false; }
   const P = (CTRL_RELOAD[era] || 3) * 1.9 + 1.2, slot = ((tU + blk.id * 0.7) % P + P) % P, w = slot - (s.grp ? P / 2 : 0);
   if (w >= 0 && w < 1.1) { if (blk._volT !== Math.floor(tU / P)) { blk._volT = Math.floor(tU / P); try { srBark(blk.side, 'Oficial', '¡Fuego!', blk.x, blk.y, tU); npcVolleyFx(blk, era); } catch (e) { } } s.vw = 0; return false; }
   s.vw = (s.vw || 0) + 0.15; return s.vw < P * 2;
@@ -170,7 +176,7 @@ function npcShot(S, V, s, x, z, thr, vsPlayer, dT, cover, era, dir) {
   if (s.r) { s.r.ammo--; s.r.shots++; }
   const fx = x + s.ox + Math.sin(s.yaw) * 1.6, fz = z + s.oz + Math.cos(s.yaw) * 1.6;
   fxFlash(fx, b3H(S.tf, fx, fz) + 2.1, fz, 0.1); if (era < 'D') bvPart(V, {k: 'smoke', x: fx + Math.sin(s.yaw) * 2, y: fz + Math.cos(s.yaw) * 2, life: 2.2});
-  if (vsPlayer) SOLD.shotNew.push({x: x + s.ox, y: b3H(S.tf, x + s.ox, z + s.oz) + (cover ? 1.9 : (s.post === 'rodilla' ? 1.9 : 2.5)), z: z + s.oz, dd: dT, cover});
+  if (vsPlayer) SOLD.shotNew.push({x: x + s.ox, y: b3H(S.tf, x + s.ox, z + s.oz) + (cover ? 1.9 : (s.post === 'rodilla' ? 1.9 : 2.5)), z: z + s.oz, dd: dT, sup: s.tech === 'supresion' ? 1 : 0, cover});
   else if (Math.random() < 0.35) bvPart(V, {k: 'dust', x: thr.x + (Math.random() - 0.5) * 12, y: thr.z + (Math.random() - 0.5) * 12, life: 0.7});
 }
 setInterval(() => { if (!SOLD.on) { NPC.clear(); return; } const tU = performance.now() / 1000; NPC.forEach((s, k) => { if (tU - s.lt > 2.5) { if (B3.S) npcRelease(B3.S, s, k); NPC.delete(k); } }); }, 3000);

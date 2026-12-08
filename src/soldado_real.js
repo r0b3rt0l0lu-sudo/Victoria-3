@@ -156,7 +156,7 @@ ctrlStep = function (S, V, blk, dt) {
     fxFlash(sh.x, sh.y - 0.2, sh.z, 0.1); for (let i = 1; i <= 5; i++) { const ex = blkd ? blkd.x : c.x, ez = blkd ? blkd.z : c.z, ey = blkd ? blkd.y : ty; fxFlash(sh.x + (ex - sh.x) * i / 6, sh.y + (ey - sh.y) * i / 6, sh.z + (ez - sh.z) * i / 6, 0.04 + i * 0.012); }
     if (blkd || ter) { const q = blkd || {x: c.x, y: ty, z: c.z}; fxFlash(q.x, q.y, q.z, 0.16); bvPart(V, {k: 'dust', x: q.x, y: q.z, life: 0.7}); c.coverT = tU; c.coverWhy = ter ? 'terreno' : 'cobertura'; c.hurt = {ang: brg, t: tU, blk: true}; c.kick += 0.012; return; }
     c.hurt = {ang: brg, t: tU, blk: false}; c.kick += 0.02;
-    const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1);
+    const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1) * (sh.sup ? 0.55 : 1);
     if (Math.random() < pHit && !c.god) { c.cause = {k: 'bala', dd: sh.dd, t: tU}; const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
   SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;

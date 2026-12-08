@@ -139,7 +139,7 @@ ctrlStep = function (S, V, blk, dt) {
   // recarga automática, fin de recarga y disparo
   if (c.autoRel && tU >= c.autoRel) { c.autoRel = 0; srReload(c, tU); }
   if (c.rl && tU >= c.rl.t1) { const n = c.rl.n; c.mag += n; c.pouch -= n; c.rl = null; }
-  if ((CK.space || CK.fire) && c.cd <= 0 && !c.rl && !c.pt) ctrlFire(S, V, blk, {x: O.x, y: O.y, z: O.z}, {x: Math.cos(aim) * cp, y: Math.sin(c.pitch + c.kick), z: Math.sin(aim) * cp});
+  if ((CK.space || CK.fire) && c.cd <= 0 && !c.rl && !c.pt) ctrlFire(S, V, blk, {x: O.x, y: O.y, z: O.z}, ctrlAimDir(S, c, {x: Math.cos(aim) * cp, y: Math.sin(c.pitch + c.kick), z: Math.sin(aim) * cp}));
   // golpes cuerpo a cuerpo del jugador
   if (SR_K.melee && typeof msUse === 'function' && msUse(c, tU)) SR_K.melee = 0;
   if (SR_K.melee && !c.pt && tU - c.melT > 1.0 && !c.rl) { SR_K.melee = 0; srMelee(S, V, c, tU); } else SR_K.melee = 0;

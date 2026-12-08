@@ -6,7 +6,7 @@
    · Mira: retícula dinámica (se abre al moverse y correr, se cierra al apuntar), marcador de impacto y de baja con sonido, avisos de baja.
    · Ajustes (tecla O): sensibilidad, sensibilidad al apuntar, invertir eje Y, campo de visión, esprint por alternancia, hombro, cámara con vaivén. Se guardan.
    · Mando (Gamepad API): palanca izquierda mueve, derecha mira, RT dispara, LT apunta, LB/B agacharse, A recargar, Y granada, X bayoneta, RB esprint. */
-const PUL = {cfg: {sens: 0.0022, sensAds: 0.6, invY: false, fov: 62, sprintToggle: false, hombro: 1, bob: true, fp: false, autoSprint: true, fovFp: 64, bobFp: 0.8, crossFp: true, roll: true}, st: {hit: 0, kill: 0, lastHits: 0, lastKills: 0, msgs: [], shDown: false, spr: false, wT: -9, open: false}};
+const PUL = {cfg: {sens: 0.0022, sensAds: 0.6, invY: false, fov: 62, sprintToggle: false, hombro: 1, bob: true, fp: false, autoSprint: true, fovFp: 64, bobFp: 0.8, crossFp: true, roll: true, freeCursor: true}, st: {hit: 0, kill: 0, lastHits: 0, lastKills: 0, msgs: [], shDown: false, spr: false, wT: -9, open: false}};
 try { Object.assign(PUL.cfg, JSON.parse(localStorage.getItem('victoria-ctrl') || '{}')); } catch (e) { }
 const pulSave = () => { try { localStorage.setItem('victoria-ctrl', JSON.stringify(PUL.cfg)); } catch (e) { } };
 /* ---------- sonido ---------- */
@@ -75,7 +75,7 @@ ctrlCam = function (S, ov) {
 /* ---------- interfaz: retícula, marcadores y avisos ---------- */
 const _b3FramePUL = b3Frame;
 b3Frame = function (V, b, g, lines, all) {
-  _b3FramePUL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.dead || c.sp) return; const st = PUL.st, now = performance.now(), cx = BV_W / 2, cy = BV_H / 2;
+  _b3FramePUL(V, b, g, lines, all); const c = SOLD.on && SOLD.ctrl; if (!c || c.dead || c.sp) return; const st = PUL.st, now = performance.now(), cx = ctrlCurPos()[0], cy = ctrlCurPos()[1];
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   // retícula dinámica (fina, nítida): se abre con el movimiento y el esprint, se cierra al apuntar o agacharse
   const open = (c.ads ? 4 : 11) + Math.min(22, (c.vsp || 0) * 1.6) + (CK.fire ? 6 : 0) + Math.max(0, c.kick * 160) + (c.run ? 8 : 0) - (c.kneel ? 3 : 0) - (c.prone ? 5 : 0), hitK = clamp(1 - (now - st.hit) / 220, 0, 1), killK = clamp(1 - (now - st.kill) / 480, 0, 1);
@@ -92,14 +92,14 @@ b3Frame = function (V, b, g, lines, all) {
 };
 /* ---------- panel de ajustes (tecla O) ---------- */
 function pulPanel() {
-  let el = document.getElementById('pulcfg'); if (el) { el.remove(); try { if (SOLD.ctrl && !document.pointerLockElement) ctrlLockEl().requestPointerLock(); } catch (e) { } return; }
+  let el = document.getElementById('pulcfg'); if (el) { el.remove(); try { if (SOLD.ctrl && !document.pointerLockElement && !ctrlCursorFree()) ctrlLockEl().requestPointerLock(); } catch (e) { } return; }
   try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { }
   el = document.createElement('div'); el.id = 'pulcfg'; el.className = 'bm-ov'; el.style.zIndex = 9800;
   const C = PUL.cfg, row = (id, nom, min, max, step, val, fmt) => `<label class="bm-f"><small>${nom}: <b id="v_${id}">${fmt(val)}</b></small><input type="range" data-pul="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
   const chk = (id, nom, v) => `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pul="${id}" ${v ? 'checked' : ''}> ${nom}</label>`;
   el.innerHTML = `<div class="bm-box" style="max-width:560px"><h2>🎮 Ajustes del control</h2><div class="bm-cols">
    ${row('sens', 'Sensibilidad del ratón', 0.0008, 0.006, 0.0001, C.sens, v => (v * 1000).toFixed(1))}${row('sensAds', 'Sensibilidad al apuntar', 0.2, 1, 0.05, C.sensAds, v => Math.round(v * 100) + '%')}${row('fov', 'Campo de visión (tercera persona)', 50, 90, 1, C.fov, v => v + '°')}${row('fovFp', 'Campo de visión (primera persona)', 50, 90, 1, C.fovFp, v => v + '°')}${row('bobFp', 'Balanceo al andar (primera persona)', 0, 1.5, 0.1, C.bobFp, v => Math.round(v * 100) + '%')}
-   <div class="bm-f">${chk('invY', 'Invertir eje Y', C.invY)}${chk('sprintToggle', 'Esprint por alternancia (pulsar Mayús)', C.sprintToggle)}${chk('autoSprint', 'Doble toque de W = esprint', C.autoSprint)}${chk('bob', 'Vaivén de la cámara', C.bob)}${chk('fp', 'Primera persona por defecto', C.fp)}${chk('crossFp', 'Retícula en primera persona', C.crossFp)}${chk('roll', 'Inclinación al desplazarse de lado', C.roll)}</div></div>
+   <div class="bm-f">${chk('freeCursor', 'Puntero libre: la mira sigue al ratón (los bordes giran la cámara)', C.freeCursor)}${chk('invY', 'Invertir eje Y', C.invY)}${chk('sprintToggle', 'Esprint por alternancia (pulsar Mayús)', C.sprintToggle)}${chk('autoSprint', 'Doble toque de W = esprint', C.autoSprint)}${chk('bob', 'Vaivén de la cámara', C.bob)}${chk('fp', 'Primera persona por defecto', C.fp)}${chk('crossFp', 'Retícula en primera persona', C.crossFp)}${chk('roll', 'Inclinación al desplazarse de lado', C.roll)}</div></div>
    <p class="bm-sub">Hombro (U) · Vista (V) · Q órdenes · Mando conectado: se detecta solo.</p><div class="bm-btns"><button class="primary" id="pulok">Listo (O)</button></div></div>`;
   document.body.appendChild(el);
   el.querySelectorAll('[data-pul]').forEach(i => i.addEventListener('input', () => { const k = i.dataset.pul; PUL.cfg[k] = i.type === 'checkbox' ? i.checked : +i.value; const sp = document.getElementById('v_' + k); if (sp) sp.textContent = k === 'sens' ? (PUL.cfg[k] * 1000).toFixed(1) : (k === 'sensAds' || k === 'bobFp') ? Math.round(PUL.cfg[k] * 100) + '%' : PUL.cfg[k] + '°'; pulSave(); if (k === 'fp' && SOLD.ctrl) SOLD.fp = !!PUL.cfg.fp; }));

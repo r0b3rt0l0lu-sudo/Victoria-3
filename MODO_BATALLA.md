@@ -199,3 +199,6 @@ Cada bloque de infantería puntúa 7 técnicas (línea, escaramuza, saltos, flan
 
 ## Auditoría (cambios)
 El auditor visual acepta que una figura esté a ras de suelo o en el fondo del cráter, y ya no marca los cráteres como obstáculos flotantes (son huecos, no sólidos). Barrido de 8 escenarios/terrenos: 0 errores, 0 soldados dentro de obstáculos, 0 solapamientos.
+
+## Puntero libre (puntero_libre.js)
+En el control del soldado la mira sigue al ratón: sin captura del puntero, retícula dibujada bajo el cursor y disparos por el rayo de la cámara a través del cursor. Cerca de los bordes de la pantalla (≈62 % horizontal, 72 % vertical) la cámara gira hacia ese lado. Se puede volver al modo clásico (ratón capturado) en Ajustes (O → «Puntero libre»).

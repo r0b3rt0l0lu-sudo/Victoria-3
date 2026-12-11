@@ -49,7 +49,7 @@ function zdDeathClip(c) {
 }
 function zdDied(S, V, c, tU) {
   const z = c.lastZone || 'torso', ca = c.cause || {k: c.bleed > 0.01 ? 'sangrado' : 'metralla'};
-  c.zdDeath = {zone: z, cause: ca.k === 'bala' ? 'Bala' : ca.k === 'bayoneta' ? 'Bayoneta' : ca.k === 'metralla' ? 'Metralla' : 'Desangrado', dd: ca.dd || 0, t0: performance.now(), roll: (Math.random() < 0.5 ? -1 : 1) * (z === 'head' ? 0.5 : z === 'arm' ? 0.9 : 0.3), front: c.zdFront !== false};
+  c.zdDeath = {zone: z, cause: ca.k === 'bala' ? 'Bala' : ca.k === 'bayoneta' ? 'Bayoneta' : ca.k === 'sable' ? 'Sablazo de caballería' : ca.k === 'carabina' ? 'Carabina de caballería' : ca.k === 'metralla' ? 'Metralla' : 'Desangrado', dd: ca.dd || 0, t0: performance.now(), roll: (Math.random() < 0.5 ? -1 : 1) * (z === 'head' ? 0.5 : z === 'arm' ? 0.9 : 0.3), front: c.zdFront !== false};
   try { zdBlood(V, c.x, c.z, 1.4, 12, 1.4); } catch (e) { }
 }
 // --- cámara de muerte ---

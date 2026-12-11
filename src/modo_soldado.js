@@ -5,8 +5,11 @@
    Este módulo también arregla el ritmo del campo en este modo: la velocidad visible de cada bloque se limita a velocidades humanas y la
    animación (paso, trote, galope, carga) se elige por la velocidad real con la que se mueve, no por la velocidad interna de la simulación; y la
    caballería enemiga recibe los disparos del jugador (cae el jinete y el caballo). */
-const MSOL = {cavDown: null};
-const msInf = V => soldBlocks(V).filter(k => k.tag === G.player && k.type === 'inf' && !k.garr && k.mode !== 'rout' && soldSlots(k).length);
+const MSOL = {cavDown: null, arm: 'inf', id: 0};                          // arma elegida (inf | cav | art) y regimiento concreto (0 = automático)
+const MS_ARMS = {inf: ['🪖', 'Infantería'], cav: ['🐎', 'Caballería'], art: ['💣', 'Artillería']};
+const msList = (V, arm) => soldBlocks(V).filter(k => k.tag === G.player && k.type === (arm || MSOL.arm) && !k.garr && k.mode !== 'rout' && soldSlots(k).length);
+const msInf = V => msList(V, MSOL.arm);
+function msLabel(V, k, i) { const nm = (MS_ARMS[k.type] || ['', ''])[1], pos = k.y < BV_H * 0.36 ? 'ala norte' : k.y > BV_H * 0.64 ? 'ala sur' : 'centro'; return `${nm} ${i + 1} · ${k.a ? k.a.name : ''} · ${pos}`; }
 function msPick(V, near) {
   const l = msInf(V); if (!l.length) return null;
   if (near) { l.sort((a, b) => Math.hypot(a.x - near.x, a.y - near.z) - Math.hypot(b.x - near.x, b.y - near.z)); return l[0]; }
@@ -18,8 +21,8 @@ function msPlay() {
   if (!B3.active || !B3.S) { toast('🧊', 'Espera un momento: el campo 3D se está preparando.'); return; }
   if (b.prep) ACT.tacstart();
   G.paused = false; R.bvPrevPause = false; UI.speed = Math.max(UI.speed || 1, 2);
-  const blk = msPick(V); if (!blk) { toast('⚠️', 'No queda ningún soldado de tu bando.'); return; }
-  V.sel = blk; if (!SOLD.on) soldStart(); else { soldSet(blk); }
+  let blk = MSOL.id && msInf(V).find(k => k.id === MSOL.id); if (!blk) { MSOL.id = 0; blk = msPick(V); } if (!blk) { toast('⚠️', 'No queda ningún soldado de ese tipo en tu bando.'); return; }
+  V.sel = blk; if (!SOLD.on) soldStart(); soldSet(blk);
   setTimeout(() => { if (SOLD.on && !SOLD.ctrl) ctrlStart(); }, 80);
   try { if (!document.fullscreenElement && ACT.bvfs) ACT.bvfs(); } catch (e) { }
   try { renderBattlePanel(); } catch (e) { }
@@ -33,14 +36,16 @@ ctrlExit = function (why) {
   const c = SOLD.ctrl, last = c ? {x: c.x, z: c.z} : null;
   try { _ctrlExitMSOL(why); } finally { document.exitPointerLock = lock; }
   const V = R.bviz; if (!V) return;
-  let blk = soldBlock(V); if (!blk || blk.type !== 'inf' || blk.tag !== G.player || !soldSlots(blk).length) { blk = msPick(V, last); if (blk) soldSet(blk); }
+  let blk = soldBlock(V); if (!blk || blk.type !== MSOL.arm || blk.tag !== G.player || !soldSlots(blk).length || blk.mode === 'rout') { blk = msPick(V, last) || (MSOL.arm !== 'inf' && (MSOL.arm = 'inf', MSOL.id = 0, msPick(V, last))); if (blk) soldSet(blk); }
   if (!blk) { try { soldStop(); } catch (e) { } toast('🏳️', 'Ya no queda ningún soldado de tu bando en pie.'); return; }
   setTimeout(() => { if (SOLD.on && !SOLD.ctrl) ctrlStart(); }, 60);
 };
 // ---- panel limpio: solo lo útil ----
 const msBar = (b) => {
-  const hint = b.prep ? '<div class="ms-hint">Serás un <b>soldado raso</b> en primera línea. Tu teniente dirige al pelotón y cada soldado lucha por su cuenta; tú decides cómo. Si caes, pasas al siguiente soldado.</div>' : '';
-  if (b.prep) return `<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<div class="ms-side"><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button></div>`;
+  const hint = b.prep ? '<div class="ms-hint">Elige arma y regimiento; serás un <b>soldado raso</b> (o jinete / artillero) de él. Tu teniente dirige al pelotón y cada soldado lucha por su cuenta; tú decides cómo. Si caes, pasas al siguiente soldado.</div>' : '';
+  if (b.prep) { const V = R.bviz, arms = ['inf', 'cav', 'art'].map(a => [a, V ? msList(V, a) : []]).filter(q => q[1].length), cur = arms.find(q => q[0] === MSOL.arm) || arms[0]; if (cur) { MSOL.arm = cur[0]; if (MSOL.id && !cur[1].some(k => k.id === MSOL.id)) MSOL.id = 0; }
+    const pick = cur ? `<div class="ms-pick"><div class="ms-arms">${arms.map(q => `<button data-msarm="${q[0]}" class="${q[0] === MSOL.arm ? 'on' : ''}">${MS_ARMS[q[0]][0]} ${MS_ARMS[q[0]][1]} <small>(${q[1].length})</small></button>`).join('')}</div><select data-msunit><option value="0">${MS_ARMS[MSOL.arm][1]} · primera línea (automático)</option>${cur[1].map((k, i) => `<option value="${k.id}"${k.id === MSOL.id ? ' selected' : ''}>${msLabel(V, k, i)}</option>`).join('')}</select></div>` : '';
+    return `${pick}<button class="primary ms-go" data-act="bmplay">⚔️ Tomar el control y combatir</button>${hint}<div class="ms-side"><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button></div>`; }
   return `${SOLD.on && !SOLD.ctrl ? '<button class="primary" data-act="bmplay">🎮 Volver al combate</button>' : ''}<button data-act="bvfs">⛶ Pantalla completa</button><button data-act="bvdens" data-tip="<b>Densidad de soldados</b><br>Limita cuántos soldados se dibujan para ir fluido y que el campo se lea. Auto se adapta al número de regimientos.">👥 ${RDP.label()}</button><button data-act="bvpause">${G.paused ? '▶ Continuar' : '⏸ Pausa'}</button><button data-act="bmmanual">📖 Manual</button><button data-act="bmquit">🏠 Salir</button>`;
 };
 const _rbpMSOL = renderBattlePanel;
@@ -49,11 +54,14 @@ renderBattlePanel = function () {
   try { const b = G.battles.find(x => x.id === UI.battle), bar = document.getElementById('bt-cam'); if (G.bmode && b && b.modo && bar) { const h = msBar(b); if (bar._ms !== h || bar.innerHTML !== bar._msIn) { bar._ms = h; bar.innerHTML = h; bar._msIn = bar.innerHTML; } } } catch (e) { }
   return r;
 };
+document.addEventListener('click', e => { const t = e.target && e.target.closest && e.target.closest('[data-msarm]'); if (!t) return; MSOL.arm = t.dataset.msarm; MSOL.id = 0; try { renderBattlePanel(); } catch (er) { } });
+document.addEventListener('change', e => { const t = e.target; if (t && t.matches && t.matches('[data-msunit]')) { MSOL.id = +t.value || 0; try { const V = R.bviz, k = MSOL.id && msList(V).find(q => q.id === MSOL.id); if (k) { V.sel = k; if (B3.cam) { B3.cam.tx = k.x; B3.cam.tz = k.y; } } renderBattlePanel(); } catch (er) { } } });
 (function () {
   const st = document.createElement('style');
   st.textContent = `body.bmode #battlepanel{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh!important;max-height:100vh!important;border-radius:0!important;display:flex;flex-direction:column;overflow:hidden!important;z-index:40}
 body.bmode #battlepanel.open{display:flex!important}
 body.bmode #battlepanel .bright,body.bmode #bt-terr,body.bmode #bt-sum,body.bmode .bt-fact,body.bmode #battlepanel .card,body.bmode #bt-orders,body.bmode #bt-strat,body.bmode #bt-log,body.bmode #battlepanel .bhint,body.bmode #battlepanel .bhead .bvplay,body.bmode #battlepanel .bhead .x{display:none!important}
+body.bmode .ms-pick{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}body.bmode .ms-arms{display:flex;gap:6px}body.bmode .ms-arms button{flex:1}body.bmode .ms-arms button.on{outline:2px solid #e0b040;background:#4a3a1c}body.bmode .ms-pick select{width:100%;padding:6px;background:#1c1a14;color:#f2e6bf;border:1px solid #6b5a38;border-radius:6px}
 body.bmode .ms-side{display:flex;flex-direction:column;gap:8px}
 body.bmode #battlepanel .bhead{flex:0 0 auto;padding:6px 14px}
 body.bmode #battlepanel .bgrid{display:flex!important;flex:1 1 auto;min-height:0;padding:8px 12px 10px;gap:8px}

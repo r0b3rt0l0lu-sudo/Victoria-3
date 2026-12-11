@@ -7,7 +7,7 @@
    FATIGA    correr gasta aliento (10 s a tope); sin aliento no puedes correr y la mira tiembla. Con el botón derecho quieto la mira se asienta (menos dispersión).
    HERIDAS   el cuerpo ya no cae al primer impacto: 100 % de salud; el tiro a la cabeza (15 %) mata; en el tronco quita 30-55 %. Herido: cojeas (×0,75), sangras (H: vendarte, 3,5 s), la visión se enrojece.
    GRANADAS  (época D y E: 2 y 3) G: lanzas una granada a la distancia de la mira (cae, rebota y explota a los 3,5 s: mata a < 3,5 u, hiere a < 7 u).
-   BAYONETA  B: calar/descalar la bayoneta (más alcance y corre mejor con ella); E: golpe de bayoneta o de culata a < 3,6 u (85 % / 55 % de matar). Si te embisten, defiéndete así. */
+   BAYONETA  se empieza con ella calada; B: calar/descalar (más alcance y corre mejor con ella); E o clic central: golpe de bayoneta o de culata a < 3,6 u (85 % / 55 % de matar). Si te embisten, defiéndete así. */
 const SRE = {
   A: {cap: 1, pouch: 50, cyc: 7.5, rel: 0, gren: 0}, B: {cap: 1, pouch: 60, cyc: 5.0, rel: 0, gren: 0},
   C: {cap: 5, pouch: 90, cyc: 1.7, rel: 4.5, gren: 0}, D: {cap: 5, pouch: 120, cyc: 1.6, rel: 4.5, gren: 2}, E: {cap: 5, pouch: 100, cyc: 1.5, rel: 4.2, gren: 3}
@@ -21,9 +21,9 @@ function srBlockLOS(S, x0, y0, z0, x1, y1, z1) {                    // ¿el terr
 const _ctrlStartSR = ctrlStart;
 ctrlStart = function () {
   _ctrlStartSR(); const c = SOLD.ctrl; if (!c) return; const V = R.bviz, me = soldBlock(V), era = t3Era(), P = SRE[era] || SRE.D, semi = era === 'E' && me && /^(USA|AUL|CAN)$/.test(me.tag);
-  Object.assign(c, {pose: 'pie', prone: false, kneel: false, pt: null, hp: 1, bleed: 0, stam: 1, cap: semi ? 8 : P.cap, cyc: semi ? 0.5 : P.cyc, rel: semi ? 3.2 : P.rel, gren: P.gren, bayo: false, rl: null, steady: 0, melT: -9, thT: -9, bdT: -9, busyUntil: 0, vmBusy: 0, hurtFx: 0, sway: 0, crawl: 0});
+  Object.assign(c, {pose: 'pie', prone: false, kneel: false, pt: null, hp: 1, bleed: 0, stam: 1, cap: semi ? 8 : P.cap, cyc: semi ? 0.5 : P.cyc, rel: semi ? 3.2 : P.rel, gren: P.gren, bayo: true, rl: null, steady: 0, melT: -9, thT: -9, bdT: -9, busyUntil: 0, vmBusy: 0, hurtFx: 0, sway: 0, crawl: 0});
   c.mag = c.cap; c.pouch = P.pouch - c.cap; c.head = SR_EYE.pie; SOLD.gren.length = 0; SOLD.melee.length = 0;
-  toast('🎮', 'Postura: Z rodillas · X cuerpo a tierra · R recargar · G granada · B bayoneta · E golpear · H vendarte · Mayús correr (gasta aliento)');
+  toast('🎮', 'Postura: Z rodillas · X cuerpo a tierra · R recargar · G granada · B calar/descalar bayoneta (empiezas con ella calada) · E o clic central: golpear con bayoneta · H vendarte · Mayús correr (gasta aliento)');
 };
 // cambio de postura con su animación (bloquea movimiento y fuego mientras dura)
 function srSetPose(c, to, tU) {
@@ -159,7 +159,7 @@ ctrlStep = function (S, V, blk, dt) {
     const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1) * (sh.sup ? 0.55 : 1);
     if (Math.random() < pHit && !c.god) { c.cause = {k: 'bala', dd: sh.dd, t: tU}; const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
-  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
+  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: m.k || 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
   if (c.dieNow) died = true;
   if (died) { c.dead = true; c.deadAt = now; c.clip = typeof zdDeathClip === 'function' ? zdDeathClip(c) : 'muerte_adelante'; c.clipT = tU; if (typeof zdDied === 'function') zdDied(S, V, c, tU); if (c.flag) { blk.mm = Math.max(0, (blk.mm !== undefined ? blk.mm : 0.8) - 0.12); c.flag = false; } }
   else srClips(c, tU, era);

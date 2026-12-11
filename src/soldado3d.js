@@ -32,6 +32,10 @@ function soldStep(V, dir) {         // soldado anterior / siguiente del regimien
 }
 function soldCamera(S, V, dt) {
   const blk = soldBlock(V); let f = blk && blk.figs.find(q => q.i === SOLD.fi);
+  if (blk && !f && SOLD.ctrl) {                                  // la figura de mi hueco desapareció de la lista (baja del bloque): cambio de hueco al instante, sin soltar la cámara
+    try { if (soldSlots(blk).length) { soldSet(blk); f = blk.figs.find(q => q.i === SOLD.fi); } } catch (e) { }
+    if (!f) f = {i: SOLD.fi, x: SOLD.ctrl.x, y: SOLD.ctrl.z, alive: true, dying: 0, flee: 0};
+  }
   if (!blk || !f || (!SOLD.ctrl && !f.alive && f.dying <= 0)) {          // cayó o desapareció: pasa al siguiente
     SOLD.deadT += dt; if (SOLD.deadT > 1.6 || !blk) { SOLD.deadT = 0; let ok = false; if (blk) { const sl = soldSlots(blk); if (sl.length) { ok = soldSet(blk); } } if (!ok) { const nb = soldPick(V, 'next'); ok = nb && soldSet(nb); } if (!ok) { soldStop(); return false; } }
     if (!f) return false;

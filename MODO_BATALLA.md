@@ -207,3 +207,6 @@ En el control del soldado la mira sigue al ratón: sin captura del puntero, ret�
 - **Antes de combatir** puedes elegir arma (Infantería / Caballería / Artillería, con el nº de regimientos) y un regimiento concreto de la lista (o «primera línea, automático»). Si caes, reapareces en la misma arma.
 - **Bayoneta:** empiezas con ella calada (B la descala); E o clic central golpea: estocada con bayoneta, culatazo sin ella. Con la bayoneta calada, el clic de disparo a quemarropa se convierte en estocada.
 - **Caballería (`caballeria_ia.js`):** cada regimiento puntúa objetivos (artillería sin protección, infantería desorganizada o con el flanco abierto, contracarga contra caballería; nunca cuadros) y carga; ≥ 36 s entre cargas, máx. 3 a la vez por bando. Contra el jugador, los jinetes enemigos que cargan dan sablazos a < 4 u y los que están en «fuego» disparan la carabina.
+
+## Corrección: salto a la vista del mapa durante ~1,6 s
+Cuando una baja del bloque eliminaba de la lista la figura del hueco del jugador, `soldCamera` devolvía «falso» y se dibujaba la cámara libre (mapa entero) hasta que, 1,6 s después, elegía otro hueco. Ahora, con el control activo, cambia de hueco al instante (o usa la posición del jugador) y la cámara no se suelta.

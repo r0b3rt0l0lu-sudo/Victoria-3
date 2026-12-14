@@ -33,7 +33,7 @@ ctrlStart = function () {
     hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
   SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? (art ? CTRL_SLOW : 0.22) : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
-  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Mayús+WASD empujar la pieza (muy lento) · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
+  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · el ratón apunta (la pieza sigue al cursor; los bordes giran la cámara) · Mayús+WASD empujar la pieza (muy lento) · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
 };
 const _ctrlStepSP = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
@@ -102,10 +102,10 @@ function spArtStep(S, V, blk, c, rdt, tU, era) {
     const fx = Math.cos(c.cyaw), fz = Math.sin(c.cyaw), f = ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 1.1, sd = ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.7;
     let nx = c.ox + (fx * f - fz * sd) * rdt, nz = c.oz + (fz * f + fx * sd) * rdt; const d = Math.hypot(nx, nz); if (d > 150) { nx *= 150 / d; nz *= 150 / d; }
     const g0 = blk.figs.find(q => q.i === c.fi && q.alive), w0 = g0 ? soldWorld(S, blk, g0, 0) : {x: c.x, z: c.z}, q = covPush(S, w0.x + nx, w0.z + nz, 2.2); c.ox = q[0] - w0.x; c.oz = q[1] - w0.z; c.pushT = tU;
-  } else { c.cyaw += ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.18 * rdt; c.pitch = clamp(c.pitch + ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 0.12 * rdt, -0.02, 0.62); }
+  } else if (!ctrlCursorFree()) { c.cyaw += ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.18 * rdt; c.pitch = clamp(c.pitch + ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 0.12 * rdt, -0.02, 0.62); }
   const g = blk.figs.find(q => q.i === c.fi && q.alive); if (g) { const w = soldWorld(S, blk, g, 0); c.x = w.x + c.ox; c.z = w.z + c.oz; }
   c.mv = false; const rel = (SPC_RELOAD[era] || 5); if ((CK.fire || CK.space || performance.now() - (SOLD.tap || -1e9) < 220) && c.cd <= 0) spArtFire(S, V, blk, c, tU, rel);
-  c.elev = clamp(c.pitch, 0.005, 0.62); c.range = SPC_ART[c.ammo].v ? Math.pow(SPC_ART[c.ammo].v, 2) * Math.sin(2 * c.elev) / SPC_G : 80;
+  c.elev = clamp(c.pitch, 0.005, 0.62); c.range = SPC_ART[c.ammo].v ? spRange(SPC_ART[c.ammo].v, c.elev) : 80;
   c.clip = 'idle';
 }
 function spArtFire(S, V, blk, c, tU, rel) {
@@ -142,8 +142,8 @@ function spShotStep(S, V, dt) {
       if (s.a === 'bala' && s.y - gy < 3.2 && s.y - gy > -0.5 && s.t > 0.3) spBlast(S, V, s.c, s.x, s.z, {r: 2.6, k: 0.9 * Math.pow(0.8, s.b)});
       if (s.y <= gy) {
         if (s.a === 'granada') { spBlast(S, V, s.c, s.x, s.z, {r: SPC_ART.granada.r, k: 0.75}); spImpactFx(V, s.x, s.z, true, S, gy, s); alive = false; }
-        else if (s.b < 3 && Math.hypot(s.vx, s.vz) > 40) { if (s.b === 0) spImpactFx(V, s.x, s.z, false, S, gy, s); s.b++; s.y = gy + 0.2; s.vy = Math.abs(s.vy) * 0.35 + 3; s.vx *= 0.75; s.vz *= 0.75; }                 // rebote: la bala sigue su camino por el suelo
-        else { spImpactFx(V, s.x, s.z, false, S, gy, s.rep ? null : s); alive = false; }
+        else if (s.b < 3 && Math.hypot(s.vx, s.vz) > 40) { if (s.b === 0) { spImpactFx(V, s.x, s.z, true, S, gy, s); spBlast(S, V, s.c, s.x, s.z, {r: 7, k: 0.9}); try { SFX.boom(1); } catch (e) { } } else spBlast(S, V, s.c, s.x, s.z, {r: 3.5, k: 0.55}); s.b++; s.y = gy + 0.2; s.vy = Math.abs(s.vy) * 0.35 + 3; s.vx *= 0.75; s.vz *= 0.75; }                 // rebote: la bala sigue su camino por el suelo
+        else { spImpactFx(V, s.x, s.z, false, S, gy, s.rep ? null : s); if (s.a === 'bala') spBlast(S, V, s.c, s.x, s.z, {r: 3.5, k: 0.5}); alive = false; }
       }
     }
     if (alive) { fxFlash(s.x, s.y, s.z, 0.05); if (s.a === 'granada') fxFlash(s.x, s.y + 0.4, s.z, 0.03); }
@@ -195,3 +195,7 @@ b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
   const c = SOLD.on && SOLD.ctrl; if (!c || c.sp !== 'art' || (!c.ox && !c.oz) || f.i !== c.fi || blk !== soldBlock(V)) return _b3FigPush(S, V, blk, f, era, tU, cp, ca);
   const x0 = f.x, y0 = f.y; f.x += c.ox; f.y += c.oz; try { return _b3FigPush(S, V, blk, f, era, tU, cp, ca); } finally { f.x = x0; f.y = y0; }
 };
+
+// alcance real (con la resistencia del aire del integrador de spShotStep) y elevación necesaria para un alcance dado
+function spRange(v, el) { let x = 0, y = 2.4, vx = Math.cos(el) * v, vy = Math.sin(el) * v; for (let t = 0; t < 14 && y > 0; t += 0.04) { vy -= SPC_G * 0.04; const k = Math.exp(-0.05 * 0.04); vx *= k; x += vx * 0.04; y += vy * 0.04; } return x; }
+function spElevFor(v, d) { let lo = 0.005, hi = 0.62; if (spRange(v, hi) < d) return hi; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (spRange(v, m) < d) lo = m; else hi = m; } return (lo + hi) / 2; }

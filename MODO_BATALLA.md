@@ -239,3 +239,8 @@ Quejido distinto por zona (cabeza/torso/brazo/pierna), pitido de aturdimiento (h
 
 ## Cañones movibles
 Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 150 u del puesto original; respeta obstáculos). Si la pieza aparece dentro de una obra u obstáculo, se aparta al empezar el control. El desplazamiento se guarda como diferencia respecto al hueco del bloque, así que sigue a la unidad si esta se mueve. La dotación (resto de figuras) no se desplaza con la pieza.
+
+## Cañón: apuntar con el ratón y explosión del proyectil
+- **Apuntado:** la boca de fuego sigue al cursor. Se traza el rayo de la cámara por el cursor hasta el terreno; el rumbo es el del punto y la elevación se calcula con la balística real del juego (`spElevFor`, incluye la resistencia del aire). La pieza gira con velocidad limitada (2,4 rad/s rumbo, 0,9 elevación). Los bordes de la pantalla giran la cámara (independiente de la pieza). Cursor sobre el horizonte: rumbo del rayo y elevación 0,45. El alcance mostrado ya es el real.
+- **Proyectil:** la bala maciza ya no «rebota sin más»: primer impacto con destello, humo, polvo, cráter, sonido de explosión y daño en 7 u; cada rebote y el final dañan en 3,5 u. En la prueba (blanco a 140 u) cayó a 15–20 u y mató 2 soldados con 2 tiros.
+- Límite: el alcance depende de la altura del terreno (la solución supone suelo plano al calcular la elevación).

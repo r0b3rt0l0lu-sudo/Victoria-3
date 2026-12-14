@@ -14,7 +14,7 @@ const SPC_ART = {                                 // munición: velocidad inicia
   metralla: {v: 0, r: 0, k: 0, name: 'Metralla', bounce: false}
 };
 const SPC_RELOAD = {A: 9, B: 7.5, C: 6, D: 4.5, E: 3.5}, SPC_G = 16;
-const SPC_GAIT = [{n: 'Parado', v: 0}, {n: 'Paso', v: 3}, {n: 'Trote', v: 6.5}, {n: 'Galope', v: 15}];
+const SPC_GAIT = [{n: 'Parado', v: 0}, {n: 'Paso', v: 4}, {n: 'Trote', v: 9}, {n: 'Galope', v: 19}];
 const spcSide = V => { const b = soldBlock(V); return b ? b.side : 'A'; };
 
 const spLancer = blk => typeof B3_CAV !== 'undefined' && B3_CAV[blk.id % B3_CAV.length] === 'lancero' && t3Era() < 'D';
@@ -31,9 +31,9 @@ ctrlStart = function () {
   const w = soldWorld(B3.S, blk, f, SOLD.j), now = performance.now(), art = blk.type === 'art';
   SOLD.ctrl = {sp: blk.type, x: w.x, z: w.z, hd: blk.hd, cyaw: blk.hd, pitch: art ? 0.04 : 0, kick: 0, kneel: false, flag: false, cd: 0, fireT: -99, clip: 'idle', clipT: null, shots: 0, hits: 0, kills: 0, dead: false, deadAt: 0, lt: now, mv: false, run: false, t: 0, hitT: -9, oldTs: V.ts,
     hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
-  SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? CTRL_SLOW : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
+  SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? (art ? CTRL_SLOW : 0.22) : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
-  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · clic derecho: pistola (45 u, recarga 3 s) · clic: sablazo · al galope arrollas a la infantería · Tab salir');
+  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
 };
 const _ctrlStepSP = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
@@ -54,34 +54,37 @@ ctrlStep = function (S, V, blk, dt) {
 // ---------------- caballería ----------------
 function spCavStep(S, V, blk, c, rdt, tU, era) {
   // aire: pulsar W sube un escalón, S lo baja (flanco de subida)
+  c.ge = CK.shift && c.gait >= 1 ? 3 : c.gait;                                    // Mayús: esprint al galope
   if (CK.w && !c.kd.w) c.gait = Math.min(3, c.gait + 1); if (CK.s && !c.kd.s) c.gait = Math.max(0, c.gait - 1); c.kd.w = CK.w ? 1 : 0; c.kd.s = CK.s ? 1 : 0;
-  const stumble = tU - (c.stumble || -9) < 1.2, want = SPC_GAIT[c.gait].v * (stumble ? 0.4 : 1) * (c.wz.leg ? 0.85 : 1);
-  c.v += clamp(want - c.v, -9 * rdt, 3.2 * rdt);                                   // el caballo acelera despacio y frena algo más rápido
+  const stumble = tU - (c.stumble || -9) < 1.2, want = SPC_GAIT[c.ge].v * (stumble ? 0.4 : 1) * (c.wz.leg ? 0.85 : 1);
+  c.v += clamp(want - c.v, -12 * rdt, 6 * rdt);                                   // el caballo acelera despacio y frena algo más rápido
   const turn = (CK.d ? 1 : 0) - (CK.a ? 1 : 0), Rmin = 2.2 + c.v * 0.55, wmax = c.v > 0.3 ? c.v / Rmin : 1.4;      // radio de giro: crece con la velocidad
   c.hd += turn * Math.min(wmax, 2.4) * rdt; c.cyaw += turn * Math.min(wmax, 2.4) * rdt * 0.6;
   c.x += Math.cos(c.hd) * c.v * rdt; c.z += Math.sin(c.hd) * c.v * rdt; { const q = covPush(S, c.x, c.z, 1.2); c.x = q[0]; c.z = q[1]; } c.x = clamp(c.x, 6, BV_W - 6); c.z = clamp(c.z, 6, BV_H - 6);
   c.mv = c.v > 0.5; c.run = c.gait >= 2;
   spCraters(S).forEach(k => { if (Math.hypot(k.x - c.x, k.z - c.z) < k.r + 1) { c.v *= Math.exp(-rdt * 2.2); if (c.gait >= 2 && Math.random() < rdt * 0.5) { c.stumble = tU; toast('🕳️', 'Tu caballo tropieza en un cráter'); } } });
   // sablazo
-  if ((CK.fire || CK.space) && c.cd <= 0) spSabre(S, V, blk, c, tU);
+  const tapL = performance.now() - (SOLD.tap || -1e9) < 220, tapR = performance.now() - (SOLD.tapR || -1e9) < 220;      // un clic rápido (sin fotograma entre pulsar y soltar) no se pierde
+  if ((CK.fire || CK.space || tapL) && c.cd <= 0) { if (spSabreReach(S, V, c)) spSabre(S, V, blk, c, tU); else if ((CK.fire || tapL) && tU > (c.pisT || 0)) { c.pisT = tU + 2.2; spPistol(S, V, c, tU); } }      // clic: sablazo si hay alguien al alcance; si no, pistola
   // pistola/carabina (clic derecho): tiro al enemigo más cercano en el cono frontal; recarga 3 s
-  if (CK.ads && tU > (c.pisT || 0)) { c.pisT = tU + 3; spPistol(S, V, c, tU); }
+  if ((CK.ads || tapR) && tU > (c.pisT || 0)) { c.pisT = tU + 2.2; spPistol(S, V, c, tU); }
   // arrollar: al trote o más rápido, quien tienes justo delante cae
-  if (c.gait >= 2 && c.v > 4) { const fx = Math.cos(c.hd), fz = Math.sin(c.hd);
-    SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 2.4 || (dx * fx + dz * fz) / (d || 1) < 0.35) return;
-      if (p.cav) { if (c.v < 8 || Math.random() > 0.5) return; srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < 0.55, dx: fx, dz: fz}); c.hits++; c.hp -= 0.22; c.v *= 0.5; c.kick += 0.05; c.stumble = tU; toast('🐎', '¡Choque de jinetes!'); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } return; }
+  if (c.ge >= 2 && c.v > 4) { const fx = Math.cos(c.hd), fz = Math.sin(c.hd);
+    SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > (p.cav ? 4.2 : 3) || (dx * fx + dz * fz) / (d || 1) < (p.cav ? 0 : 0.35)) return;
+      if (p.cav) { if (p.blk && p.blk.side === blk0(V)) return; if (V.cavDown && V.cavDown[key]) return; if (c.v < 5 || Math.random() > 0.8) return; srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < 0.55, dx: fx, dz: fz}); c.hits++; c.hp -= 0.18; c.v *= 0.72; c.kick += 0.05; c.stumble = tU; toast('🐎', '¡Choque de jinetes!'); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } return; }
       const sq = p.blk && p.blk.sq > V.t, k = Math.min(0.95, 0.35 + c.v / 25 + (c.lance ? 0.2 : 0) + (p.blk && p.blk.mode === 'rout' ? 0.2 : 0));
       if (c.lance && Math.random() < 0.35) { c.lance = false; toast('🔱', '¡Se te ha quedado la lanza clavada! Sigues con el sable.'); } if (sq && Math.random() < 0.45) { spFall(c, tU, 'El cuadro te clava las bayonetas: ¡tu caballo cae!'); return; }
       srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < k, dx: fx, dz: fz}); c.hits++; c.v *= 0.82; c.kick += 0.02; });
   }
-  c.clip = c.gait === 0 ? 'cab_parado' : c.gait === 1 ? 'cab_paso' : c.gait === 2 ? 'cab_trote' : 'cab_galope'; if (tU - c.swing < 0.7) c.clip = 'cab_sable_ataque';
+  c.clip = c.ge === 0 ? 'cab_parado' : c.ge === 1 ? 'cab_paso' : c.ge === 2 ? 'cab_trote' : 'cab_galope'; if (tU - c.swing < 0.7) c.clip = 'cab_sable_ataque';
 }
 function spSabre(S, V, blk, c, tU) {
   c.cd = 0.9; c.swing = tU; c.shots++; const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let hit = 0;
-  SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d > (p.cav ? 5.2 : 4.6) || (dx * fx + dz * fz) / d < 0.45) return;
+  SOLD.vis.forEach((p, key) => { if ((V.kmap && V.kmap[key]) || (V.cavDown && V.cavDown[key]) || !p.blk || p.blk.side === blk0(V)) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d > (p.cav ? 5.2 : 4.6) || (dx * fx + dz * fz) / d < 0.45) return;
     const pk = clamp(0.5 + c.gait * 0.12 - (c.wz.arm ? 0.2 : 0) + (p.blk && p.blk.mode === 'rout' ? 0.25 : 0), 0.2, 0.97); srKill(S, V, c, key, p, {head: Math.random() < 0.25}, {kill: Math.random() < pk, dx: fx, dz: fz}); hit++; c.hits++; });
   if (hit) c.hitT = tU; fxFlash(c.x + fx * 3.2, b3H(S.tf, c.x, c.z) + 3.4, c.z + fz * 3.2, 0.08);
 }
+function spSabreReach(S, V, c) { const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let ok = false; SOLD.vis.forEach((p, key) => { if (ok || (V.kmap && V.kmap[key]) || (V.cavDown && V.cavDown[key]) || !p.blk || p.blk.side === blk0(V)) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < (p.cav ? 5.2 : 4.6) && (dx * fx + dz * fz) / d > 0.45) ok = true; }); return ok; }
 function spPistol(S, V, c, tU) {
   const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let best = null, bd = 45;
   SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < bd && d > 1.5 && (dx * fx + dz * fz) / d > 0.6 && (p.blk && p.blk.side !== blk0(V))) { bd = d; best = [key, p]; } });
@@ -95,7 +98,7 @@ function spFall(c, tU, msg) { c.hp -= 0.6; c.v = 0; c.gait = 0; c.stumble = tU; 
 function spArtStep(S, V, blk, c, rdt, tU, era) {
   const g = blk.figs.find(q => q.i === c.fi && q.alive); if (g) { const w = soldWorld(S, blk, g, 0); c.x = w.x - Math.cos(c.cyaw) * 0.0; c.z = w.z; }
   c.cyaw += ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.18 * rdt; c.pitch = clamp(c.pitch + ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 0.12 * rdt, -0.02, 0.62);
-  c.mv = false; const rel = (SPC_RELOAD[era] || 5); if ((CK.fire || CK.space) && c.cd <= 0) spArtFire(S, V, blk, c, tU, rel);
+  c.mv = false; const rel = (SPC_RELOAD[era] || 5); if ((CK.fire || CK.space || performance.now() - (SOLD.tap || -1e9) < 220) && c.cd <= 0) spArtFire(S, V, blk, c, tU, rel);
   c.elev = clamp(c.pitch, 0.005, 0.62); c.range = SPC_ART[c.ammo].v ? Math.pow(SPC_ART[c.ammo].v, 2) * Math.sin(2 * c.elev) / SPC_G : 80;
   c.clip = 'idle';
 }

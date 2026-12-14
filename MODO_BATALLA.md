@@ -226,3 +226,8 @@ Quejido distinto por zona (cabeza/torso/brazo/pierna), pitido de aturdimiento (h
 - IA: a los 4 s de asalto la guarnición atranca la puerta (`f._bar`): los zapadores esperan 34 s en lugar de 22 y la mecha dura 9 s en lugar de 6.
 - Jugador defensor: **L** a < 10 u de la puerta la atranca/desatranca (se mantiene aunque no haya asalto). Sin modelo 3D propio de las vigas (solo aviso y efecto).
 - Las escalas y el petardo de la IA ya existían (`asalto_fuertes.js`, `fuerte_v2.js`); no se añadió un asalto individual de soldados IA con escalas.
+
+## Corrección de caballería y artillería jugables
+- **Causa de «no puedo disparar/apuntar»:** el ratón solo funcionaba con el puntero capturado; ahora caballería y artillería usan el puntero libre. Un clic rápido (pulsar y soltar entre dos fotogramas) se recordaba 0 s y se perdía: ahora se guarda 220 ms (`SOLD.tap`).
+- **Cañón:** el cursor a izquierda/derecha gira la pieza y arriba/abajo la eleva (zona muerta 6 %); clic dispara; A/D/W/S siguen afinando. La pieza no se desplaza (va montada en su dotación).
+- **Jinete:** Mayús = esprint (galope); aires Paso 4 / Trote 9 / Galope 19 u/s, aceleración mayor; clic = sablazo si hay alguien al alcance y pistola si no; clic dcho. = pistola (2,2 s). Los jinetes enemigos ya no son inmunes: radio de embestida 4,2 u, 80 % de efecto a ≥ 5 u/s, no se repiten los ya caídos ni se golpea a aliados. Combate a ×0,22 con jinete (los rivales parecían demasiado rápidos).

@@ -47,6 +47,6 @@ function docChoose(V, S, blk, era, tU) {
 }
 const _docFree = b3Free;
 b3Free = function (blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
-  try { if (DOC.on && blk.type === 'inf' && R.bviz && B3.S && blk._dtU !== tU) { blk._dtU = tU; docChoose(R.bviz, B3.S, blk, t3Era(), tU); } } catch (e) { if (!DOC.err) { DOC.err = 1; console.warn('doc', e); } }
+  try { if (DOC.on && blk.type === 'inf' && R.bviz && B3.S && blk._dtU !== tU && (!blk._doc || tU - blk._doc.t >= DOC.T)) { blk._dtU = tU; docChoose(R.bviz, B3.S, blk, t3Era(), tU); } } catch (e) { if (!DOC.err) { DOC.err = 1; console.warn('doc', e); } }
   return _docFree.apply(this, arguments);
 };

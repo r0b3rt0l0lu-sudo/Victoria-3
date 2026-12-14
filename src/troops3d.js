@@ -296,7 +296,7 @@ function weapon(g, a, w, o) {
       const L = w === 'mosquete' ? 1.5 : 1.22, ls = w === 'mosquete' ? 0.5 : 0.45;
       g.box(a, Z.FIX, C.madera, [0, ls / 2, -0.01], [0.06, ls, 0.12], {taper: 0.3, taperZ: 0.55, noTop: true, bottom: true});
       g.box(a, Z.FIX, C.maderaO, [0, (ls + L) / 2, 0.012], [0.045, L - ls, 0.05]);
-      if (w === 'mosquete' || o.bayoneta) { const yb = L, len = w === 'mosquete' ? 0.44 : 0.36; g.cyl(a, Z.FIX, C.acero, [0, yb + len / 2, 0.03], 0.02, 0, len, 3); }
+      if (w === 'mosquete' || o.bayoneta) { const yb = L, len = w === 'mosquete' ? 0.52 : 0.4; g.cyl(a, Z.FIX, C.acero, [0, yb + len / 2, 0.03], 0.028, 0, len, 3); }
       if (w === 'fusil') g.tet(a, Z.FIX, C.acero, [-0.035, ls + 0.05, 0.012], 0.03);   // cerrojo
       break; }
     case 'sable': g.octa(a, Z.FIX, C.laton, [0, 0.0, 0], 0.04, {ry: 0.05}); g.box(a, Z.FIX, 0xd8dce0, [0, 0.47, 0.02], [0.025, 0.86, 0.05], {taper: 0.6, rot: [6, 0, 0], noTop: true}); break;

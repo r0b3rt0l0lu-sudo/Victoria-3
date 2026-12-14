@@ -210,3 +210,7 @@ En el control del soldado la mira sigue al ratón: sin captura del puntero, ret�
 
 ## Corrección: salto a la vista del mapa durante ~1,6 s
 Cuando una baja del bloque eliminaba de la lista la figura del hueco del jugador, `soldCamera` devolvía «falso» y se dibujaba la cámara libre (mapa entero) hasta que, 1,6 s después, elegía otro hueco. Ahora, con el control activo, cambia de hueco al instante (o usa la posición del jugador) y la cámara no se suelta.
+
+## Pulido del puntero libre (tareas 2–3)
+- Ajustes (O): «Giro en los bordes» 30–250 % (`PUL.cfg.edgeRate`). Si el mando mueve el stick derecho, el puntero libre cede 2,5 s (`PTL.padT`). Táctil: sin cambios (el toque actúa como clic de ratón).
+- El aviso de inicio ya no dice «captura el ratón» cuando el puntero es libre. Bayoneta del modelo algo más gruesa/larga.

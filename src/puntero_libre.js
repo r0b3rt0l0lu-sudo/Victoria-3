@@ -2,8 +2,8 @@
    En el control del soldado la mira sigue al ratón: el cursor del sistema queda libre (sin captura del puntero), la retícula se dibuja donde está el ratón y los disparos salen hacia
    ese punto (rayo de la cámara por el cursor). Cuando el cursor se acerca a los bordes de la pantalla, la cámara gira hacia ese lado (velocidad proporcional). Se desactiva en
    Ajustes (O → «Puntero libre») para volver al modo clásico con ratón capturado. */
-const PTL = {EDGE_X: 0.62, EDGE_Y: 0.72, RATE: 1.3, lt: 0, v: null};
-function ctrlCursorFree() { return !!(typeof PUL !== 'undefined' && PUL.cfg.freeCursor && SOLD.on && SOLD.ctrl && !SOLD.ctrl.dead && !SOLD.ctrl.sp); }
+const PTL = {EDGE_X: 0.62, EDGE_Y: 0.72, RATE: 1.3, padT: -1e9, lt: 0, v: null};
+function ctrlCursorFree() { return !!(typeof PUL !== 'undefined' && PUL.cfg.freeCursor && SOLD.on && SOLD.ctrl && !SOLD.ctrl.dead && !SOLD.ctrl.sp && performance.now() - PTL.padT > 2500); }
 function ptlNdc() {                                      // cursor en coordenadas normalizadas (-1…1) del lienzo; (0,0) si aún no hay ratón
   const el = ctrlLockEl(); if (!el || SOLD.mcx === undefined) return [0, 0]; let r = el.getBoundingClientRect(); if (!r.width || !r.height) return [0, 0];
   if (getComputedStyle(el).objectFit === 'contain') { const asp = BV_W / BV_H; let w = r.width, h = r.height; if (w / h > asp) w = h * asp; else h = w / asp; r = {left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h}; }      // lienzo con bandas negras
@@ -22,7 +22,7 @@ b3Frame = function (V, b, g, lines, all) {
     if (el) { const want = free ? 'none' : ''; if (el.style.cursor !== want) el.style.cursor = want; }
     if (free) {
       if (document.pointerLockElement) document.exitPointerLock();
-      const c = SOLD.ctrl, n = ptlNdc(), ex = Math.max(0, (Math.abs(n[0]) - PTL.EDGE_X) / (1 - PTL.EDGE_X)), ey = Math.max(0, (Math.abs(n[1]) - PTL.EDGE_Y) / (1 - PTL.EDGE_Y)), k = PTL.RATE * (c.ads ? 0.5 : 1);
+      const c = SOLD.ctrl, n = ptlNdc(), ex = Math.max(0, (Math.abs(n[0]) - PTL.EDGE_X) / (1 - PTL.EDGE_X)), ey = Math.max(0, (Math.abs(n[1]) - PTL.EDGE_Y) / (1 - PTL.EDGE_Y)), k = PTL.RATE * (PUL.cfg.edgeRate || 1) * (c.ads ? 0.5 : 1);
       if (ex > 0) c.cyaw += Math.sign(n[0]) * ex * ex * k * dt * 1.4;
       if (ey > 0) c.pitch = clamp(c.pitch + Math.sign(n[1]) * ey * ey * k * dt, -1.3, 1.3);
     }

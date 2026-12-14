@@ -33,7 +33,7 @@ ctrlStart = function () {
     hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
   SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? (art ? CTRL_SLOW : 0.22) : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
-  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · el ratón apunta (la pieza sigue al cursor; los bordes giran la cámara) · Mayús+WASD empujar la pieza (muy lento) · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
+  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · el ratón apunta (la pieza sigue al cursor; los bordes giran la cámara) · Mayús+WASD empujar la pieza (muy lento) · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · S parado: recular · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
 };
 const _ctrlStepSP = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
@@ -56,7 +56,7 @@ function spCavStep(S, V, blk, c, rdt, tU, era) {
   // aire: pulsar W sube un escalón, S lo baja (flanco de subida)
   c.ge = CK.shift && c.gait >= 1 ? 3 : c.gait;                                    // Mayús: esprint al galope
   if (CK.w && !c.kd.w) c.gait = Math.min(3, c.gait + 1); if (CK.s && !c.kd.s) c.gait = Math.max(0, c.gait - 1); c.kd.w = CK.w ? 1 : 0; c.kd.s = CK.s ? 1 : 0;
-  const stumble = tU - (c.stumble || -9) < 1.2, want = SPC_GAIT[c.ge].v * (stumble ? 0.4 : 1) * (c.wz.leg ? 0.85 : 1);
+  const stumble = tU - (c.stumble || -9) < 1.2; let want = SPC_GAIT[c.ge].v * (stumble ? 0.4 : 1) * (c.wz.leg ? 0.85 : 1); if (c.ge === 0 && CK.s) want = -1.6;                       // parado y S: el caballo recula (clip cab_retroceso)
   c.v += clamp(want - c.v, -12 * rdt, 6 * rdt);                                   // el caballo acelera despacio y frena algo más rápido
   const turn = (CK.d ? 1 : 0) - (CK.a ? 1 : 0), Rmin = 2.2 + c.v * 0.55, wmax = c.v > 0.3 ? c.v / Rmin : 1.4;      // radio de giro: crece con la velocidad
   c.hd += turn * Math.min(wmax, 2.4) * rdt; c.cyaw += turn * Math.min(wmax, 2.4) * rdt * 0.6;
@@ -76,7 +76,9 @@ function spCavStep(S, V, blk, c, rdt, tU, era) {
       if (c.lance && Math.random() < 0.35) { c.lance = false; toast('🔱', '¡Se te ha quedado la lanza clavada! Sigues con el sable.'); } if (sq && Math.random() < 0.45) { spFall(c, tU, 'El cuadro te clava las bayonetas: ¡tu caballo cae!'); return; }
       srKill(S, V, c, key, p, {head: false}, {kill: Math.random() < k, dx: fx, dz: fz}); c.hits++; c.v *= 0.82; c.kick += 0.02; });
   }
-  c.clip = c.ge === 0 ? 'cab_parado' : c.ge === 1 ? 'cab_paso' : c.ge === 2 ? 'cab_trote' : 'cab_galope'; if (tU - c.swing < 0.7) c.clip = 'cab_sable_ataque';
+  { const lz = c.lance ? '_lanza' : '', nearFoe = (() => { let n = false; const fx = Math.cos(c.hd), fz = Math.sin(c.hd); SOLD.vis.forEach(p => { if (n || !p.blk || p.blk.side === blk0(V)) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < 38 && (dx * fx + dz * fz) / d > 0.8) n = true; }); return n; })();
+    c.clip = c.ge === 0 ? (c.v < -0.3 ? 'cab_retroceso' : 'cab_parado' + lz) : c.ge === 1 ? 'cab_paso' + lz : c.ge === 2 ? 'cab_trote' + lz : (CK.a ? 'cab_giro_izq' + lz : CK.d ? 'cab_giro_der' + lz : nearFoe ? 'cab_galope_carga' + lz : 'cab_galope' + lz);
+    if (tU - c.swing < 0.7) c.clip = c.lance ? 'cab_lanza_ataque' : 'cab_sable_ataque'; }
 }
 function spSabre(S, V, blk, c, tU) {
   c.cd = 0.9; c.swing = tU; c.shots++; const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let hit = 0;
@@ -166,7 +168,7 @@ b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
 function spcDrawRider(S, V, era, tU, ca) {
   const c = SOLD.on && SOLD.ctrl; if (!c || c.sp !== 'cav') return; const blk = soldBlock(V); if (!blk) return;
   const E = era === 'E', kind = typeof b3V3CavKind === 'function' ? b3V3CavKind(E ? 'dragon' : B3_CAV[blk.id % B3_CAV.length]) : (E ? 'dragon' : B3_CAV[blk.id % B3_CAV.length]), set = b3Set(S, kind, era, blk.tag, null), y = b3H(S.tf, c.x, c.z);
-  _b3o.phase = 0.41; _b3o.h = 0; _b3o.bright = 0.5; _b3o.skin = 1; _b3o.horse = 2; _b3o.start = c.clip === 'cab_sable_ataque' ? c.swing : null; _b3o.tread = 0;
+  _b3o.phase = 0.41; _b3o.h = 0; _b3o.bright = 0.5; _b3o.skin = 1; _b3o.horse = 2; _b3o.start = /_ataque$/.test(c.clip) ? c.swing : null; _b3o.tread = 0;
   const yaw = Math.PI / 2 - c.hd; try { set.add(Math.hypot(c.x - ca.x, y - ca.y, c.z - ca.z), c.x, y, c.z, yaw, B3_S, blk.tag, c.clip, _b3o); } catch (e) { set.add(Math.hypot(c.x - ca.x, y - ca.y, c.z - ca.z), c.x, y, c.z, yaw, B3_S, blk.tag, 'cab_paso', _b3o); }
 }
 // teclas de munición (1/2/3) y HUD
@@ -192,8 +194,11 @@ b3Frame = function (V, b, g, lines, all) {
 // la pieza desplazada se dibuja en su nueva posición (se suma el desplazamiento solo mientras b3Fig dibuja esa figura)
 const _b3FigPush = b3Fig;
 b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
-  const c = SOLD.on && SOLD.ctrl; if (!c || c.sp !== 'art' || (!c.ox && !c.oz) || f.i !== c.fi || blk !== soldBlock(V)) return _b3FigPush(S, V, blk, f, era, tU, cp, ca);
-  const x0 = f.x, y0 = f.y; f.x += c.ox; f.y += c.oz; try { return _b3FigPush(S, V, blk, f, era, tU, cp, ca); } finally { f.x = x0; f.y = y0; }
+  const c = SOLD.on && SOLD.ctrl; if (!c || c.sp !== 'art' || f.i !== c.fi || blk !== soldBlock(V)) return _b3FigPush(S, V, blk, f, era, tU, cp, ca);
+  const x0 = f.x, y0 = f.y, sp0 = blk.sp, as0 = blk._artS, ap0 = blk._artSp, at0 = blk._artS0, push = tU - (c.pushT || -9) < 0.35;
+  f.x += c.ox; f.y += c.oz;
+  if (push) { blk.sp = 12; blk._artS = 'mv'; blk._artSp = null; }                  // al empujar la pieza: ruedas rodando (art_rodar_paso) y tiro de caballos al paso, sin repetir la maniobra de enganche
+  try { return _b3FigPush(S, V, blk, f, era, tU, cp, ca); } finally { f.x = x0; f.y = y0; if (push) { blk.sp = sp0; blk._artS = as0; blk._artSp = ap0; blk._artS0 = at0; } }
 };
 
 // alcance real (con la resistencia del aire del integrador de spShotStep) y elevación necesaria para un alcance dado

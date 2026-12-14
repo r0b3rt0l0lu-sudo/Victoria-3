@@ -291,7 +291,7 @@ tacLayoutFort = function (b, f) {
 // jugador defensor: L junto a la puerta (< 10 u) la atranca o la desatranca (el atacante IA tarda +50 % en volarla)
 window.addEventListener('keydown', e => {
   try {
-    if ((e.key || '').toLowerCase() !== 'l' || !SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || SOLD.ctrl.sp || !B3.S) return; const c = SOLD.ctrl, me = soldBlock(R.bviz); if (!me) return;
+    if ((e.key || '').toLowerCase() !== 'l' || /input|select|textarea/i.test((e.target && e.target.tagName) || '') || !SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || SOLD.ctrl.sp || !B3.S) return; const c = SOLD.ctrl, me = soldBlock(R.bviz); if (!me) return;
     const f = (B3.S.tf.fz || []).find(q => q._fv && q.hp > 0 && q.side === me.side); if (!f) return; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
     if (Math.hypot(c.x - gx, c.z - gz) > 10) { toast('🚪', 'Acércate a la puerta (menos de 10 u) para atrancarla con L.'); return; }
     f._bar = f._bar ? 0 : 1; f._barMan = f._bar; toast('🚪', f._bar ? 'Puerta atrancada: los zapadores enemigos tardarán más en volarla.' : 'Puerta desatrancada.');

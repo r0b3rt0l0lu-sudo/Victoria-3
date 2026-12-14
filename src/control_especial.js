@@ -84,7 +84,7 @@ function spSabre(S, V, blk, c, tU) {
 }
 function spPistol(S, V, c, tU) {
   const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let best = null, bd = 45;
-  SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < bd && d > 1.5 && (dx * fx + dz * fz) / d > 0.6 && (!p.blk || p.blk.side !== blk0(V))) { bd = d; best = [key, p]; } });
+  SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < bd && d > 1.5 && (dx * fx + dz * fz) / d > 0.6 && (p.blk && p.blk.side !== blk0(V))) { bd = d; best = [key, p]; } });
   fxFlash(c.x + fx * 1.5, b3H(S.tf, c.x, c.z) + 3, c.z + fz * 1.5, 0.1); c.shots++; c.kick += 0.03; if (typeof SFX !== 'undefined') { try { SFX.shot && SFX.shot(); } catch (e) { } }
   if (!best) { toast('🔫', 'Pistola: sin blanco al frente (45 u)'); return; }
   const kill = Math.random() < clamp(0.7 - bd / 80 - c.gait * 0.1, 0.12, 0.7); srKill(S, V, c, best[0], best[1], {head: Math.random() < 0.2}, {kill, dx: fx, dz: fz}); c.hits++; toast('🔫', kill ? 'Pistola: ¡blanco abatido!' : 'Pistola: herido');

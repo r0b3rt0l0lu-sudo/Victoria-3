@@ -236,3 +236,6 @@ Quejido distinto por zona (cabeza/torso/brazo/pierna), pitido de aturdimiento (h
 - **Fallo encontrado:** en terreno «fuerte» el fuerte se colocaba en x=330/1590, unos 200–300 u detrás de la línea defensiva (que se despliega en x≈600–680). La batalla se libraba en el centro y el fuerte nunca entraba en juego (ni un atacante a < 135 u de la obra en 250 s de simulación). Ahora el fuerte está en x=520 (defensor A) / 1400 (defensor B), pegado a la línea.
 - **IA atacante** (`asedio_ia.js`, SIA): pasados 45 s, el bando que no controla el jugador lanza oleadas de infantería (2 a la vez; 4 con brecha o < 70 % de solidez) con plan `target` sobre la guarnición.
 - **Medido (observador, ×4, Waterloo):** campo abierto A 571 / B 324 y con fuerte A 551 / B 348 → el fuerte casi no altera el resultado; el sesgo (el atacante pierde ~4:1) viene del modelo general, no del fuerte. No se ha reequilibrado: faltan mediciones con el rol invertido y con jugador.
+
+## Cañones movibles
+Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 150 u del puesto original; respeta obstáculos). Si la pieza aparece dentro de una obra u obstáculo, se aparta al empezar el control. El desplazamiento se guarda como diferencia respecto al hueco del bloque, así que sigue a la unidad si esta se mueve. La dotación (resto de figuras) no se desplaza con la pieza.

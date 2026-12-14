@@ -33,7 +33,7 @@ ctrlStart = function () {
     hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
   SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? (art ? CTRL_SLOW : 0.22) : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
-  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
+  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Mayús+WASD empujar la pieza (muy lento) · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · Mayús: esprint · clic: sablazo (o pistola si no hay nadie al alcance) · clic derecho: pistola · al galope arrollas a la infantería · Tab salir');
 };
 const _ctrlStepSP = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
@@ -96,8 +96,14 @@ function blk0(V) { const b = soldBlock(V); return b && b.side; }
 function spFall(c, tU, msg) { c.hp -= 0.6; c.v = 0; c.gait = 0; c.stumble = tU; c.cd = 1.5; toast('🐴', msg); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } }
 // ---------------- artillería ----------------
 function spArtStep(S, V, blk, c, rdt, tU, era) {
-  const g = blk.figs.find(q => q.i === c.fi && q.alive); if (g) { const w = soldWorld(S, blk, g, 0); c.x = w.x - Math.cos(c.cyaw) * 0.0; c.z = w.z; }
-  c.cyaw += ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.18 * rdt; c.pitch = clamp(c.pitch + ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 0.12 * rdt, -0.02, 0.62);
+  c.ox = c.ox || 0; c.oz = c.oz || 0;
+  if (!c._pl) { c._pl = 1; const g1 = blk.figs.find(q => q.i === c.fi && q.alive); if (g1) { const w1 = soldWorld(S, blk, g1, 0), q1 = covPush(S, w1.x, w1.z, 2.6); c.ox = q1[0] - w1.x; c.oz = q1[1] - w1.z; } }      // si la pieza aparece dentro de una obra o un obstáculo, se aparta
+  if (CK.shift && (CK.w || CK.s || CK.a || CK.d)) {            // Mayús + WASD: la dotación empuja la pieza (1,1 u/s hacia delante/atrás, 0,7 de lado), con límite de 150 u del puesto
+    const fx = Math.cos(c.cyaw), fz = Math.sin(c.cyaw), f = ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 1.1, sd = ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.7;
+    let nx = c.ox + (fx * f - fz * sd) * rdt, nz = c.oz + (fz * f + fx * sd) * rdt; const d = Math.hypot(nx, nz); if (d > 150) { nx *= 150 / d; nz *= 150 / d; }
+    const g0 = blk.figs.find(q => q.i === c.fi && q.alive), w0 = g0 ? soldWorld(S, blk, g0, 0) : {x: c.x, z: c.z}, q = covPush(S, w0.x + nx, w0.z + nz, 2.2); c.ox = q[0] - w0.x; c.oz = q[1] - w0.z; c.pushT = tU;
+  } else { c.cyaw += ((CK.d ? 1 : 0) - (CK.a ? 1 : 0)) * 0.18 * rdt; c.pitch = clamp(c.pitch + ((CK.w ? 1 : 0) - (CK.s ? 1 : 0)) * 0.12 * rdt, -0.02, 0.62); }
+  const g = blk.figs.find(q => q.i === c.fi && q.alive); if (g) { const w = soldWorld(S, blk, g, 0); c.x = w.x + c.ox; c.z = w.z + c.oz; }
   c.mv = false; const rel = (SPC_RELOAD[era] || 5); if ((CK.fire || CK.space || performance.now() - (SOLD.tap || -1e9) < 220) && c.cd <= 0) spArtFire(S, V, blk, c, tU, rel);
   c.elev = clamp(c.pitch, 0.005, 0.62); c.range = SPC_ART[c.ammo].v ? Math.pow(SPC_ART[c.ammo].v, 2) * Math.sin(2 * c.elev) / SPC_G : 80;
   c.clip = 'idle';
@@ -181,4 +187,11 @@ b3Frame = function (V, b, g, lines, all) {
   if (c.hurt && tU - c.hurt.t < 1.2 && !c.hurt.blk) { g.fillStyle = `rgba(200,40,30,${0.4 * (1 - (tU - c.hurt.t) / 1.2)})`; g.fillRect(0, 0, BV_W, BV_H); }
   if (!c.dead) { const cx = BV_W / 2, cy = BV_H / 2; g.strokeStyle = tU - c.hitT < 0.25 ? '#ff5a4a' : 'rgba(255,255,255,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 12, cy); g.lineTo(cx - 4, cy); g.moveTo(cx + 4, cy); g.lineTo(cx + 12, cy); g.moveTo(cx, cy - 12); g.lineTo(cx, cy - 4); g.moveTo(cx, cy + 4); g.lineTo(cx, cy + 12); g.stroke(); }
   g.restore();
+};
+
+// la pieza desplazada se dibuja en su nueva posición (se suma el desplazamiento solo mientras b3Fig dibuja esa figura)
+const _b3FigPush = b3Fig;
+b3Fig = function (S, V, blk, f, era, tU, cp, ca) {
+  const c = SOLD.on && SOLD.ctrl; if (!c || c.sp !== 'art' || (!c.ox && !c.oz) || f.i !== c.fi || blk !== soldBlock(V)) return _b3FigPush(S, V, blk, f, era, tU, cp, ca);
+  const x0 = f.x, y0 = f.y; f.x += c.ox; f.y += c.oz; try { return _b3FigPush(S, V, blk, f, era, tU, cp, ca); } finally { f.x = x0; f.y = y0; }
 };

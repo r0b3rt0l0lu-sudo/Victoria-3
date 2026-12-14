@@ -33,7 +33,7 @@ ctrlStart = function () {
     hp: 1, wz: {arm: 0, leg: 0}, gait: 0, v: 0, ammo: 'bala', stock: {bala: 24, granada: 10, metralla: 8}, lance: blk.type === 'cav' && spLancer(blk), head: art ? 3.4 : 3.6, side: blk.side, fi: f.i, swing: -9, kd: {w: 0, s: 0}, cdMax: 1};
   SOLD.fp = false; SOLD.lookDx = SOLD.lookDy = 0; V.ts = (V.ts === undefined || V.ts > 0.3) ? CTRL_SLOW : V.ts; B3.hide = art ? null : {bid: blk.id, fi: f.i, j: SOLD.j};
   try { renderBattlePanel(); } catch (e) { }
-  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · clic: sablazo · al galope arrollas a la infantería · Tab salir');
+  toast(art ? '💣' : '🐎', art ? 'Sirves una pieza: ratón apunta (rumbo/elevación) · 1 bala · 2 granada · 3 metralla · clic dispara · A/D/W/S afinan · Tab salir' : 'Montas al jinete: W/S cambian el aire (paso/trote/galope) · A/D giran · clic derecho: pistola (45 u, recarga 3 s) · clic: sablazo · al galope arrollas a la infantería · Tab salir');
 };
 const _ctrlStepSP = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
@@ -64,6 +64,8 @@ function spCavStep(S, V, blk, c, rdt, tU, era) {
   spCraters(S).forEach(k => { if (Math.hypot(k.x - c.x, k.z - c.z) < k.r + 1) { c.v *= Math.exp(-rdt * 2.2); if (c.gait >= 2 && Math.random() < rdt * 0.5) { c.stumble = tU; toast('🕳️', 'Tu caballo tropieza en un cráter'); } } });
   // sablazo
   if ((CK.fire || CK.space) && c.cd <= 0) spSabre(S, V, blk, c, tU);
+  // pistola/carabina (clic derecho): tiro al enemigo más cercano en el cono frontal; recarga 3 s
+  if (CK.ads && tU > (c.pisT || 0)) { c.pisT = tU + 3; spPistol(S, V, c, tU); }
   // arrollar: al trote o más rápido, quien tienes justo delante cae
   if (c.gait >= 2 && c.v > 4) { const fx = Math.cos(c.hd), fz = Math.sin(c.hd);
     SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz); if (d > 2.4 || (dx * fx + dz * fz) / (d || 1) < 0.35) return;
@@ -80,6 +82,14 @@ function spSabre(S, V, blk, c, tU) {
     const pk = clamp(0.5 + c.gait * 0.12 - (c.wz.arm ? 0.2 : 0) + (p.blk && p.blk.mode === 'rout' ? 0.25 : 0), 0.2, 0.97); srKill(S, V, c, key, p, {head: Math.random() < 0.25}, {kill: Math.random() < pk, dx: fx, dz: fz}); hit++; c.hits++; });
   if (hit) c.hitT = tU; fxFlash(c.x + fx * 3.2, b3H(S.tf, c.x, c.z) + 3.4, c.z + fz * 3.2, 0.08);
 }
+function spPistol(S, V, c, tU) {
+  const fx = Math.cos(c.hd), fz = Math.sin(c.hd); let best = null, bd = 45;
+  SOLD.vis.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1; if (d < bd && d > 1.5 && (dx * fx + dz * fz) / d > 0.6 && (!p.blk || p.blk.side !== blk0(V))) { bd = d; best = [key, p]; } });
+  fxFlash(c.x + fx * 1.5, b3H(S.tf, c.x, c.z) + 3, c.z + fz * 1.5, 0.1); c.shots++; c.kick += 0.03; if (typeof SFX !== 'undefined') { try { SFX.shot && SFX.shot(); } catch (e) { } }
+  if (!best) { toast('🔫', 'Pistola: sin blanco al frente (45 u)'); return; }
+  const kill = Math.random() < clamp(0.7 - bd / 80 - c.gait * 0.1, 0.12, 0.7); srKill(S, V, c, best[0], best[1], {head: Math.random() < 0.2}, {kill, dx: fx, dz: fz}); c.hits++; toast('🔫', kill ? 'Pistola: ¡blanco abatido!' : 'Pistola: herido');
+}
+function blk0(V) { const b = soldBlock(V); return b && b.side; }
 function spFall(c, tU, msg) { c.hp -= 0.6; c.v = 0; c.gait = 0; c.stumble = tU; c.cd = 1.5; toast('🐴', msg); if (c.hp <= 0) { c.dead = true; c.deadAt = performance.now(); } }
 // ---------------- artillería ----------------
 function spArtStep(S, V, blk, c, rdt, tU, era) {
@@ -110,7 +120,7 @@ function spBlast(S, V, c, x, z, o) {
   V.blocks.forEach(b => { if (b.type === 'art' && b.side === side) return; let n = 0; b.figs.forEach(f => { if (!f.alive || f.dying > 0) return; const p = inZone(f.x, f.y); if (p && Math.random() < p) { bvKill(V, b, f); n++; } });
     if (n && b.d && typeof b.d.s === 'number') { const tot = Math.max(8, b.figs.length); b.d.s = Math.max(0.02, b.d.s - n / tot * b.d.s * 0.9); b.d.o = Math.max(0, b.d.o - DIVS[b.d.t].org * 0.015 * n); if (b.mm !== undefined) b.mm = Math.max(0, b.mm - 0.01 * n); if (b.side !== side) c.kills += n; nb += n; } });
   SR2.all.forEach((p, key) => { if (V.kmap && V.kmap[key]) return; const pr = inZone(p.x, p.z); if (pr && Math.random() < pr) { srKillNPC(S, V, key, p, x, z, Math.random() < 0.8, p.blk && p.blk.tag); if (p.side !== side) c.hits++; } });
-  c.lastBlast = {t: tU, n: nb};
+  c.lastBlast = {t: tU, n: nb}; if (nb && c.sp === 'art' && tU - (c.blT || 0) > 1) { c.blT = tU; toast('💥', 'Impacto: ' + nb + ' baja' + (nb > 1 ? 's' : '') + ' enemiga' + (nb > 1 ? 's' : '')); }
 }
 function spShotStep(S, V, dt) {
   const keep = [];

@@ -214,3 +214,7 @@ Cuando una baja del bloque eliminaba de la lista la figura del hueco del jugador
 ## Pulido del puntero libre (tareas 2–3)
 - Ajustes (O): «Giro en los bordes» 30–250 % (`PUL.cfg.edgeRate`). Si el mando mueve el stick derecho, el puntero libre cede 2,5 s (`PTL.padT`). Táctil: sin cambios (el toque actúa como clic de ratón).
 - El aviso de inicio ya no dice «captura el ratón» cuando el puntero es libre. Bayoneta del modelo algo más gruesa/larga.
+
+## Caballería/artillería jugables (tarea 4)
+- Jinete: clic derecho = pistola (cono frontal, 45 u, recarga 3 s, probabilidad baja con la distancia y el aire). Los caballos heridos ya existían (55 % de los impactos).
+- Artillero: aviso «Impacto: N bajas enemigas» tras cada explosión (además del observador de corto/largo).

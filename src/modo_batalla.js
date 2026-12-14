@@ -91,7 +91,7 @@ function bmCreate(cfg) {
   const idA = mk(A, 0), idB = mk(B, 1), attack = cfg.att === 'A' ? 'A' : cfg.att === 'B' ? 'B' : (Math.random() < 0.5 ? 'A' : 'B');
   const bt = {id: G.nextBattleId++, prov, state: provState(prov), A: idA, B: idB, A0: A, B0: B, day: 0, att: attack, hist: [], modo: {cfg, seed}};
   G.battles.push(bt); [...idA, ...idB].forEach(id => { const a = armyById(id); a.battle = bt.id; a.path = []; a.loc = prov; a.arrived = G.date.t; });
-  if (cfg.ter === 'fuerte' && typeof tacAddFort === 'function') { const def = attack === 'A' ? 'B' : 'A'; try { tacAddFort(bt, def, 'fort', def === 'B' ? 1180 : 330, 210, 0); } catch (e) { } }
+  if (cfg.ter === 'fuerte' && typeof tacAddFort === 'function') { const def = attack === 'A' ? 'B' : 'A'; try { tacAddFort(bt, def, 'fort', def === 'B' ? 1400 : 520, 210, 0); } catch (e) { } }
   bt.strA = bmPlan(bt, 'A', cfg).k; bt.strB = bmPlan(bt, 'B', cfg).k; bt.plan = {A: bmPlan(bt, 'A', cfg), B: bmPlan(bt, 'B', cfg)};
   return {ok: true, b: bt};
 }

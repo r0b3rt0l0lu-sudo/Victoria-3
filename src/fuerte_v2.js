@@ -201,12 +201,13 @@ const _tacAssaultStepFV = tacAssaultStep;
 tacAssaultStep = function (V, b, all, step) {
   _tacAssaultStepFV(V, b, all, step);
   (b.forts || []).forEach(f => { if (f.kind !== 'fort' || f.hp <= 0) return;
-    if (!f._assault) { f._sapT = 0; if (f._fuse && !f._fuse.arm) f._fuse = null; return; }
+    if (!f._assault) { f._sapT = 0; f._barT = 0; if (!f._barMan) f._bar = 0; if (f._fuse && !f._fuse.arm) f._fuse = null; return; }
+    if (!f._bar && (f._barT = (f._barT || 0) + step) > 4) { f._bar = 1; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '🚪 La guarnición atranca la puerta con vigas y barriles: los zapadores tardarán más.'}); }       // puerta atrancada: la IA lo hace sola a los 4 s de asalto
     if (typeof MS !== 'undefined' && MS.on && MS.f === f) return;
     f._sapT = (f._sapT || 0) + step; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
-    if (!f._fuse && f._sapT > 22 && (f._gaps || []).length < 2) { f._fuse = {t: 0, x: gx, z: gz}; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '💣 Los zapadores del atacante colocan una carga en la puerta del fuerte.'}); try { bvBanner(V, '💣 ¡Los zapadores colocan una carga en la puerta!', f.side === 'A' ? 'B' : 'A', ''); } catch (e) { } }
+    if (!f._fuse && f._sapT > (f._bar ? 34 : 22) && (f._gaps || []).length < 2) { f._fuse = {t: 0, x: gx, z: gz}; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '💣 Los zapadores del atacante colocan una carga en la puerta del fuerte.'}); try { bvBanner(V, '💣 ¡Los zapadores colocan una carga en la puerta!', f.side === 'A' ? 'B' : 'A', ''); } catch (e) { } }
     if (f._fuse) { f._fuse.t += step; const S = B3.S; if (S && S.bid === b.id) { if (Math.random() < step * 3) fxFlash(f._fuse.x, b3H(S.tf, f._fuse.x, f._fuse.z) + 1.2, f._fuse.z, 0.05); }
-      if (f._fuse.t > 6) { f._fuse = null; f._sapT = -25; if (S && S.bid === b.id && S.fortObs && S.fortObs.length) fvBlow(S, V, f, gx, gz, f.side === 'A' ? 'B' : 'A'); else { f.hp = Math.max(1, f.hp - f.hpMax * 0.14); f._gone = f._gone || []; } b3SigTouch(b); } } });
+      if (f._fuse.t > (f._bar ? 9 : 6)) { f._fuse = null; f._sapT = -25; if (S && S.bid === b.id && S.fortObs && S.fortObs.length) fvBlow(S, V, f, gx, gz, f.side === 'A' ? 'B' : 'A'); else { f.hp = Math.max(1, f.hp - f.hpMax * 0.14); f._gone = f._gone || []; } b3SigTouch(b); } } });
 };
 // ---- guarnición: puestos, ruta por las escaleras, cobertura y contraataque ----
 const FVG = {t: 0};
@@ -286,3 +287,13 @@ tacLayoutFort = function (b, f) {
   _tacLayoutFV(b, f); if (f.kind !== 'fort' || !FV.on) return; const gs = tacGarrisonOf(b, f), dir = f.side === 'A' ? 1 : -1, P = [[12, -24], [12, 24], [36, 0], [36, -26], [36, 26], [-2, -28], [-2, 28]];
   gs.forEach((d, i) => { const q = P[i % P.length]; d.cust = {abs: true, x: f.x + dir * q[0], y: f.y + q[1], fort: f.id}; });
 };
+
+// jugador defensor: L junto a la puerta (< 10 u) la atranca o la desatranca (el atacante IA tarda +50 % en volarla)
+window.addEventListener('keydown', e => {
+  try {
+    if ((e.key || '').toLowerCase() !== 'l' || !SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || SOLD.ctrl.sp || !B3.S) return; const c = SOLD.ctrl, me = soldBlock(R.bviz); if (!me) return;
+    const f = (B3.S.tf.fz || []).find(q => q._fv && q.hp > 0 && q.side === me.side); if (!f) return; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
+    if (Math.hypot(c.x - gx, c.z - gz) > 10) { toast('🚪', 'Acércate a la puerta (menos de 10 u) para atrancarla con L.'); return; }
+    f._bar = f._bar ? 0 : 1; f._barMan = f._bar; toast('🚪', f._bar ? 'Puerta atrancada: los zapadores enemigos tardarán más en volarla.' : 'Puerta desatrancada.');
+  } catch (er) { }
+}, true);

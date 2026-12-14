@@ -221,3 +221,8 @@ Cuando una baja del bloque eliminaba de la lista la figura del hueco del jugador
 
 ## Sonido del daño (tarea 5) — `sonido_dano.js`
 Quejido distinto por zona (cabeza/torso/brazo/pierna), pitido de aturdimiento (herida en la cabeza o explosión a < 14 u, con el mundo amortiguado ~2 s), sonido de muerte por causa (bala/bayoneta/sable/metralla/sangrado) y `SFX.shot` para la pistola. Sintetizado, sin ficheros. Probado que no lanza errores; no se ha escuchado.
+
+## Puerta atrancable (tarea 6)
+- IA: a los 4 s de asalto la guarnición atranca la puerta (`f._bar`): los zapadores esperan 34 s en lugar de 22 y la mecha dura 9 s en lugar de 6.
+- Jugador defensor: **L** a < 10 u de la puerta la atranca/desatranca (se mantiene aunque no haya asalto). Sin modelo 3D propio de las vigas (solo aviso y efecto).
+- Las escalas y el petardo de la IA ya existían (`asalto_fuertes.js`, `fuerte_v2.js`); no se añadió un asalto individual de soldados IA con escalas.

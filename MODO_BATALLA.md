@@ -218,3 +218,6 @@ Cuando una baja del bloque eliminaba de la lista la figura del hueco del jugador
 ## Caballería/artillería jugables (tarea 4)
 - Jinete: clic derecho = pistola (cono frontal, 45 u, recarga 3 s, probabilidad baja con la distancia y el aire). Los caballos heridos ya existían (55 % de los impactos).
 - Artillero: aviso «Impacto: N bajas enemigas» tras cada explosión (además del observador de corto/largo).
+
+## Sonido del daño (tarea 5) — `sonido_dano.js`
+Quejido distinto por zona (cabeza/torso/brazo/pierna), pitido de aturdimiento (herida en la cabeza o explosión a < 14 u, con el mundo amortiguado ~2 s), sonido de muerte por causa (bala/bayoneta/sable/metralla/sangrado) y `SFX.shot` para la pistola. Sintetizado, sin ficheros. Probado que no lanza errores; no se ha escuchado.

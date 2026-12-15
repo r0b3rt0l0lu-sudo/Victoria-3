@@ -1,0 +1,20 @@
+/* ===== ACABADO «HECHO A MANO» =====
+   Quita lo que delata el diseño automático: brillos y resplandores uniformes, píldoras, emojis a todo color, degradados de botón planos. */
+.eg{filter:grayscale(1) sepia(1) saturate(1.9) hue-rotate(-12deg) brightness(.9) contrast(1.08);font-style:normal}
+button.primary,.btnrow button.primary{background:linear-gradient(#7a2830,#5a1a22);color:var(--pergamino-100);border:1px solid var(--laton-500);border-radius:2px;box-shadow:inset 0 0 0 2px #1d1413,inset 0 0 0 3px rgba(192,160,90,.55),0 2px 0 #0d0807;text-shadow:0 1px 0 rgba(0,0,0,.6);letter-spacing:.14em}
+button.primary:not(:disabled):hover{background:linear-gradient(#8a3038,#651f27);filter:none}
+button.primary:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px #1d1413,inset 0 0 0 3px rgba(192,160,90,.55)}
+button.primary small{color:var(--laton-300);letter-spacing:.06em;opacity:.9}
+.st-card:hover,.st-card.on{box-shadow:none;transform:none}
+.st-card.on{background:linear-gradient(90deg,rgba(122,40,48,.55),rgba(43,29,26,.9));border-left:3px solid var(--laton-500)}
+.st-card,.st-card2,.window,.card{border-radius:2px}
+.st-card2{box-shadow:0 10px 30px rgba(0,0,0,.55);border-color:rgba(192,160,90,.4)}
+.st-list .st-card{animation:none}
+.st-head h1,.st-head .st-name,.st-card2 h2{text-shadow:none}
+button,.chip,.pill,.tag{border-radius:2px}
+button:not(.primary):not(.mbtn):not(.sndbtn):not(.rbtn){text-transform:none}
+.st-cta .primary.big,.st-card2 .st-cta button.primary{background:linear-gradient(#7a2830,#5a1a22)!important;color:var(--pergamino-100)!important;border:1px solid var(--laton-500)!important;box-shadow:inset 0 0 0 2px #1d1413,inset 0 0 0 3px rgba(192,160,90,.55),0 2px 0 #0d0807!important;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.st-cta .primary.big small{color:var(--laton-300)}
+.st-cta .cont,.st-cta button:not(.primary){border-radius:2px}
+.st-list .st-card,.st-card2,.st-cta{border-radius:2px}
+.st-list button.chip,.st-filters button,.st-flt button{border-radius:2px}

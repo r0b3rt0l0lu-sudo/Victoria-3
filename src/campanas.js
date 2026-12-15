@@ -11,13 +11,13 @@ function ovShow(html, cls) {
 }
 function ovHide() { const e = document.getElementById(OV_ID); if (e) { e.className = ''; e.innerHTML = ''; } }
 (function () {
-  const st = document.createElement('style'); st.textContent = `#ov3{display:none;position:fixed;inset:0;z-index:9500;background:rgba(6,10,16,.72);align-items:center;justify-content:center;padding:16px;overflow:auto}
-#ov3.on{display:flex}#ov3.opaque{background:#0a0e14}#ov3 .ovbox{max-width:640px;width:100%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1e2833,#141b23);border:1px solid var(--gold,#c9a45c);border-radius:14px;padding:18px 20px;color:#e8e2d0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  const st = document.createElement('style'); st.textContent = `#ov3{display:none;position:fixed;inset:0;z-index:9500;background:rgba(14,8,9,.72);align-items:center;justify-content:center;padding:16px;overflow:auto}
+#ov3.on{display:flex}#ov3.opaque{background:#130b0c}#ov3 .ovbox{max-width:640px;width:100%;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#312023,#211617);border:1px solid var(--gold,#c9a45c);border-radius:14px;padding:18px 20px;color:#e8e2d0;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 #ov3 h2{margin:0 0 6px;font-size:1.25em}#ov3 h3{margin:12px 0 6px;font-size:1em;color:var(--gold,#c9a45c)}#ov3 p{margin:6px 0;line-height:1.45}
 #ov3 .cmp{border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;margin:8px 0;background:rgba(255,255,255,.04)}#ov3 .cmp b{font-size:1.02em}
 #ov3 .cmp ul{margin:6px 0 0;padding-left:18px}#ov3 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #ov3 button{padding:8px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font:inherit}
-#ov3 button.pri{background:#9a7b2f;border-color:#d8b95e;font-weight:600}#ov3 .ok{color:#8fd48f}#ov3 .no{color:#d98c8c}#ov3 small{opacity:.75}#ov3 select{padding:6px;border-radius:6px;background:#10161d;color:#fff;border:1px solid #556}`;
+#ov3 button.pri{background:#9a7b2f;border-color:#d8b95e;font-weight:600}#ov3 .ok{color:#8fd48f}#ov3 .no{color:#d98c8c}#ov3 small{opacity:.75}#ov3 select{padding:6px;border-radius:6px;background:#1b1213;color:#fff;border:1px solid #556}`;
   document.head.appendChild(st);
 })();
 const campStart = c => ({st: c.states.length, gdp: c.stats.gdp || 1, pop: c.stats.pop || 1, pres: c.prestige || 1, rank: c.rank || 99, sol: c.stats.sol || 1, y: G.date.y, m: G.date.m});

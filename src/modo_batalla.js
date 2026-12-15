@@ -145,18 +145,18 @@ function bmResult(b, winner) {
 /* ---------- interfaz ---------- */
 (function () {
   const st = document.createElement('style');
-  st.textContent = `.bm-ov{position:fixed;inset:0;z-index:9000;background:rgba(6,10,16,.88);display:flex;align-items:center;justify-content:center;padding:16px}
-.bm-box{width:min(1040px,100%);max-height:94vh;overflow:auto;background:var(--sup-1,#111c28);border:1px solid var(--filete,#8a6c2c);box-shadow:var(--sombra-3);padding:22px 26px;color:var(--tx-1,#efe3c6)}
+  st.textContent = `.bm-ov{position:fixed;inset:0;z-index:9000;background:rgba(14,8,9,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.bm-box{width:min(1040px,100%);max-height:94vh;overflow:auto;background:var(--sup-1,#251417);border:1px solid var(--filete,#8a6c2c);box-shadow:var(--sombra-3);padding:22px 26px;color:var(--tx-1,#efe3c6)}
 .bm-box h2{font-family:var(--f-tit,serif);letter-spacing:.14em;text-transform:uppercase;color:var(--tx-tit,#e0c27a);margin:0 0 4px;font-size:22px}.bm-sub{color:var(--tx-2,#cdbd96);margin:4px 0 12px}
 .bm-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}@media(max-width:800px){.bm-cols{grid-template-columns:1fr}}
 .bm-f{display:flex;flex-direction:column;gap:5px}.bm-f>small{letter-spacing:.1em;text-transform:uppercase;color:var(--tx-3,#9a9078);font-size:11px}
-.bm-f select{background:var(--sup-0,#0b121a);color:var(--tx-1);border:1px solid var(--filete-suave,#555);padding:7px 8px;font-size:14px}
+.bm-f select{background:var(--sup-0,#180d0f);color:var(--tx-1);border:1px solid var(--filete-suave,#555);padding:7px 8px;font-size:14px}
 .bm-box .seg{flex-wrap:wrap}.bm-box .seg button{flex:1 1 auto}
-.bm-filt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bm-filt button{padding:4px 10px;font-size:12px}.bm-filt button.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#223850)}.bm-meta{display:block;color:#9fb0c0;font-size:11px;margin:1px 0 3px}.bm-esc{max-height:34vh;overflow:auto;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 14px}
-.bm-card{border:1px solid var(--filete-suave,#555);background:var(--sup-2,#18283a);padding:9px 10px;cursor:pointer;text-align:left}.bm-card:hover{border-color:var(--laton-500,#b8903e)}.bm-card.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#223850)}
+.bm-filt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bm-filt button{padding:4px 10px;font-size:12px}.bm-filt button.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#49292d)}.bm-meta{display:block;color:#9fb0c0;font-size:11px;margin:1px 0 3px}.bm-esc{max-height:34vh;overflow:auto;padding-right:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0 14px}
+.bm-card{border:1px solid var(--filete-suave,#555);background:var(--sup-2,#351d20);padding:9px 10px;cursor:pointer;text-align:left}.bm-card:hover{border-color:var(--laton-500,#b8903e)}.bm-card.on{border-color:var(--laton-300,#e0c27a);background:var(--sup-3,#49292d)}
 .bm-card b{display:block;font-family:var(--f-cap,serif);color:var(--tx-tit,#e0c27a)}.bm-card span{font-size:12px;color:var(--tx-2)}
 .bm-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.bm-btns button{padding:10px 16px}
-.bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.bm-grid div{background:var(--sup-2,#18283a);padding:10px}.bm-grid small{display:block;color:var(--tx-3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.bm-grid b{font-size:18px}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.bm-grid div{background:var(--sup-2,#351d20);padding:10px}.bm-grid small{display:block;color:var(--tx-3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.bm-grid b{font-size:18px}
 .bm-intel{background:rgba(0,0,0,.25);border-left:3px solid var(--laton-500,#b8903e);padding:8px 12px;margin:8px 0;font-size:13px;color:var(--tx-2)}
 .bmode #hud{display:none!important}`;
   document.head.appendChild(st);

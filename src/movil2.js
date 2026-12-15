@@ -21,7 +21,7 @@
   body.phone .tt-leg{display:none}
   body.phone .tt-wrap{height:calc(var(--vh,1vh)*100 - 270px)!important}
   body.phone #sealabels div{font-size:11px!important}
-  body.phone .ordbtn{position:fixed;right:10px;bottom:calc(122px + 38vh + 8px);z-index:35;min-width:52px;min-height:52px;border-radius:26px;border:2px solid var(--laton-500,#b8903e);background:rgba(24,40,58,.96);color:#fff;font:700 13px sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+  body.phone .ordbtn{position:fixed;right:10px;bottom:calc(122px + 38vh + 8px);z-index:35;min-width:52px;min-height:52px;border-radius:26px;border:2px solid var(--laton-500,#b8903e);background:rgba(53,29,32,.96);color:#fff;font:700 13px sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.5)}
   body.phone .ordbtn.on{background:#7d1f24;box-shadow:0 0 0 3px rgba(255,226,122,.6)}
   `;
   document.head.appendChild(st);

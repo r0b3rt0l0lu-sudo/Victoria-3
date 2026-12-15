@@ -60,7 +60,7 @@ deleteSlot = function (n) { storeDel(slotKey(n)); lsDel(slotMetaKey(n)); };
 // --- aviso visual y programación del autoguardado
 const AUTO = {busy: false, last: Date.now(), n: 0};
 function autoInd(ok) {
-  let e = document.getElementById('autosave-ind'); if (!e) { e = document.createElement('div'); e.id = 'autosave-ind'; e.style.cssText = 'position:fixed;left:12px;bottom:70px;z-index:9000;padding:4px 10px;border-radius:14px;background:rgba(20,26,32,.85);color:#e8e2d0;font:12px sans-serif;border:1px solid rgba(255,255,255,.2);opacity:0;transition:opacity .4s;pointer-events:none'; document.body.appendChild(e); }
+  let e = document.getElementById('autosave-ind'); if (!e) { e = document.createElement('div'); e.id = 'autosave-ind'; e.style.cssText = 'position:fixed;left:12px;bottom:70px;z-index:9000;padding:4px 10px;border-radius:14px;background:rgba(31,21,22,.85);color:#e8e2d0;font:12px sans-serif;border:1px solid rgba(255,255,255,.2);opacity:0;transition:opacity .4s;pointer-events:none'; document.body.appendChild(e); }
   e.textContent = ok ? '💾 Autoguardado' : '⚠️ Autoguardado fallido'; e.style.opacity = '1'; clearTimeout(e._t); e._t = setTimeout(() => { e.style.opacity = '0'; }, ok ? 1600 : 5000);
 }
 async function autoSave(why) {

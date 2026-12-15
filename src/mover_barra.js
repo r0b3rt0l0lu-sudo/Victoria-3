@@ -8,7 +8,7 @@ selectArmy = function (id, add) {
   if (a && ownsArmy(a) && !add) { UI.moveMode = true; document.body.classList.add('movemode'); if (!MB.tip) { MB.tip = true; toast('🎯', 'Ejército seleccionado: haz clic en una provincia del mapa para moverlo (Mayús: añadir parada · Esc: soltar).'); } }
 };
 const MB = {tip: false, key: '', t: 0, el: null};
-function mbEl() { if (MB.el) return MB.el; const d = document.createElement('div'); d.id = 'movehint'; d.style.cssText = 'position:fixed;z-index:60;pointer-events:none;display:none;padding:4px 9px;border-radius:5px;font:600 13px sans-serif;background:rgba(14,19,24,.92);border:1px solid #c9a657;color:#f2e6bf;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.6)'; document.body.appendChild(d); return (MB.el = d); }
+function mbEl() { if (MB.el) return MB.el; const d = document.createElement('div'); d.id = 'movehint'; d.style.cssText = 'position:fixed;z-index:60;pointer-events:none;display:none;padding:4px 9px;border-radius:5px;font:600 13px sans-serif;background:rgba(23,15,16,.92);border:1px solid #c9a657;color:#f2e6bf;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.6)'; document.body.appendChild(d); return (MB.el = d); }
 const _onMapHoverMB = window.onMapHover;
 window.onMapHover = function (id, e) {
   if (_onMapHoverMB) _onMapHoverMB(id, e);

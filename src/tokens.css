@@ -6,12 +6,12 @@
    ===================================================================== */
 :root{
   /* --- paleta base (obligatoria; ±8 % de luminosidad) --- */
-  --tinta-900:#0b121a; --pizarra-800:#111c28; --pizarra-700:#18283a; --pizarra-600:#223850;
-  --roble-700:#3a2a1c; --roble-500:#5c4129; --laton-500:#b8903e; --laton-300:#e0c27a;
-  --pergamino-100:#efe3c6; --pergamino-300:#cdbd96; --carmin-600:#a8342f; --bosque-600:#3f7a4a;
+  --tinta-900:#120d0c; --pizarra-800:#1d1413; --pizarra-700:#2b1d1a; --pizarra-600:#3e2b27;
+  --roble-700:#3a2a1c; --roble-500:#5c4129; --laton-500:#c0a05a; --laton-300:#e6d29c;
+  --pergamino-100:#f0e7d2; --pergamino-300:#cdbd96; --carmin-600:#9c2f33; --bosque-600:#3f7a4a;
   --acero-500:#4f86b0; --ambar-500:#d98a2b; --violeta-500:#7a5a9a; --lacre-700:#7d1f24;
   /* --- derivados --- */
-  --laton-700:#7e6128; --laton-100:#f3e3b4; --roble-900:#22180f; --pizarra-500:#2e4862;
+  --laton-700:#7e6128; --laton-100:#f3e3b4; --roble-900:#22180f; --pizarra-500:#5b353b;
   --carmin-400:#e3746c; --bosque-400:#6fae74; --acero-300:#86b4d6; --ambar-300:#f0b462; --violeta-300:#a98cc6;
 
   /* --- papeles (superficies) --- */
@@ -19,8 +19,8 @@
   --sup-1:var(--pizarra-800);        /* fondo de ventana */
   --sup-2:var(--pizarra-700);        /* tarjetas, paneles */
   --sup-3:var(--pizarra-600);        /* elevada, hover */
-  --sup-hud:rgba(14,23,33,.92);      /* paneles sobre el mapa */
-  --sup-tip:rgba(10,16,23,.97);
+  --sup-hud:rgba(30,17,19,.92);      /* paneles sobre el mapa */
+  --sup-tip:rgba(21,12,13,.97);
   --marco:var(--roble-700); --marco-2:var(--roble-500);
   --filete:rgba(184,144,62,.55); --filete-suave:rgba(184,144,62,.22); --linea:rgba(205,189,150,.12);
 
@@ -76,7 +76,7 @@
   --sup-0:#5a4a33; --sup-1:#e9dcbc; --sup-2:#f1e6c9; --sup-3:#f8efd8; --sup-hud:rgba(236,224,194,.95); --sup-tip:rgba(244,234,208,.98);
   --marco:#6b4c2c; --marco-2:#8a6a42; --filete:rgba(122,90,40,.6); --filete-suave:rgba(122,90,40,.28); --linea:rgba(90,66,30,.16);
   --tx-1:#2a1f12; --tx-2:#5a4a33; --tx-3:#62523a; --tx-tit:#5e3d14; --tx-inv:#f4ead0;
-  --bueno:#2f6a3a; --malo:#9a2a25; --aviso:#874c08; --info:#2e5f86; --diplo:#5e3e80; --neutro:#5a4a33;
+  --bueno:#2f6a3a; --malo:#9a2a25; --aviso:#874c08; --info:#753f47; --diplo:#5e3e80; --neutro:#5a4a33;
   --luz-filo:inset 1px 1px 0 rgba(255,255,255,.55), inset -1px -1px 0 rgba(90,60,20,.25);
   --sombra-1:0 1px 0 rgba(60,40,10,.25), 1px 2px 3px rgba(60,40,10,.2); --sombra-2:1px 2px 0 rgba(60,40,10,.25), 3px 6px 14px rgba(60,40,10,.3);
 }

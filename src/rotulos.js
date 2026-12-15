@@ -184,13 +184,13 @@ function ensureGfxButton() {
   q.after(b);
   if (!document.getElementById('gfx-css')) { const st = document.createElement('style'); st.id = 'gfx-css'; st.textContent = GFX_CSS; document.head.appendChild(st); }
 }
-const GFX_CSS = `#gfxpanel{position:fixed;right:64px;bottom:206px;width:250px;padding:10px 12px 8px;background:rgba(18,24,30,.96);border:1px solid var(--goldd);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.7);z-index:60;color:var(--text);font-size:13px}
+const GFX_CSS = `#gfxpanel{position:fixed;right:64px;bottom:206px;width:250px;padding:10px 12px 8px;background:rgba(29,19,21,.96);border:1px solid var(--goldd);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.7);z-index:60;color:var(--text);font-size:13px}
 #gfxpanel .gfx-h{font-family:var(--head);color:var(--gold2);font-size:14px;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 #gfxpanel .gfx-h button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px}
 #gfxpanel .gfx-row{display:flex;flex-direction:column;gap:4px;margin:8px 0}#gfxpanel .gfx-row b{color:var(--gold2);font-weight:700}
 #gfxpanel input[type=range]{width:100%;accent-color:#c9a657}
 #gfxpanel .gfx-tog{flex-direction:row;align-items:center;gap:8px;cursor:pointer}#gfxpanel .gfx-tog input{accent-color:#c9a657;width:16px;height:16px}
-#gfxpanel .gfx-seg{display:flex;gap:4px}#gfxpanel .gfx-seg button{flex:1;padding:4px 0;border:1px solid var(--goldd);border-radius:5px;background:#1d262d;color:var(--text);cursor:pointer;text-transform:capitalize}
+#gfxpanel .gfx-seg{display:flex;gap:4px}#gfxpanel .gfx-seg button{flex:1;padding:4px 0;border:1px solid var(--goldd);border-radius:5px;background:#2c1e20;color:var(--text);cursor:pointer;text-transform:capitalize}
 #gfxpanel .gfx-seg button.on{background:linear-gradient(#8a6f2f,#5b4818);color:#fff6d6;border-color:var(--gold2)}
 #gfxpanel .gfx-note{margin:8px 0 2px;color:var(--dim);font-size:11.5px;line-height:1.4}
 .atoken em{font-style:normal;font-size:10.5px;color:#e8d9a8;margin-left:1px}

@@ -113,20 +113,20 @@ if (PERF.show) setTimeout(perfBoxUpdate, 500);
 // acceso desde el panel ☀ (gráficos del mapa)
 if (typeof gfxPanelHtml === 'function') { const _gh = gfxPanelHtml; gfxPanelHtml = function () { return _gh().replace(/(<p class="gfx-note">)/, '<button class="gfx-perf" data-act="perfpanel">📊 Rendimiento y contador…</button>$1'); }; }
 const _perfCss = document.createElement('style'); _perfCss.textContent = `
-#perfpanel{position:fixed;right:64px;bottom:196px;width:300px;max-height:calc(100vh - 290px);min-height:220px;overflow-y:auto;z-index:121;padding:10px 12px 10px;border-radius:10px;border:1px solid rgba(201,166,87,.5);background:rgba(12,17,23,.96);box-shadow:0 8px 30px rgba(0,0,0,.55);color:var(--text);font-size:12.5px}
+#perfpanel{position:fixed;right:64px;bottom:196px;width:300px;max-height:calc(100vh - 290px);min-height:220px;overflow-y:auto;z-index:121;padding:10px 12px 10px;border-radius:10px;border:1px solid rgba(201,166,87,.5);background:rgba(22,13,15,.96);box-shadow:0 8px 30px rgba(0,0,0,.55);color:var(--text);font-size:12.5px}
 #perfpanel .pf-h{font-family:var(--head);color:var(--gold2);font-size:14px;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 #perfpanel .pf-h button{background:none;border:0;color:var(--dim);cursor:pointer;font-size:14px}
 #perfpanel .pf-row{display:flex;flex-direction:column;gap:4px;margin:8px 0}#perfpanel .pf-row b{color:var(--gold2);font-weight:600}
-#perfpanel .pf-seg{display:flex;gap:4px}#perfpanel .pf-seg button{flex:1;padding:4px 0;border:1px solid var(--goldd);border-radius:6px;background:rgba(30,38,48,.9);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+#perfpanel .pf-seg{display:flex;gap:4px}#perfpanel .pf-seg button{flex:1;padding:4px 0;border:1px solid var(--goldd);border-radius:6px;background:rgba(46,32,34,.9);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 #perfpanel .pf-seg button.on{background:linear-gradient(#8a6f2f,#5b4818);color:#fff6d6;border-color:var(--gold2)}
 #perfpanel input[type=range]{width:100%;accent-color:#c9a657}#perfpanel .pf-tog{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}#perfpanel .pf-tog input{accent-color:#c9a657}
 #perfpanel .pf-stats{margin:8px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
 #perfpanel .pf-kv{display:flex;justify-content:space-between;gap:8px;padding:1.5px 0}#perfpanel .pf-kv span{color:var(--dim)}#perfpanel .pf-kv b{font-weight:600;text-align:right}
 #perfpanel .ok{color:#8fd48f}#perfpanel .mid{color:#e6c35c}#perfpanel .bad{color:#ef7f6f}
-#perfpanel .pf-btns{display:flex;gap:6px}#perfpanel .pf-btns button,.gfx-perf{flex:1;padding:6px 8px;border-radius:7px;border:1px solid rgba(201,166,87,.45);background:rgba(30,38,48,.9);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
+#perfpanel .pf-btns{display:flex;gap:6px}#perfpanel .pf-btns button,.gfx-perf{flex:1;padding:6px 8px;border-radius:7px;border:1px solid rgba(201,166,87,.45);background:rgba(46,32,34,.9);color:var(--text);font:inherit;font-size:12px;cursor:pointer}
 #perfpanel .pf-btns button:hover,.gfx-perf:hover{border-color:var(--gold2)}.gfx-perf{width:100%;margin:6px 0 2px}
 #perfpanel .pf-note{margin:8px 0 0;color:var(--dim);font-size:11.5px;line-height:1.4}
-#perfbox{position:fixed;left:8px;bottom:74px;z-index:119;padding:2px 8px;border-radius:6px;background:rgba(8,12,16,.78);border:1px solid rgba(255,255,255,.15);font:600 11.5px/1.5 ui-monospace,Consolas,monospace;pointer-events:none;white-space:nowrap}
+#perfbox{position:fixed;left:8px;bottom:74px;z-index:119;padding:2px 8px;border-radius:6px;background:rgba(15,9,10,.78);border:1px solid rgba(255,255,255,.15);font:600 11.5px/1.5 ui-monospace,Consolas,monospace;pointer-events:none;white-space:nowrap}
 #perfbox.ok{color:#8fd48f}#perfbox.mid{color:#e6c35c}#perfbox.bad{color:#ef7f6f}
 @media (max-width:1280px){#perfpanel{max-height:calc(100vh - 330px)}}
 @media (max-width:640px){#perfpanel{right:8px;left:8px;width:auto;bottom:8px;max-height:calc(100vh - 140px)}}`;

@@ -52,7 +52,7 @@ if (typeof gfxPanelHtml === 'function') {
 }
 const _uiCss = document.createElement('style'); _uiCss.textContent = `
 .hid{display:none!important}
-#topright{position:fixed}#topmenu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:230px;padding:6px;background:linear-gradient(180deg,rgba(40,50,60,.98),rgba(20,26,32,.98));border:1px solid var(--gold);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:60;flex-direction:column;gap:2px}
+#topright{position:fixed}#topmenu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:230px;padding:6px;background:linear-gradient(180deg,rgba(58,42,44,.98),rgba(31,21,22,.98));border:1px solid var(--gold);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:60;flex-direction:column;gap:2px}
 #topmenu.open{display:flex}
 #topmenu .tm-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:14px;text-align:left;cursor:pointer;box-shadow:none;height:auto}
 #topmenu .tm-row:hover{background:rgba(201,166,87,.16)}#topmenu .tm-row .tmi{width:24px;text-align:center;font-size:17px}#topmenu .tm-row small{color:var(--dim)}

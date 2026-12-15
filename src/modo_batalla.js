@@ -161,7 +161,7 @@ function bmResult(b, winner) {
 .bmode #hud{display:none!important}`;
   document.head.appendChild(st);
 })();
-function bmCfgDefault() { const s = UI.startTag || G.player || G.tags[0], list = G.tags.filter(t => G.C[t].states.length).sort((a, b) => G.C[a].rank - G.C[b].rank), o = list.find(t => t !== s) || list[1]; return {A: s, B: o, y: G.date.y, size: 'med', ter: 'campo', att: 'azar', tr: 0.5, real: false, seed: 0, nom: 'Batalla personalizada', esc: ''}; }
+function bmCfgDefault() { const s = UI.startTag || G.player || G.tags[0], list = G.tags.filter(t => G.C[t].states.length).sort((a, b) => G.C[a].rank - G.C[b].rank), o = list.find(t => t !== s) || list[1]; return {A: s, B: o, y: G.date.y, size: 'med', ter: 'campo', att: 'azar', tr: 0.5, dif: 1, real: false, seed: 0, nom: 'Batalla personalizada', esc: ''}; }
 function bmOpen() {
   BM.cfg = BM.cfg || bmCfgDefault(); let ov = document.getElementById('bmov'); if (!ov) { ov = document.createElement('div'); ov.id = 'bmov'; ov.className = 'bm-ov'; document.body.appendChild(ov); } bmRender();
 }
@@ -178,6 +178,7 @@ function bmRender() {
     <div class="bm-f"><small>Tamaño</small>${seg('size', Object.keys(BM.sizes).map(k => [k, BM.sizes[k].nom]), c.size)}</div>
     <div class="bm-f"><small>Terreno</small>${seg('ter', Object.keys(BM.terrenos).map(k => [k, BM.terrenos[k].nom]), c.ter)}</div>
     <div class="bm-f"><small>Quién ataca</small>${seg('att', [['A', 'Yo'], ['B', 'El enemigo'], ['azar', 'Al azar']], c.att)}</div>
+    <div class="bm-f"><small>Dificultad</small>${seg('dif', [[0, 'Fácil'], [1, 'Normal'], [2, 'Difícil']], c.dif === undefined ? 1 : c.dif)}</div>
     <div class="bm-f"><small>Instrucción de las tropas</small>${seg('tr', [[0.25, 'Reclutas'], [0.5, 'Regulares'], [0.75, 'Veteranos'], [0.95, 'Élite']], c.tr)}</div>
    </div>
    <div class="bm-intel" id="bm-intel">${bmIntelHtml()}</div>

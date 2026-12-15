@@ -249,3 +249,9 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 - **Caballo del jugador:** usa los aires reales: `cab_paso/trote/galope`, `cab_galope_carga` (enemigo a < 38 u de frente), `cab_giro_izq/der` al girar al galope, `cab_retroceso` (parado y S: recula a 1,6 u/s) y los clips de lanza si el jinete la lleva. Ataque: `cab_sable_ataque` o `cab_lanza_ataque`.
 - **Cañón empujado (Mayús+WASD):** se dibuja enganchado con las ruedas rodando (`art_rodar_paso`) y el tiro de caballos al paso, sin repetir la maniobra de enganche de 8 s. Las ruedas giran a velocidad fija del clip, no ligadas a los ~1 u/s reales.
 - Corregido un fallo propio (`want` constante) que desactivaba el visor 3D al retroceder.
+
+## Equilibrio, dificultad y clima
+- `equilibrio_ia.js`: freno suave a las bajas del bando que va muy por delante (a partir de 1,25:1 en hombres, hasta un 50 % de bajas anuladas), para que el ganador no salga casi ileso. Medido en Königgrätz (semillas 5 y 9) y Solferino: la razón de bajas ganador/perdedor bajó de ~12:1 a ~2–6:1.
+- Dificultad (constructor): Fácil = tus soldados caen un 25 % menos; Normal; Difícil = los enemigos aguantan un 25 % más.
+- Lluvia/nieve: más encasquillamientos (sílex +25 %, pistón +8 %). Caballería: el doble de lenta entre árboles y barro.
+- La rueda de órdenes del pelotón (tecla V, 1–8) ya existía.

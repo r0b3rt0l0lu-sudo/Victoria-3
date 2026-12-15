@@ -211,7 +211,7 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
     const chg = mode === 'charge' && dist > 95 && blk.type === 'inf';
     if (mode === 'advance' || mode === 'fire' || chg) { const ref = V.sideCx && V.sideCx[side] !== undefined ? V.sideCx[side] : blk.corps.cx, lead = (blk.x - ref) * dir, th = chg ? 6 : 10; if (lead > th) spd *= chg ? 0.22 : 0.35; else if (lead < -th) spd *= chg ? 1.4 : 1.35; }
   }       // avance en línea
-  blk.terr = bvTerrAt(V.tf, blk.x, blk.y, side); if (b.forts && typeof tacFortAt === 'function' && tacFortAt(b, blk.x, blk.y)) blk.terr.cover = true; spd *= blk.terr.slow;
+  blk.terr = bvTerrAt(V.tf, blk.x, blk.y, side); if (b.forts && typeof tacFortAt === 'function' && tacFortAt(b, blk.x, blk.y)) blk.terr.cover = true; spd *= blk.type === 'cav' ? blk.terr.slow * blk.terr.slow : blk.terr.slow;   // la caballería sufre el doble entre árboles y barro
   if (blk.terr.water && (blk.sp || 0) > 5 && Math.random() < dt * 14) bvPart(V, {k: 'splash', x: blk.x + rnd(-blk.dep / 2, blk.dep / 2), y: blk.y + rnd(-blk.wid / 2, blk.wid / 2), life: 0.6});
   if (typeof tacWaypoint === 'function') { const wp = tacWaypoint(V.tf, blk, tx, ty); if (wp) { tx = wp[0]; ty = wp[1]; } }
   const wasW = blk.terr && blk.terr.water;

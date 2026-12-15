@@ -10,12 +10,18 @@
    disparan por encima del muro. Un único InstancedMesh por tipo de pieza: 3 llamadas de dibujo por obra. */
 const FZ = {box: null, cyl: null, cone: null, mats: {}};
 function fzMat() { return FZ.m || (FZ.m = new THREE.MeshLambertMaterial({color: 0xffffff})); }
+// piezas a ras de suelo en pendiente: se alargan hacia abajo hasta el terreno más bajo bajo su planta (nada queda flotando)
+function fzSkirt(S, cx, by, cz, sx, sy, sz) {
+  const h = (x, z) => b3H(S.tf, x, z), hc = h(cx, cz); if (by > hc + 0.45 || sx < 0.5 && sz < 0.5) return [by, sy];
+  let mn = hc; for (const [ux, uz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1], [0, 1], [-1, 0], [1, 0]]) mn = Math.min(mn, h(cx + ux * sx / 2, cz + uz * sz / 2));
+  const d = by - mn; return d > 0.12 && d < 8 ? [mn, sy + d] : [by, sy];
+}
 function fzBuild(S, b, f) {
   const boxes = [], cyls = [], cones = [], obs = [], dead = f.hp <= 0, r = clamp(f.hp / f.hpMax, 0, 1), dir = f.side === 'A' ? 1 : -1, W = f.w, H = f.h, X = f.x, Z = f.y, g = (x, z) => b3H(S.tf, x, z);
   f._gaps = [];
   const era = typeof t3Era === 'function' ? t3Era() : 'C', hashf = k => hash2(f.id * 17 + 3, k, 91);
   const C = {stone: 0x9a8c72, stone2: 0x867a62, earth: 0x7a6342, earth2: 0x5f4d32, dirt: 0x8a7752, wood: 0x5a4028, wood2: 0x7a5a38, gab: 0x8a7448, roof: 0x7a3d2a, dark: 0x2f2820, sack: 0x9c8c64, iron: 0x3a3a3c, rubble: 0x4a4034};
-  const box = (cx, by, cz, sx, sy, sz, col) => boxes.push({p: [cx, by + sy / 2, cz], s: [sx, sy, sz], c: col});
+  const box = (cx, by, cz, sx, sy, sz, col) => { [by, sy] = fzSkirt(S, cx, by, cz, sx, sy, sz); boxes.push({p: [cx, by + sy / 2, cz], s: [sx, sy, sz], c: col}); };
   const cyl = (cx, by, cz, rad, hh, col, roll, yaw) => cyls.push({p: [cx, by + (roll ? rad : hh / 2), cz], s: [rad, hh, rad], c: col, roll: !!roll, yaw: yaw || 0});
   const cone = (cx, by, cz, rad, hh, col) => cones.push({p: [cx, by + hh / 2, cz], s: [rad, hh, rad], c: col});
   const ob = (cx, cz, hw, hd, h, kind, secId) => { const gc = g(cx, cz), gm = Math.min(gc, g(cx - hw, cz - hd), g(cx + hw, cz - hd), g(cx - hw, cz + hd), g(cx + hw, cz + hd)); obs.push({secId, x: cx, z: cz, yaw: 0, hw, hd, h: h + (gc - gm), kind: kind || 'fuerte', fort: f.id, fortRect: {x: X, z: Z, w: W, h: H}, gy: gm, cs: 1, sn: 0, occ: 0, pass: false, soft: 0, nocov: false}); };

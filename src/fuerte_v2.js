@@ -33,7 +33,7 @@ function fvBuild(S, b, f) {
   const boxes = [], cyls = [], cones = [], obs = [], dead = f.hp <= 0, r = clamp(f.hp / f.hpMax, 0, 1), dir = f.side === 'A' ? 1 : -1, W = f.w, H = f.h, X = f.x, Z = f.y, g0 = f._gy, WK = FV.WALK, TH = FV.TH, PAR = FV.PAR, RH = FV.RH;
   const era = typeof t3Era === 'function' ? t3Era() : 'C', hashf = k => hash2(f.id * 17 + 3, k, 91);
   const C = {stone: 0x9a8c72, stone2: 0x867a62, stone3: 0xa89c82, earth: 0x7a6342, dirt: 0x8a7752, wood: 0x5a4028, wood2: 0x7a5a38, roof: 0x7a3d2a, roof2: 0x6a3322, dark: 0x2f2820, iron: 0x3a3a3c, rubble: 0x4a4034, plank: 0x6e5636, plaster: 0xbfb49a, hay: 0xa8905a};
-  const WX = a => X + dir * a, WZ = c => Z + c, box = (cx, by, cz, sx, sy, sz, col) => boxes.push({p: [cx, by + sy / 2, cz], s: [sx, sy, sz], c: col}), cyl = (cx, by, cz, rad, hh, col, roll, yaw) => cyls.push({p: [cx, by + (roll ? rad : hh / 2), cz], s: [rad, hh, rad], c: col, roll: !!roll, yaw: yaw || 0}), cone = (cx, by, cz, rad, hh, col) => cones.push({p: [cx, by + hh / 2, cz], s: [rad, hh, rad], c: col});
+  const WX = a => X + dir * a, WZ = c => Z + c, box = (cx, by, cz, sx, sy, sz, col) => { [by, sy] = fzSkirt(S, cx, by, cz, sx, sy, sz); boxes.push({p: [cx, by + sy / 2, cz], s: [sx, sy, sz], c: col}); }, cyl = (cx, by, cz, rad, hh, col, roll, yaw) => cyls.push({p: [cx, by + (roll ? rad : hh / 2), cz], s: [rad, hh, rad], c: col, roll: !!roll, yaw: yaw || 0}), cone = (cx, by, cz, rad, hh, col) => cones.push({p: [cx, by + hh / 2, cz], s: [rad, hh, rad], c: col});
   const bl = (a0, a1, c0, c1, y0, y1, col) => { if (y1 - y0 < 0.01) return; const xa = WX(a0), xb = WX(a1), za = WZ(c0), zb = WZ(c1); box((xa + xb) / 2, y0, (za + zb) / 2, Math.abs(xb - xa), y1 - y0, Math.abs(zb - za), col); };
   const ol = (a0, a1, c0, c1, gy, h, kind, ex) => { const xa = WX(a0), xb = WX(a1), za = WZ(c0), zb = WZ(c1), o = Object.assign({x: (xa + xb) / 2, z: (za + zb) / 2, yaw: 0, hw: Math.abs(xb - xa) / 2, hd: Math.abs(zb - za) / 2, h, kind, fort: f.id, fortRect: {x: X, z: Z, w: W, h: H, gy0: g0}, gy, cs: 1, sn: 0, occ: 0, pass: false, soft: 0, nocov: false}, ex || {}); if (o.kind === 'escalera') o.elev = 1; obs.push(o); return o; };
   const wr = (a0, a1, c0, c1) => { const xa = WX(a0), xb = WX(a1); return {x0: Math.min(xa, xb), x1: Math.max(xa, xb), z0: Math.min(WZ(c0), WZ(c1)), z1: Math.max(WZ(c0), WZ(c1))}; };
@@ -120,7 +120,7 @@ function fvBuild(S, b, f) {
   // techos
   roofs.forEach(q => { bl(q.a0, q.a1, q.c0, q.c1, g0 + q.hh, g0 + q.hh + 0.45, q.col); bl(q.a0 + 1.5, q.a1 - 1.5, q.c0 + (q.c1 - q.c0) * 0.3, q.c1 - (q.c1 - q.c0) * 0.3, g0 + q.hh + 0.45, g0 + q.hh + 1.4, q.col); });
   // ----- 6. torres -----
-  towers.forEach((t, i) => { const dead2 = dead; bl(t.a0, t.a1, t.c0, t.c1, g0 - 0.5, g0 + WK + 3.4, C.stone); [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([p, q]) => bl(p ? t.a1 - 1.8 : t.a0, p ? t.a1 : t.a0 + 1.8, q ? t.c1 - 1.8 : t.c0, q ? t.c1 : t.c0 + 1.8, g0 + WK + 3.4, g0 + WK + 4.7, C.stone2));
+  towers.forEach((t, i) => { const dead2 = dead, tcx = WX((t.a0 + t.a1) / 2), tcz = WZ((t.c0 + t.c1) / 2); cyl(tcx, g0 - 0.5, tcz, 6.6, WK + 3.9, C.stone); cyl(tcx, g0 + WK + 3.0, tcz, 7.0, 1.0, C.stone2);        // torres redondas (el colisionador sigue siendo el rectángulo)
     if (!dead2 || hashf(i + 40) < 0.5) cone(WX((t.a0 + t.a1) / 2), g0 + WK + 3.4, WZ((t.c0 + t.c1) / 2), 5.8, 4.4, C.roof);
     ol(t.a0, t.a1, t.c0, t.c1, g0, WK + 3.4, 'torre'); });
   // ----- 7. escaleras (cuerpo en peldaños, barandilla lateral, remate, hueco en el muro) -----

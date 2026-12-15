@@ -38,6 +38,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   if (!thr && blk.foe && blk.foe.role !== 'reserve' && (mode === 'fire' || mode === 'skirmish' || mode === 'hold' || mode === 'advance')) { const dd = Math.hypot(blk.foe.x - px, blk.foe.y - pz); if (dd < 190 * (typeof WEAP_RANGE !== 'undefined' && typeof bvWeap === 'function' ? Math.max(1, WEAP_RANGE[bvWeap(blk)] || 1) : 1)) { thr = {x: blk.foe.x, z: blk.foe.y}; dT = dd; } }
   if (!thr && po === 'avanzar' && blk.foe && Math.hypot(blk.foe.x - px, blk.foe.y - pz) < 420) thr = {x: blk.foe.x, z: blk.foe.y}, dT = Math.hypot(blk.foe.x - px, blk.foe.y - pz);
   if (po === 'reagrupar') { thr = null; vsPlayer = false; }
+  if (thr && blk.sp > 3 && po !== 'mantener' && po !== 'bayoneta') { const tx0 = thr.x - px, tz0 = thr.z - pz, d0 = Math.hypot(tx0, tz0) || 1; if ((blk.vx * tx0 + blk.vy * tz0) / (blk.sp * d0) < -0.35 && !(vsPlayer && d0 < 22)) { thr = null; vsPlayer = false; } }      // el bloque marcha dándole la espalda a la amenaza: no va de espaldas mirándola
   let nx = px, nz = pz, ncl = clip, start, face = s.yaw, moveV = 0;
   const sup = SOLD.suppress && tU - SOLD.suppress.t < 0.7 && Math.hypot(SOLD.suppress.x - px, SOLD.suppress.z - pz) < 9;
   if (sup && s.pin <= 0 && thr) s.pin = 3 + h1 * 3; if (s.pin > 0) s.pin -= dt;
@@ -48,6 +49,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
     s.ox *= Math.exp(-dt * (po === 'reagrupar' ? 1.6 : 0.5)); s.oz *= Math.exp(-dt * (po === 'reagrupar' ? 1.6 : 0.5));
     const T = 3.5 + h1 * 3.2, tt = tU + h2 * 20, seg = Math.floor(tt / T), fr = (tt % T) / T, amp = mode === 'hold' ? 1.2 : 2;
     if (s.seg !== seg) { s.seg = seg; s.ax = (hash2(blk.id * 131 + f.i + j * 7, seg, 31) - 0.5) * 2 * amp; s.az = (hash2(blk.id * 131 + f.i + j * 7, seg, 32) - 0.5) * 2 * amp; s.idl = hash2(blk.id * 131 + f.i + j * 7, seg, 77) < 0.35 && (mode === 'hold' || mode === 'reserve' || mode === 'advance') ? (mode === 'hold' && era >= 'C' && hash2(blk.id * 131 + f.i + j * 7, seg, 79) < 0.45 ? 'cavar' : NPC_IDLE[Math.floor(hash2(blk.id * 131 + f.i + j * 7, seg, 78) * NPC_IDLE.length) % NPC_IDLE.length]) : null; }
+    { const mx0 = s.ax - s.ox, mz0 = s.az - s.oz; if (mx0 * Math.sin(yaw) + mz0 * Math.cos(yaw) < -0.6 * Math.hypot(mx0, mz0)) { s.ax = s.ox - mx0; s.az = s.oz - mz0; } }   // sin pasos de espaldas
     if (fr < 0.25) { const L = Math.hypot(s.ax - s.ox, s.az - s.oz); if (L > 0.3) { const sp1 = NPC_V.walk * 0.7 * dt; s.ox += (s.ax - s.ox) / L * Math.min(L, sp1); s.oz += (s.az - s.oz) / L * Math.min(L, sp1);
       const mx = s.ax - s.ox, mz = s.az - s.oz, ml = Math.hypot(mx, mz) || 1, fx = Math.sin(yaw), fz = Math.cos(yaw), dot = (mx * fx + mz * fz) / ml, side = (-mx * Math.cos(yaw) + mz * Math.sin(yaw)) / ml;
       ncl = dot > 0.6 ? 'marcha' : dot < -0.6 ? npcClip('paso_atras', 'marcha') : side > 0 ? npcClip('paso_lateral_de', 'marcha') : npcClip('paso_lateral_iz', 'marcha'); if (dot > 0.6) face = Math.atan2(mx, mz); else face = yaw; start = null; } }
@@ -73,6 +75,8 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
     const bx = pc.x - Math.cos(pc.cyaw) * (4 + (f.i % 4) * 1.8) + Math.sin(pc.cyaw) * ((j % 4) - 1.5) * 2.0, bz = pc.z - Math.sin(pc.cyaw) * (4 + (f.i % 4) * 1.8) - Math.cos(pc.cyaw) * ((j % 4) - 1.5) * 2.0;
     const far = Math.hypot(bx - px, bz - pz); if (far > 1.2) { npcRelease(S, s, key); const done = goTo(bx, bz, far > 14 ? NPC_V.run : NPC_V.walk * 1.3); setSt('idle'); const ang = Math.atan2(bx - px, bz - pz);
       s.yaw = angLerp(s.yaw, ang, Math.min(1, dt * 9)); const fx2 = x + s.ox, fz2 = z + s.oz; if (enemy) SOLD.visNew.set(key, {x: fx2, z: fz2, yaw: s.yaw, blk}); return {x: fx2, z: fz2, yaw: s.yaw, clip: far > 14 ? npcClip('correr_agachado', 'marcha') : 'marcha', start: null}; } }
+  if (s.st === 'bound' || s.st === 'to_cover' || s.st === 'charge' || s.st === 'shift' || s.st === 'crawl') {                // atascado contra un obstáculo o un compañero: desiste
+    if (s.lkT === undefined || tU - s.lkT > 2.5) { if (s.lkT !== undefined && Math.hypot(s.ox - s.lkx, s.oz - s.lkz) < 0.45) { npcRelease(S, s, key); s.btx = null; s.shtx = undefined; setSt('fire'); } s.lkT = tU; s.lkx = s.ox; s.lkz = s.oz; } } else s.lkT = undefined;
   switch (s.st) {
     case 'fallback': {
       if (s.fbx === undefined) { s.fbx = s.ox - ux * 14; s.fbz = s.oz - uz * 14; }
@@ -127,8 +131,10 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
       if (s.shy) { ncl = 'idle_rodilla'; start = null; face = dir; if (tU - s.t0 > 3 + h1 * 3) { s.shy = false; } break; }
       face = dir; const rel = (CTRL_RELOAD[era] || 1.6) * (1.4 + h1 * 1.0) * (tech === 'supresion' ? 0.8 : 1);
       if (s.ph === 'aim') { ncl = npcAim(era, pitch, post, false); start = null; if (tU >= s.phT) {
-        const brave = s.brave !== undefined ? s.brave : (s.brave = h1 > 0.9), pcc = SOLD.ctrl;
-        if (vsPlayer && brave && dT < 42 && dT > 6 && pcc && !pcc.dead && (pcc.cd > 0.4 || pcc.rl) && s.st === 'fire') { npcRelease(S, s, key); setSt('charge'); break; }
+        const brave = s.brave !== undefined ? s.brave : (s.brave = h1 > 0.65), pcc = SOLD.ctrl;
+        if (vsPlayer && pcc && !pcc.dead && s.st === 'fire' && !s.shy) {                      // el jugador está encima: bayoneta
+          if (dT <= 5.5) { npcRelease(S, s, key); setSt('melee'); s.mt0 = tU; s.mhit = false; break; }
+          if (brave && dT < 42 && (pcc.cd > 0.4 || pcc.rl || dT < 16)) { npcRelease(S, s, key); setSt('charge'); break; } }
         if (era >= 'D' && dT > 9 && dT < 36 && (s.gn === undefined ? (s.gn = h2 > 0.62 ? 2 : 0) : s.gn) > 0 && Math.random() < 0.22) { setSt('throw'); break; }
         if (po === 'alto_fuego') { s.phT = tU + 0.4; break; }
         if (s.r && s.r.ammo <= 0) { s.phT = tU + 1.5; if (!s.dry) { s.dry = 1; srBark(blk.side, s.r.rank, '¡Sin cartuchos!', px, pz, tU); } break; }

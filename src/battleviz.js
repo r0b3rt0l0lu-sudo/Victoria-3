@@ -228,6 +228,7 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
   else if (mode === 'retreat' && blk.role !== 'line') wantH = dir > 0 ? 0 : Math.PI;
   else if (mode === 'retreat' || mode === 'recoil') wantH = dir > 0 ? 0 : Math.PI;      // se repliegan de cara al enemigo
   if (pp && pp.hd !== undefined && mode !== 'melee' && mode !== 'charge') wantH = pp.hd;
+  if (sp > 2.5 && mode !== 'melee' && mode !== 'charge' && mode !== 'recoil' && mode !== 'retreat' && blk.vx * Math.cos(wantH) + blk.vy * Math.sin(wantH) < -0.5 * sp) wantH = Math.atan2(blk.vy, blk.vx);       // marchar hacia atrás no: dan media vuelta
   blk.hd += clamp(bvAng(blk.hd, wantH), -2.2 * dt, 2.2 * dt);
   // el bloque atacado por un flanco se vuelve hacia el agresor
   if (mode === 'melee' && blk.foe && blk.foe.fs === 2 && blk.foe.foe === blk) blk.hd += clamp(bvAng(blk.hd, Math.atan2(blk.foe.y - blk.y, blk.foe.x - blk.x)), -1.4 * dt, 1.4 * dt);

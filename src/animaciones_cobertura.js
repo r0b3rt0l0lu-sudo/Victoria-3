@@ -175,6 +175,22 @@ const AGACH = suma(RODILLA, {torso: [14, 0, 0], cabeza: [-6, 0, 0]});
   C.arma(0, A.ESPALDA).arma(1, A.ESPALDA); C.e(0.22, 'manos').e(0.42, 'apoyo_de').e(0.62, 'encima').e(0.82, 'apoyo_iz').e(0.95, 'apoyo_de');
   def('trepar_muro', C, {postura: ['pie', 'pie'], cobertura: 'muro_bajo', arma: '-', desplazamiento: [0, 0, 1.6], muro: {z0: 0.6, z1: 1.05, alto: 1.1}}); }
 
+// 9b) salto en el sitio: agacha, impulsa, encoge piernas en el aire y amortigua al caer (la altura la pone la física del juego)
+{ const C = new Clip(0.9, false); const agacha = suma(PIE, {torso: [28, 0, 0], musloIz: [-45, 0, 2], piernaIz: [75, 0, 0], musloDe: [-45, 0, -2], piernaDe: [75, 0, 0], pieIz: [10, 0, 0], pieDe: [10, 0, 0], brazoIz: [18, 0, 8], brazoDe: [18, 0, -8]});
+  const impulso = suma(PIE, {torso: [-6, 0, 0], musloIz: [8, 0, 2], musloDe: [8, 0, -2], pieIz: [-35, 0, 0], pieDe: [-35, 0, 0], brazoIz: [-70, 0, 14], brazoDe: [-70, 0, -14]});
+  const aire = suma(PIE, {torso: [10, 0, 0], musloIz: [-75, 0, 4], piernaIz: [95, 0, 0], musloDe: [-55, 0, -4], piernaDe: [80, 0, 0], brazoIz: [-45, 0, 26], brazoDe: [-45, 0, -26], antebrazoIz: [-25, 0, 0], antebrazoDe: [-25, 0, 0]});
+  const cae = suma(agacha, {torso: [34, 0, 0], musloIz: [-12, 0, 0], musloDe: [-12, 0, 0], brazoIz: [-25, 0, 16], brazoDe: [-25, 0, -16]});
+  C.k(0, PIE).k(0.2, agacha).k(0.34, impulso).k(0.52, aire).k(0.72, aire).k(0.86, cae).k(1, PIE);
+  C.raiz(0, 0, 0, 0).raiz(0.2, 0, -0.22, 0.05).raiz(0.34, 0, 0, 0.05).raiz(0.72, 0, 0, 0.1).raiz(0.86, 0, -0.26, 0.1).raiz(1, 0, 0, 0);
+  C.arma(0, A.ESPALDA).arma(1, A.ESPALDA); C.e(0.34, 'apoyo_de').e(0.9, 'apoyo_iz');
+  def('saltar', C, {postura: ['pie', 'pie'], arma: '-'}); }
+// 9c) trepar una pared alta: ciclo (en bucle) de manos y pies alternos; la subida la pone la física del juego
+{ const C = new Clip(1.1, true); const izq = suma(PIE, {torso: [16, 0, 0], brazoIz: [-168, 0, 10], antebrazoIz: [-8, 0, 0], brazoDe: [-62, 0, -22], antebrazoDe: [-75, 0, 0], musloDe: [-88, 0, -6], piernaDe: [105, 0, 0], musloIz: [-6, 0, 2], pieIz: [-20, 0, 0]});
+  const der = suma(PIE, {torso: [16, 0, 0], brazoDe: [-168, 0, -10], antebrazoDe: [-8, 0, 0], brazoIz: [-62, 0, 22], antebrazoIz: [-75, 0, 0], musloIz: [-88, 0, 6], piernaIz: [105, 0, 0], musloDe: [-6, 0, -2], pieDe: [-20, 0, 0]});
+  C.k(0, izq).k(0.5, der).k(1, izq); C.raiz(0, 0, 0, 0.05).raiz(0.25, 0, 0.05, 0.05).raiz(0.5, 0, 0, 0.05).raiz(0.75, 0, 0.05, 0.05).raiz(1, 0, 0, 0.05);
+  C.arma(0, A.ESPALDA).arma(1, A.ESPALDA); C.e(0.25, 'manos').e(0.75, 'manos');
+  def('trepar_pared', C, {postura: ['pie', 'pie'], arma: '-', suelo: false}); }
+
 // 10) herido que se arrastra de espaldas, apoyado en los codos y empujando con una pierna
 { const C = new Clip(2.2, true); const base = {pelvis: [-82, 0, 0], torso: [45, 0, 0], cabeza: [25, 0, 0], brazoIz: [55, 0, 18], antebrazoIz: [-100, 0, 0], brazoDe: [55, 0, -18], antebrazoDe: [-100, 0, 0], musloIz: [0, 0, 6], piernaIz: [6, 0, 0], pieIz: [-60, 0, 0], pieDe: [-50, 0, 0]};
   C.k(0, Object.assign({}, base, {musloDe: [-55, 0, -8], piernaDe: [100, 0, 0], torso: [42, 0, 0]})).k(0.5, Object.assign({}, base, {musloDe: [-12, 0, -8], piernaDe: [25, 0, 0], torso: [50, 0, 0], brazoIz: [70, 0, 18], brazoDe: [70, 0, -18], antebrazoIz: [-80, 0, 0], antebrazoDe: [-80, 0, 0]})).k(1, Object.assign({}, base, {musloDe: [-55, 0, -8], piernaDe: [100, 0, 0], torso: [42, 0, 0]}));

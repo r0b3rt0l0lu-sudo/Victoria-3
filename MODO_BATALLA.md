@@ -255,3 +255,9 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 - Dificultad (constructor): Fácil = tus soldados caen un 25 % menos; Normal; Difícil = los enemigos aguantan un 25 % más.
 - Lluvia/nieve: más encasquillamientos (sílex +25 %, pistón +8 %). Caballería: el doble de lenta entre árboles y barro.
 - La rueda de órdenes del pelotón (tecla V, 1–8) ya existía.
+
+## IA, salto/escalada, bando y gráficos
+- IA: los soldados ya no andan de espaldas hacia la amenaza (giran), se desatascan si no avanzan en 2,5 s y, si estás a ≤5,5 m, usan la bayoneta (los valientes cargan hasta ~40 m).
+- Tecla **J**: saltar; junto a un obstáculo, J lo trepa (muros bajos, paredes hasta ~9 u con animación de escalada) y puedes quedarte encima.
+- Al empezar aparece un cartel «LUCHAS POR <país> · ATACAS/DEFIENDES» y queda la etiqueta «TU BANDO» bajo el minimapa.
+- Gráficos: mapa de tonos ACES + viñeta (`GFX3.on=false` lo apaga); los fuertes ya no flotan sobre el terreno y las torres son redondas.

@@ -25,6 +25,12 @@ function sanStep(S, V, tU, dt) {
   SAN.teams.forEach(t => { if (t.ph === 'drop' || t.dead) return; let danger = 0; V.blocks.forEach(o => { if (o.side !== t.side && (o.mode === 'fire' || o.mode === 'artfire' || o.mode === 'skirmish') && Math.hypot(o.x - t.x, o.y - t.z) < (o.type === 'art' ? 420 : 170)) danger += o.type === 'art' ? 0.6 : 1; });
     if (danger && Math.random() < danger * 0.0035 * Math.min(dt, 0.1) * 60 * Math.min(1, (V._sr || 1) * 2)) { t.dead = true; t.e.taken = false; t.e.lost = (t.e.lost || 0) + 1; t.e.t0 = tU - 3; try { srBark(t.side, 'Soldado', '¡Han matado a los camilleros!', t.x, t.z, tU); fxFlash(t.x, b3H(S.tf, t.x, t.z) + 1.6, t.z, 0.15); } catch (er) { } SR2.bearersLost = (SR2.bearersLost || 0) + 1; } });
   SAN.teams = SAN.teams.filter(t => !t.dead);
+  // los heridos que esperan se arrastran de espaldas hacia el puesto de socorro (hasta 9 m) y piden un médico una vez
+  if (V.klist && S._vcAp) V.klist.forEach(e => { if (!e.hurt || e.taken || e.wound || tU - e.t0 < 4 || e.crDone) return; const P = S._vcAp[e.side]; if (!P) return;
+    if (e.cr0 === undefined) { e.cr0 = 0; e.clip = 'herido_arrastrado'; e.t0 = tU; if (Math.random() < 0.6) try { srBark(e.side, 'Soldado', '¡Médico!'); } catch (er) { } }
+    const dx = P.socorro[0] - e.x, dz = P.socorro[1] - e.z, d = Math.hypot(dx, dz) || 1, st = Math.min(0.3 * M * Math.min(dt, 0.1), d);
+    if (e.cr0 > 9 * M || d < 4) { e.crDone = true; e.clip = e.dClip === 'muerte_adelante' ? 'muerte_costado_iz' : (e.dClip || e.clip); e.t0 = tU - 5; return; }
+    e.x += dx / d * st; e.z += dz / d * st; e.cr0 += st; e.yaw = Math.atan2(dx, dz) + Math.PI; });
   SAN.teams = SAN.teams.filter(t => {
     const e = t.e, tx = t.ph === 'carry' ? t.post[0] : e.x, tz = t.ph === 'carry' ? t.post[1] : e.z, dx = tx - t.x, dz = tz - t.z, d = Math.hypot(dx, dz);
     if (t.ph === 'go' || t.ph === 'carry') {

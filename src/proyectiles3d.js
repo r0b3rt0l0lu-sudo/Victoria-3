@@ -91,7 +91,7 @@ function crearProyectiles(escena, op) {
 
   /* ---------- partículas (Points con sprite procedural en el shader) ---------- */
   const PT = escena ? sistemaParticulas(escena, op.maxParticulas, false) : null, PA = escena ? sistemaParticulas(escena, 2500, true) : null, HU = sistemaHumo(escena, op.maxHumo, op.viento);
-  const balas = escena ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({color: 0x2a2a2c, roughness: 0.55, metalness: 0.6}), 400) : null;
+  const balas = escena ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshStandardMaterial({color: 0x2a2a2c, roughness: 0.55, metalness: 0.6}), 400) : null;
   if (balas) { balas.count = 0; balas.castShadow = true; balas.frustumCulled = false; balas.name = 'balas'; escena.add(balas); }
   const trazos = escena ? (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2000 * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(2000 * 6), 3));
     const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({vertexColors: true, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false})); m.frustumCulled = false; m.name = 'trazadoras'; escena.add(m); return m; })() : null;

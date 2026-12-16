@@ -14,7 +14,7 @@ function bdcDraw(g) {
   if (typeof GFX3 !== 'undefined' && GFX3.on) { const v = g.createRadialGradient(BV_W / 2, 386, 380, BV_W / 2, 386, 1050); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.34)'); g.fillStyle = v; g.fillRect(0, 0, BV_W, BV_H); }
   g.save(); g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 8;
   if (t < 6.4) {
-    g.globalAlpha = Math.min(1, (6.4 - t) / 1.2, t / 0.3 + 0.01); const y = 150;
+    g.globalAlpha = Math.min(1, (6.4 - t) / 1.2, t / 0.3 + 0.01); const y = 235;
     const gr = g.createLinearGradient(W / 2 - 380, 0, W / 2 + 380, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.18, 'rgba(0,0,0,.72)'); gr.addColorStop(.82, 'rgba(0,0,0,.72)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(W / 2 - 380, y, 760, 150); g.fillStyle = i.col; g.fillRect(W / 2 - 300, y, 600, 4); g.fillRect(W / 2 - 300, y + 146, 600, 4);
     g.fillStyle = '#fff'; g.font = '600 20px Georgia,serif'; g.fillText('L U C H A S   P O R', W / 2, y + 36);

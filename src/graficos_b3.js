@@ -8,3 +8,11 @@ function gfx3Apply(on) {
 const _b3FrameG3 = b3Frame;
 b3Frame = function () { if (GFX3.on) gfx3Apply(true); return _b3FrameG3.apply(this, arguments); };
 setInterval(() => { if ((!B3.active || !GFX3.on) && GFX3.applied) gfx3Apply(false); }, 800);
+
+// resolución dinámica: si los fotogramas tardan, baja la escala de dibujo (la copia del GL al lienzo 2D es lo más caro); sube despacio cuando sobra margen
+const B3Q = {s: 1, ema: 16, t: 0, tu: 0, last: 0, auto: true};
+const _b3FrameQ = b3Frame;
+b3Frame = function () { const n = performance.now(), d = B3Q.last ? n - B3Q.last : 16; B3Q.last = n;
+  if (B3.active && d < 400) { B3Q.ema += (d - B3Q.ema) * 0.08;
+    if (B3Q.auto) { if (B3Q.ema > 30 && B3Q.s > 0.5 && n - B3Q.t > 1200) { B3Q.s = Math.max(0.5, B3Q.s - 0.1); B3Q.t = n; } else if (B3Q.ema < 19 && B3Q.s < 1 && n - B3Q.t > 4000) { B3Q.s = Math.min(1, B3Q.s + 0.05); B3Q.t = n; } } }
+  return _b3FrameQ.apply(this, arguments); };

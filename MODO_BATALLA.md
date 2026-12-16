@@ -261,3 +261,7 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 - Tecla **J**: saltar; junto a un obstáculo, J lo trepa (muros bajos, paredes hasta ~9 u con animación de escalada) y puedes quedarte encima.
 - Al empezar aparece un cartel «LUCHAS POR <país> · ATACAS/DEFIENDES» y queda la etiqueta «TU BANDO» bajo el minimapa.
 - Gráficos: mapa de tonos ACES + viñeta (`GFX3.on=false` lo apaga); los fuertes ya no flotan sobre el terreno y las torres son redondas.
+
+## Rendimiento y heridos
+- Resolución dinámica de la batalla 3D (`B3Q`): si los fotogramas pasan de ~30 ms baja la escala hasta 0,5 y la recupera sola; `B3Q.auto=false` la fija. Las balas usan una esfera de 44 triángulos.
+- Los heridos que esperan camillero se arrastran de espaldas hasta 9 m hacia el puesto de socorro y piden «¡Médico!».

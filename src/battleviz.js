@@ -223,13 +223,14 @@ function bvStepBlock(V, b, blk, dt, lines, all) {
   const sp = Math.hypot(blk.vx, blk.vy); blk.sp = sp;
   // orientación: hacia el enemigo cuando está cerca; hacia donde marcha en las maniobras
   let wantH = dir > 0 ? 0 : Math.PI;
-  if (mode === 'flank' || mode === 'gallop' || (mode === 'charge' && sp > 8)) wantH = Math.atan2(blk.vy, blk.vx);
+  if (mode === 'flank' || mode === 'gallop' || (mode === 'victory' && sp > 1.5) || (mode === 'charge' && sp > 8)) wantH = Math.atan2(blk.vy, blk.vx);
   else if (blk.foe && dist < 220 && blk.role !== 'reserve') wantH = Math.atan2(blk.foe.y - blk.y, blk.foe.x - blk.x);
   else if (mode === 'retreat' && blk.role !== 'line') wantH = dir > 0 ? 0 : Math.PI;
   else if (mode === 'retreat' || mode === 'recoil') wantH = dir > 0 ? 0 : Math.PI;      // se repliegan de cara al enemigo
   if (pp && pp.hd !== undefined && mode !== 'melee' && mode !== 'charge') wantH = pp.hd;
   if (sp > 2.5 && mode !== 'melee' && mode !== 'charge' && mode !== 'recoil' && mode !== 'retreat' && blk.vx * Math.cos(wantH) + blk.vy * Math.sin(wantH) < -0.5 * sp) wantH = Math.atan2(blk.vy, blk.vx);       // marchar hacia atrás no: dan media vuelta
-  blk.hd += clamp(bvAng(blk.hd, wantH), -2.2 * dt, 2.2 * dt);
+  const trn = (blk.type === 'cav' || (sp > 2.5 && blk.vx * Math.cos(blk.hd) + blk.vy * Math.sin(blk.hd) < -0.3 * sp)) ? 4.5 : 2.2;       // la caballería y quien va de espaldas giran más rápido
+  blk.hd += clamp(bvAng(blk.hd, wantH), -trn * dt, trn * dt);
   // el bloque atacado por un flanco se vuelve hacia el agresor
   if (mode === 'melee' && blk.foe && blk.foe.fs === 2 && blk.foe.foe === blk) blk.hd += clamp(bvAng(blk.hd, Math.atan2(blk.foe.y - blk.y, blk.foe.x - blk.x)), -1.4 * dt, 1.4 * dt);
   blk.mode = mode; blk.engT = mode === 'melee' || mode === 'charge' ? blk.engT + dt : 0;

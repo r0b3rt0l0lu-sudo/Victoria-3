@@ -209,7 +209,9 @@ ctrlVMStep = function (c, rdt, era) {
   if (c.ads && !c.vmAds) { vm.play('ads_entrada', {next: 'ads_vm'}); } else if (!c.ads && c.vmAds) { vm.play('ads_salida'); } c.vmAds = c.ads;
   const busy = tU < (c.vmBusy || 0), idleSet = ['idle_vm', 'marcha_vm', 'carrera_vm', 'tumbado_idle_vm', 'tumbado_vm', 'rodilla_vm'];
   if (!busy && !c.ads) {
-    let want = c.prone ? (c.mv ? 'tumbado_vm' : 'tumbado_idle_vm') : c.kneel ? 'rodilla_vm' : (c.mv ? (c.run ? 'carrera_vm' : 'marcha_vm') : 'idle_vm');
+    // tumbado_vm y rodilla_vm son transiciones de una sola vez: repetirlas como estado base hacía temblar el arma y la cámara cada 0,6–1,1 s
+    if (c.prone && !c._vmProne && ctl('tumbado_vm')) { vm.play('tumbado_vm', {next: 'tumbado_idle_vm'}); c.vmBusy = tU + 1.1; } c._vmProne = c.prone;
+    let want = c.prone ? 'tumbado_idle_vm' : c.kneel ? 'idle_vm' : (c.mv ? (c.run ? 'carrera_vm' : 'marcha_vm') : 'idle_vm');
     if (!ctl(want)) want = c.mv ? (c.run ? 'carrera_vm' : 'marcha_vm') : 'idle_vm';
     if (idleSet.includes(name) || name === 'ads_salida') { if (name !== want) vm.play(want, {blend: 0.2}); }
     if (c.cap > 1 && c.cd > 0 && c.mag > 0 && !c.reloaded2 && ctl('cerrojo_vm') && c.cd > c.cyc * 0.6) { c.reloaded2 = true; vm.play('cerrojo_vm', {next: want}); c.vmBusy = tU + Math.min(0.9, c.cyc * 0.5); } if (c.cd <= 0) c.reloaded2 = false;
@@ -221,7 +223,7 @@ ctrlVMStep = function (c, rdt, era) {
 const _ctrlCamSR = ctrlCam;
 ctrlCam = function (S, ov) {
   _ctrlCamSR(S, ov); const c = SOLD.ctrl; if (!c || ov.dead || !SOLD.fp) return; const cam = S.cam, tU = performance.now() / 1000;
-  const sway = (c.ads ? 0.0035 : 0.0012) * (1 + Math.max(0, 0.45 - c.stam) * 5 + (c.hp < 0.55 ? 1.5 : 0)) * (1 - 0.6 * (c.steady || 0)), a = c.t * 2.1;
+  const rest = c.prone ? 0.3 : c.kneel ? 0.5 : 1, sway = (c.ads ? 0.0035 : 0.0012) * (c.prone ? 0.6 : 1) * (1 + (Math.max(0, 0.45 - c.stam) * 5 + (c.hp < 0.55 ? 1.5 : 0)) * rest) * (1 - 0.6 * (c.steady || 0)), a = c.t * 2.1;
   cam.rotateX(Math.sin(a) * sway); cam.rotateY(Math.cos(a * 0.8) * sway);
   if (c.prone && c.mv) cam.rotateZ(Math.sin(c.t * 5) * 0.012);
 };

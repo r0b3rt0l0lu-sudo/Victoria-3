@@ -159,7 +159,7 @@ ctrlStep = function (S, V, blk, dt) {
     const pHit = clamp(0.3 * Math.exp(-sh.dd / 75), 0.025, 0.3) * (c.prone ? 0.35 : c.kneel ? (c.peek ? 0.8 : 0.5) : 1) * (c.run ? 0.75 : 1) * (c.flag ? 1.5 : 1) * (sh.sup ? 0.55 : 1);
     if (Math.random() < pHit && !c.god) { c.cause = {k: 'bala', dd: sh.dd, t: tU}; const w = balWound(c, brg, tU); if (c.dieNow) died = true; else toast('🩸', w + ' · ' + Math.round(c.hp * 100) + ' % de salud. H: vendarte.'); }
   });
-  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.42 : c.kneel ? 0.34 : 0.3) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: m.k || 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
+  SOLD.melee.forEach(m => { if (died) return; if (Math.hypot(c.x - m.x, c.z - m.z) < 3.8 && Math.random() < (c.prone ? 0.5 : c.kneel ? 0.42 : 0.38) * (c.bayo && tU - c.melT < 0.6 ? 0.4 : 1)) { c.cause = {k: m.k || 'bayoneta', t: tU}; c.hurt = {ang: m.ang, t: tU, blk: false}; srHurt(c, 0.45 + Math.random() * 0.2, m.ang, false); c.kick += 0.06; if (c.dieNow) died = true; else toast('🗡️', '¡Te han herido con la bayoneta!'); } }); SOLD.melee.length = 0;
   if (c.dieNow) died = true;
   if (died) { c.dead = true; c.deadAt = now; c.clip = typeof zdDeathClip === 'function' ? zdDeathClip(c) : 'muerte_adelante'; c.clipT = tU; if (typeof zdDied === 'function') zdDied(S, V, c, tU); if (c.flag) { blk.mm = Math.max(0, (blk.mm !== undefined ? blk.mm : 0.8) - 0.12); c.flag = false; } }
   else srClips(c, tU, era);

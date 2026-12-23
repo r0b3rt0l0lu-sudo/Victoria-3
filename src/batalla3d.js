@@ -38,7 +38,7 @@ function b3Ground(S, V, b) {
   bg.width = bg.height = 1;
   { const a = document.createElement('canvas'); a.width = a.height = 1; const ag = a.getContext('2d'); ag.drawImage(base, 0, 0, 1, 1); const d = ag.getImageData(0, 0, 1, 1).data; S.avg = new THREE.Color(); if (THREE.SRGBColorSpace) S.avg.setRGB(d[0] / 255, d[1] / 255, d[2] / 255, THREE.SRGBColorSpace); else S.avg.setRGB(d[0] / 255, d[1] / 255, d[2] / 255); }
   S.base = base; S.gcv = document.createElement('canvas'); S.gcv.width = cw; S.gcv.height = ch;
-  S.gtex = new THREE.CanvasTexture(S.gcv); if (THREE.SRGBColorSpace) S.gtex.colorSpace = THREE.SRGBColorSpace; S.gtex.anisotropy = R.lowEnd ? 1 : 4;
+  S.gtex = new THREE.CanvasTexture(S.gcv); if (THREE.SRGBColorSpace) S.gtex.colorSpace = THREE.SRGBColorSpace; S.gtex.anisotropy = R.lowEnd ? 1 : 8;
   b3Compose(S);
   const NX = R.lowEnd ? 200 : 320, NZ = R.lowEnd ? 96 : 150, n = (NX + 1) * (NZ + 1), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const k = j * (NX + 1) + i, x = -B3_EX + i / NX * W3, z = -B3_EZ + j / NZ * H3; pos[k * 3] = x; pos[k * 3 + 1] = b3H(tf, x, z); pos[k * 3 + 2] = z; uv[k * 2] = i / NX; uv[k * 2 + 1] = 1 - j / NZ; }
@@ -187,7 +187,7 @@ function b3Sh(S, x, y, z, r) { if (S.shN >= S.sh.instanceMatrix.count) return; b
 const _b3o = {phase: 0, h: 0, bright: 0, skin: 0, horse: 0, start: null};
 const _b3Cl = ['caer_muerto_atras', 'caer_muerto_adelante', 'caer_muerto_rodillas', 'caer_muerto_costado'];
 function b3Clip(blk, f, era, cav) {
-  const m = blk.mode, moving = (blk.sp || 0) > 8, fire = era === 'A' ? 'disparar_A' : era === 'B' ? 'disparar_B' : 'disparar_D';
+  const m = blk.mode, moving = (blk.sp || 0) > 3, fire = era === 'A' ? 'disparar_A' : era === 'B' ? 'disparar_B' : 'disparar_D';
   if (blk.type === 'tank') return moving ? 'avanzar' : (m === 'fire' || m === 'artfire' || m === 'fixing') ? 'disparar' : 'girar_torreta';
   if (cav) return f.flee > 0 ? 'galope' : (m === 'gallop' || m === 'charge') ? 'carga' : moving ? ((blk.sp || 0) > 40 ? 'trote' : 'paso') : 'idle';
   if (f.flee > 0 || m === 'rout' || m === 'recoil') return 'huir';
@@ -228,7 +228,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     if (typeof b3Hid === 'function' && b3Hid(blk.id, f.i, j)) continue;          // soldado seguido o abatido (soldado3d.js)
     const lx = tank || cav ? 0 : R.lowEnd ? 0 : b3LayX(j, sp), ly = tank ? 0 : cav ? (j ? sp : -sp) : R.lowEnd ? (j ? sp / 2 : -sp / 2) : b3LayY(j, sp);
     let x = f.x + c * lx - s * ly, z = f.y + s * lx + c * ly, y;
-    if (!tank && !R.lowEnd) { const hj = hash2(blk.id * 131 + f.i, j, 41), hk = hash2(blk.id * 131 + f.i, j, 43), amp = (blk.sp || 0) > 8 ? 0.55 : 1, wph = tU * 0.27 + hj * 40;          // las filas se desordenan: cada soldado se desplaza algo del hueco y deriva lentamente, así los regimientos se mezclan un poco
+    if (!tank && !R.lowEnd) { const hj = hash2(blk.id * 131 + f.i, j, 41), hk = hash2(blk.id * 131 + f.i, j, 43), amp = (blk.sp || 0) > 3 ? 0.4 : 0.35, wph = tU * 0.27 + hj * 40;          // las filas se desordenan: cada soldado se desplaza algo del hueco y deriva lentamente, así los regimientos se mezclan un poco
       const ox = ((hj - 0.5) * 2.2 + Math.sin(wph) * 0.9) * amp, oz = ((hk - 0.5) * 2.6 + Math.cos(wph * 0.8 + 1.3) * 1.1) * amp; x += c * ox - s * oz; z += s * ox + c * oz; }
     y = b3H(tf, x, z);
     const h1 = hash2(blk.id * 131 + f.i, j, 11), h2 = hash2(blk.id * 131 + f.i, j, 13); _b3o.phase = h1; _b3o.h = (h2 - 0.5) * 0.12; _b3o.bright = (h1 * 7.3) % 1; _b3o.skin = (h2 * 4) | 0; _b3o.horse = (h1 * 4) | 0; _b3o.start = null;
@@ -238,7 +238,7 @@ function b3Fig(S, V, blk, f, era, tU, cp, ca) {
     let st2 = set;
     if (!tank && !cav && typeof b3V3InfKind === 'function') { const k2 = b3V3InfKind(blk, f, j, era, h1, h2); if (k2) { st2 = b3Set(S, k2, era, tag, null); if (B3N.clipOv) { clip = dyingK ? (B3N.clipDie || clip) : B3N.clipOv; if (!dyingK && B3N.clipRs) { try { const ci = Troops3D.clipInfo(k2, clip); if (ci && ci.loop === false) _b3o.start = tU - ((tU + h1 * 9) % (ci.dur + 1.4)); } catch (e) { } } B3N.clipOv = null; B3N.clipDie = null; B3N.clipRs = false; } } }
     if (cav && typeof b3V3CavBearer === 'function' && b3V3CavBearer(blk, f, j)) { st2 = b3Set(S, 'cab_apo_portaestandarte', era, tag, null); }
-    if (E && !dyingK) { const mv = (blk.sp || 0) > 8, fr = blk.mode === 'fire' || blk.mode === 'artfire' || blk.mode === 'fixing' || blk.mode === 'skirmish';
+    if (E && !dyingK) { const mv = (blk.sp || 0) > 3, fr = blk.mode === 'fire' || blk.mode === 'artfire' || blk.mode === 'fixing' || blk.mode === 'skirmish';
       if (tank) { clip = mv ? 'avanzar' : fr ? 'disparar_canon' : 'ralenti'; _b3o.tread = mv ? 1.6 : 0; } else { _b3o.tread = 0; if (vset && j === 0) { st2 = vset; clip = mv ? 'avanzar' : 'ralenti'; _b3o.tread = vk === 'semioruga' && mv ? 1.6 : 0; } else if (mgset && j === 1) { st2 = mgset; clip = fr && !mv ? 'disparar_rafaga' : mv ? 'marcha' : 'idle'; } else if (!cav && clip === 'disparar_D') clip = h2 < 0.35 ? 'disparar_tumbado' : 'disparar'; } }
     else if (E) _b3o.tread = 0;
     if (!tank && !cav && !dyingK && typeof b3Free === 'function') { const o = b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2); if (o) { x = o.x; z = o.z; y = b3H(tf, x, z); yaw = o.yaw; clip = o.clip; if ('start' in o) _b3o.start = o.start; } }          // movimiento libre cerca de la cámara (soldado3d_ctrl.js)
@@ -318,11 +318,11 @@ function b3Frame(V, b, g, lines, all) {
   b3Parts(S, V);
   // dibujado con el renderizador del mapa en la esquina de su lienzo y copia al lienzo del visor
   const r = R.renderer, dom = r.domElement, pr = r.getPixelRatio(), cssW = dom.width / pr, cssH = dom.height / pr;
-  let vw = Math.min((R.lowEnd ? 960 : 1920) * (typeof B3Q !== 'undefined' ? B3Q.s : 1), cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
+  let vw = Math.min((R.lowEnd ? 960 : 2560) * (typeof B3Q !== 'undefined' ? B3Q.s : 1), cssW), vh = vw * BV_H / BV_W; if (vh > cssH) { vh = cssH; vw = vh * BV_W / BV_H; } vw = Math.floor(vw); vh = Math.floor(vh);
   const vp = r.getViewport(new THREE.Vector4()); r.setScissorTest(false); r.setViewport(0, 0, vw, vh); S.cam.aspect = vw / vh; S.cam.updateProjectionMatrix();
   r.render(S.scene, S.cam);
   const pw = Math.round(vw * pr), ph = Math.round(vh * pr);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dom, 0, dom.height - ph, pw, ph, 0, 0, BV_W, BV_H);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(dom, 0, dom.height - ph, pw, ph, 0, 0, BV_W, BV_H);
   r.setViewport(vp); r.clear();
   // HUD del visor 2D encima; la ficha del bloque bajo el ratón se coloca donde lo proyecta la cámara 3D
   const keep = {x: V.cam.x, y: V.cam.y, z: V.cam.z}, h = V.hover; if (h) { const v = new THREE.Vector3(h.x, b3H(S.tf, h.x, h.y) + 3, h.y).project(S.cam), sx = (v.x * 0.5 + 0.5) * BV_W, sy = (-v.y * 0.5 + 0.5) * BV_H; V.cam.z = 1; V.cam.x = h.x + BV_W / 2 - sx; V.cam.y = h.y + BV_H / 2 - sy; }

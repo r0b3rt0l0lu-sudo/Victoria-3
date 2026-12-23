@@ -18,6 +18,13 @@ const NPC_IDLE = ['mirar_alrededor', 'vigilar', 'senal', 'hablar', 'fumar', 'beb
 const npcHas = n => { const T = window.Troops3D; return !!(T && T.clipInfo && T.clipInfo('fusilero', n)); };
 const npcClip = (n, fb) => npcHas(n) ? n : fb;
 function npcAim(era, pitch, post, fire) { const T = window.Troops3D; return T && T.troopAimClip ? T.troopAimClip('fusilero', era, 0, pitch, {postura: post, fuego: fire}) : (fire ? ctrlFireClip(era) : 'apuntar'); }
+// ¿ve este soldado al jugador? El radio depende de la postura y del ruido (tumbado casi invisible, correr o disparar delata); una cobertura entre ambos lo oculta. Recuerda 5 s lo visto.
+function npcSeesPlayer(S, pc, s, px, pz, dd, tU) {
+  let r = pc.prone ? 38 : pc.kneel ? 70 : 105; if (pc.mv) r *= pc.run ? 1.55 : 1.2; if (tU - (pc.fireT || -99) < 6) r = Math.max(r, 150); if (pc.hurtFx && tU - pc.hurtFx < 2) r = Math.max(r, 90);
+  if (dd < 9) r = Math.max(r, 20);
+  if (dd <= r) { let blocked = false; try { blocked = !!covBlock(S, px, b3H(S.tf, px, pz) + 2.2, pz, pc.x, b3H(S.tf, pc.x, pc.z) + (pc.head || 2.5), pc.z); } catch (e) { } if (!blocked) s.seenT = tU; }
+  return tU - (s.seenT === undefined ? -99 : s.seenT) < 5;
+}
 function npcRelease(S, s, key) { if (s.cov >= 0 && S.cov) { const o = S.cov.list[s.cov]; if (o && o.users) { o.users.delete(key); o.occ = o.users.size; } } s.cov = -1; }
 function npcClaim(S, s, key, c) { npcRelease(S, s, key); const o = S.cov.list[c.i]; o.users = o.users || new Set(); o.users.add(key); o.occ = o.users.size; s.cov = c.i; s.ctx = c.x; s.ctz = c.z; }
 function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
@@ -34,7 +41,7 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   const pc = SOLD.ctrl && !SOLD.ctrl.dead ? SOLD.ctrl : null; let thr = null, vsPlayer = false, dT = 0;
   const px = x + s.ox, pz = z + s.oz;
   const po = (blk._po && (blk.id === SOLD.bid || blk._jf) && tU - blk._po.t0 < blk._po.dur) ? blk._po.k : (s.fvAlert ? 'bayoneta' : '');                  // orden del jugador a su pelotón (rueda de órdenes)
-  if (enemy && pc) { const dd = Math.hypot(pc.x - px, pc.z - pz); if (dd < 150) { thr = {x: pc.x, z: pc.z}; vsPlayer = true; dT = dd; } }
+  if (enemy && pc) { const dd = Math.hypot(pc.x - px, pc.z - pz); if (dd < 150 && npcSeesPlayer(S, pc, s, px, pz, dd, tU)) { thr = {x: pc.x, z: pc.z}; vsPlayer = true; dT = dd; } }
   if (!thr && blk.foe && blk.foe.role !== 'reserve' && (mode === 'fire' || mode === 'skirmish' || mode === 'hold' || mode === 'advance')) { const dd = Math.hypot(blk.foe.x - px, blk.foe.y - pz); if (dd < 190 * (typeof WEAP_RANGE !== 'undefined' && typeof bvWeap === 'function' ? Math.max(1, WEAP_RANGE[bvWeap(blk)] || 1) : 1)) { thr = {x: blk.foe.x, z: blk.foe.y}; dT = dd; } }
   if (!thr && po === 'avanzar' && blk.foe && Math.hypot(blk.foe.x - px, blk.foe.y - pz) < 420) thr = {x: blk.foe.x, z: blk.foe.y}, dT = Math.hypot(blk.foe.x - px, blk.foe.y - pz);
   if (po === 'reagrupar') { thr = null; vsPlayer = false; }
@@ -46,7 +53,8 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   const goTo = (tx, tz, v) => { const dx = tx - s.ox - x, dz = tz - s.oz - z, d = Math.hypot(dx, dz); if (d < 0.35) return true; const st = Math.min(d, v * dt); s.ox += dx / d * st; s.oz += dz / d * st; face = Math.atan2(dx, dz); moveV = v; const q = covPush(S, x + s.ox, z + s.oz, 0.8); s.ox = q[0] - x; s.oz = q[1] - z; return false; };
   if (!thr) {                                     // ---- sin amenaza: deambula, pasos, tiempos muertos y regresa a su hueco ----
     if (s.st !== 'idle') { npcRelease(S, s, key); setSt('idle'); }
-    s.ox *= Math.exp(-dt * (po === 'reagrupar' ? 1.6 : 0.5)); s.oz *= Math.exp(-dt * (po === 'reagrupar' ? 1.6 : 0.5));
+    const off = Math.hypot(s.ox, s.oz); let retC = null;
+    if (off > 0.01 && (off > (mode === 'hold' ? 2.4 : 3.2) || po === 'reagrupar')) { const st = Math.min(off, NPC_V.walk * 0.9 * dt); s.ox -= s.ox / off * st; s.oz -= s.oz / off * st; retC = Math.atan2(-s.ox, -s.oz); }       // vuelve andando (con su animación) y no deslizándose
     const T = 3.5 + h1 * 3.2, tt = tU + h2 * 20, seg = Math.floor(tt / T), fr = (tt % T) / T, amp = mode === 'hold' ? 1.2 : 2;
     if (s.seg !== seg) { s.seg = seg; s.ax = (hash2(blk.id * 131 + f.i + j * 7, seg, 31) - 0.5) * 2 * amp; s.az = (hash2(blk.id * 131 + f.i + j * 7, seg, 32) - 0.5) * 2 * amp; s.idl = hash2(blk.id * 131 + f.i + j * 7, seg, 77) < 0.35 && (mode === 'hold' || mode === 'reserve' || mode === 'advance') ? (mode === 'hold' && era >= 'C' && hash2(blk.id * 131 + f.i + j * 7, seg, 79) < 0.45 ? 'cavar' : NPC_IDLE[Math.floor(hash2(blk.id * 131 + f.i + j * 7, seg, 78) * NPC_IDLE.length) % NPC_IDLE.length]) : null; }
     { const mx0 = s.ax - s.ox, mz0 = s.az - s.oz; if (mx0 * Math.sin(yaw) + mz0 * Math.cos(yaw) < -0.6 * Math.hypot(mx0, mz0)) { s.ax = s.ox - mx0; s.az = s.oz - mz0; } }   // sin pasos de espaldas
@@ -54,7 +62,8 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
       const mx = s.ax - s.ox, mz = s.az - s.oz, ml = Math.hypot(mx, mz) || 1, fx = Math.sin(yaw), fz = Math.cos(yaw), dot = (mx * fx + mz * fz) / ml, side = (-mx * Math.cos(yaw) + mz * Math.sin(yaw)) / ml;
       ncl = dot > 0.6 ? 'marcha' : dot < -0.6 ? npcClip('paso_atras', 'marcha') : side > 0 ? npcClip('paso_lateral_de', 'marcha') : npcClip('paso_lateral_iz', 'marcha'); if (dot > 0.6) face = Math.atan2(mx, mz); else face = yaw; start = null; } }
     else if (s.idl && npcHas(s.idl)) { ncl = s.idl; start = tU - (tt % T); }
-    if (!(ncl === 'marcha' || ncl.startsWith('paso'))) face = yaw;
+    if (retC !== null && off > 0.4) { ncl = 'marcha'; face = retC; start = null; }
+    if (retC === null && !(ncl === 'marcha' || ncl.startsWith('paso'))) face = yaw;
     s.yaw = angLerp(s.yaw, face, Math.min(1, dt * 5)); const q = covPush(S, x + s.ox, z + s.oz, 0.8); s.ox = q[0] - x; s.oz = q[1] - z;
     if (enemy) SOLD.visNew.set(key, {x: x + s.ox, z: z + s.oz, yaw: s.yaw, blk}); return {x: x + s.ox, z: z + s.oz, yaw: s.yaw, clip: ncl, start};
   }
@@ -131,10 +140,10 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
       if (s.shy) { ncl = 'idle_rodilla'; start = null; face = dir; if (tU - s.t0 > 3 + h1 * 3) { s.shy = false; } break; }
       face = dir; const rel = (CTRL_RELOAD[era] || 1.6) * (1.4 + h1 * 1.0) * (tech === 'supresion' ? 0.8 : 1);
       if (s.ph === 'aim') { ncl = npcAim(era, pitch, post, false); start = null; if (tU >= s.phT) {
-        const brave = s.brave !== undefined ? s.brave : (s.brave = h1 > 0.65), pcc = SOLD.ctrl;
+        const brave = s.brave !== undefined ? s.brave : (s.brave = h1 > 0.45), pcc = SOLD.ctrl;
         if (vsPlayer && pcc && !pcc.dead && s.st === 'fire' && !s.shy) {                      // el jugador está encima: bayoneta
           if (dT <= 5.5) { npcRelease(S, s, key); setSt('melee'); s.mt0 = tU; s.mhit = false; break; }
-          if (brave && dT < 42 && (pcc.cd > 0.4 || pcc.rl || dT < 16)) { npcRelease(S, s, key); setSt('charge'); break; } }
+          if (brave && dT < 60 && (pcc.cd > 0.4 || pcc.rl || dT < 24)) { npcRelease(S, s, key); setSt('charge'); break; } }
         if (era >= 'D' && dT > 9 && dT < 36 && (s.gn === undefined ? (s.gn = h2 > 0.62 ? 2 : 0) : s.gn) > 0 && Math.random() < 0.22) { setSt('throw'); break; }
         if (po === 'alto_fuego') { s.phT = tU + 0.4; break; }
         if (s.r && s.r.ammo <= 0) { s.phT = tU + 1.5; if (!s.dry) { s.dry = 1; srBark(blk.side, s.r.rank, '¡Sin cartuchos!', px, pz, tU); } break; }

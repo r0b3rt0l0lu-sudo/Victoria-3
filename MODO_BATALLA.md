@@ -271,3 +271,9 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 - Giro más rápido para la caballería y para quien avanza de espaldas; en `victoria` el rumbo sigue a la velocidad.
 - Vista en primera persona: `tumbado_vm`/`rodilla_vm` eran transiciones y se repetían como estado base (temblor de arma y cámara); ahora solo se reproducen una vez. Temblor por cansancio menor agachado/tumbado.
 - Obras defensivas: la planta se muestrea cada ≤5 u y el cauce del río (aunque tenga puente) cuenta como agua.
+
+## Bayoneta, visión y animación
+- `melee_realista.js`: la bayoneta del jugador mata mucho menos (cansancio, bajas recientes, rival en guardia; a veces solo hiere o lo paran), golpe de 0,9 s y gasta aliento; el jugador no atraviesa a los soldados enemigos (separación 1 u).
+- `npcSeesPlayer` (npc_combate.js): los enemigos solo reaccionan si te ven: radio 105 de pie, 70 de rodillas, 38 tumbado (×1,2 andando, ×1,55 corriendo; disparar te delata hasta 150) y sin cobertura entre medias; recuerdan 5 s. Más soldados cargan a la bayoneta si te ven cerca.
+- Animación: los bloques cuentan como «en marcha» desde velocidad 3 (antes 8) y los soldados vuelven a su hueco andando, no deslizándose.
+- Calidad: render hasta 2560 px de ancho con suavizado alto al copiar al visor y anisotropía 8 en el suelo.

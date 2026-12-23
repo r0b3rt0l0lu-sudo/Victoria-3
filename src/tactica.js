@@ -20,13 +20,14 @@ const tacLineBase = (b, side) => BV_W / 2 - (side === 'A' ? 1 : -1) * 36 * BV_K;
 /* ---------- fuertes ---------- */
 // ¿la planta de la obra (con 3 u de margen) pisa agua (río fuera de los vados, lago, barranco)?
 function tacFootWet(tf, x, y, w, h, side) {
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (bvTerrAt(tf, x + i * (w / 4 + 1.5), y + j * (h / 4 + 1.5), side).water) return true;
+  const nx = Math.max(2, Math.ceil(w / 5)), ny = Math.max(2, Math.ceil(h / 5));       // paso ≤ 5 u: un río de 13 u no puede colarse entre dos muestras
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const px = x + (i / nx - 0.5) * (w + 3), py = y + (j / ny - 0.5) * (h + 3), tt = bvTerrAt(tf, px, py, side); if (tt.water || tt.ford || (tf.river && Math.abs(px - tacRiverX(tf, py)) < tf.river.w / 2 + 3)) return true; }
   return false;
 }
 function tacAddFort(b, side, kind, x, y, rot) {
   const K = FORT_KINDS[kind]; b.forts = b.forts || []; rot = kind === 'trench' && rot ? 1 : 0;
   { const tf = battleTerrain(b), fw = rot ? K.h : K.w, fh = rot ? K.w : K.h;      // la obra no se levanta sobre el río: se desplaza al sitio seco más cercano
-    if (tf && tacFootWet(tf, x, y, fw, fh, side)) { let best = null, bd = 1e9; for (let dx = -160; dx <= 160; dx += 20) for (let dy = -200; dy <= 200; dy += 20) { const nx = x + dx, ny = y + dy; if (nx < fw / 2 + 12 || nx > BV_W - fw / 2 - 12 || ny < fh / 2 + 30 || ny > BV_H - fh / 2 - 24 || !tacZoneOk(b, side, nx, ny)) continue; const d = Math.hypot(dx, dy); if (d < bd && !tacFootWet(tf, nx, ny, fw, fh, side)) { bd = d; best = [nx, ny]; } } if (best) { x = best[0]; y = best[1]; } } }
+    if (tf && tacFootWet(tf, x, y, fw, fh, side)) { let best = null, bd = 1e9; for (let dx = -160; dx <= 160; dx += 20) for (let dy = -200; dy <= 200; dy += 20) { const nx = x + dx, ny = y + dy; if (nx < fw / 2 + 12 || nx > BV_W - fw / 2 - 12 || ny < fh / 2 + 30 || ny > BV_H - fh / 2 - 24 || !tacZoneOk(b, side, nx, ny)) continue; const d = Math.hypot(dx, dy); if (d < bd && !tacFootWet(tf, nx, ny, fw, fh, side)) { bd = d; best = [nx, ny]; } } if (!best) for (let dx = -320; dx <= 320; dx += 20) for (let dy = -300; dy <= 300; dy += 20) { const nx = x + dx, ny = y + dy; if (nx < fw / 2 + 12 || nx > BV_W - fw / 2 - 12 || ny < fh / 2 + 30 || ny > BV_H - fh / 2 - 24) continue; const d = Math.hypot(dx, dy); if (d < bd && !tacFootWet(tf, nx, ny, fw, fh, side)) { bd = d; best = [nx, ny]; } } if (best) { x = best[0]; y = best[1]; } } }
   const f = {id: (b.fortSeq = (b.fortSeq || 0) + 1), side, kind, x, y, rot, w: rot ? K.h : K.w, h: rot ? K.w : K.h, hp: K.hp, hpMax: K.hp, guns: K.guns || 0}; b.forts.push(f); return f;
 }
 const tacForts = (b, side) => (b.forts || []).filter(f => f.side === side && f.hp > 0);

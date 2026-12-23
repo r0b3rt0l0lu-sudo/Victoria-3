@@ -265,3 +265,9 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 ## Rendimiento y heridos
 - Resolución dinámica de la batalla 3D (`B3Q`): si los fotogramas pasan de ~30 ms baja la escala hasta 0,5 y la recupera sola; `B3Q.auto=false` la fija. Las balas usan una esfera de 44 triángulos.
 - Los heridos que esperan camillero se arrastran de espaldas hasta 9 m hacia el puesto de socorro y piden «¡Médico!».
+
+## Auditoría de IA y mapas (anti-parados)
+- `anti_parados.js`: descarta retiradas ya completadas, hace salir a buscar al enemigo a las líneas defensivas/unidades quietas (también las ancladas a un pueblo/fuerte), descarta planes de defensa lejanos en los que la unidad está encallada y rompe atascos entre bloques con un desplazamiento lateral.
+- Giro más rápido para la caballería y para quien avanza de espaldas; en `victoria` el rumbo sigue a la velocidad.
+- Vista en primera persona: `tumbado_vm`/`rodilla_vm` eran transiciones y se repetían como estado base (temblor de arma y cámara); ahora solo se reproducen una vez. Temblor por cansancio menor agachado/tumbado.
+- Obras defensivas: la planta se muestrea cada ≤5 u y el cauce del río (aunque tenga puente) cuenta como agua.

@@ -277,3 +277,8 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 - `npcSeesPlayer` (npc_combate.js): los enemigos solo reaccionan si te ven: radio 105 de pie, 70 de rodillas, 38 tumbado (×1,2 andando, ×1,55 corriendo; disparar te delata hasta 150) y sin cobertura entre medias; recuerdan 5 s. Más soldados cargan a la bayoneta si te ven cerca.
 - Animación: los bloques cuentan como «en marcha» desde velocidad 3 (antes 8) y los soldados vuelven a su hueco andando, no deslizándose.
 - Calidad: render hasta 2560 px de ancho con suavizado alto al copiar al visor y anisotropía 8 en el suelo.
+
+## Humo y botín (`humo_botin.js`)
+- El humo de pólvora corta la vista de los soldados enemigos; si te pierden dentro de un banco de humo, solo te recuerdan ~2 s.
+- Cartuchera más corta (A 40, B 45, C 65, D 80, E 70). **Y** registra al caído más cercano (2,2 s, sin correr) y da cartuchos hasta el máximo inicial. Aviso cuando quedan ≤ 12.
+- Las heridas persistentes (brazo, pierna, sangrado, vendaje con H) ya existían en `zonas_dano.js`/`soldado_real.js`.

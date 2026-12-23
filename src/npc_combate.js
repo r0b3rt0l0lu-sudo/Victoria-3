@@ -51,6 +51,11 @@ function b3Free(blk, f, j, x, z, yaw, clip, tU, ca, h1, h2) {
   if (sup && s.pin <= 0 && thr) s.pin = 3 + h1 * 3; if (s.pin > 0) s.pin -= dt;
   const setSt = (st) => { if (s.st !== st) { s.st = st; s.t0 = tU; s.ph = 'aim'; s.phT = tU + 0.7 + h1 * 1.4; } };
   const goTo = (tx, tz, v) => { const dx = tx - s.ox - x, dz = tz - s.oz - z, d = Math.hypot(dx, dz); if (d < 0.35) return true; const st = Math.min(d, v * dt); s.ox += dx / d * st; s.oz += dz / d * st; face = Math.atan2(dx, dz); moveV = v; const q = covPush(S, x + s.ox, z + s.oz, 0.8); s.ox = q[0] - x; s.oz = q[1] - z; return false; };
+  // el jugador a la vista y cerca manda sobre el fuego: a alcance de bayoneta se acuchilla aunque esté apuntando o recargando, y a ≤ 28 u carga la mayoría (los tímidos siguen disparando)
+  if (vsPlayer && pc && s.st !== 'melee' && s.st !== 'charge' && s.st !== 'throw' && s.st !== 'fallback' && !s.shy) {
+    if (dT <= 6) { npcRelease(S, s, key); setSt('melee'); s.mt0 = tU; s.mhit = false; }
+    else if (dT < 28 && (s.pin <= 0 || dT < 12) && (pc.bayo || dT < 14 || tU - (pc.melT || -99) < 6) && h1 > 0.15) { npcRelease(S, s, key); setSt('charge'); }
+  }
   if (!thr) {                                     // ---- sin amenaza: deambula, pasos, tiempos muertos y regresa a su hueco ----
     if (s.st !== 'idle') { npcRelease(S, s, key); setSt('idle'); }
     const off = Math.hypot(s.ox, s.oz); let retC = null;

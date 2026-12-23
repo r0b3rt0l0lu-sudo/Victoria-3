@@ -31,8 +31,8 @@ const _ctrlStepHB = ctrlStep;
 ctrlStep = function (S, V, blk, dt) {
   const r = _ctrlStepHB.apply(this, arguments), c = SOLD.ctrl; if (!c || c.dead) return r; const tU = performance.now() / 1000, L = c.lootBusy;
   if (L) { if (c.mv && c.run) { c.lootBusy = null; c.busyUntil = tU; toast('🎒', 'Te has movido: no terminas de registrar.'); }
-    else if (tU >= L.t1) { c.lootBusy = null; L.b.looted = true; const n = Math.max(1, Math.min(c.pouchMax - c.pouch, c.cap > 1 ? 5 * (2 + (Math.random() * 3 | 0)) : 5 + (Math.random() * 8 | 0))); c.pouch += n; toast('🎒', n + ' cartuchos del caído.'); } }
-  if (c.pouch + c.mag <= 12 && tU - HB.hintT > 40) { HB.hintT = tU; toast('⚠️', 'Quedan pocos cartuchos: registra a un caído (Y).'); }
+    else if (tU >= L.t1) { c.lootBusy = null; L.b.looted = true; const n = Math.max(1, Math.min(c.pouchMax - c.pouch, Math.max(3, Math.round(c.pouchMax * (0.25 + Math.random() * 0.3))))); c.pouch += n; toast('🎒', n + ' cartuchos del caído.'); } }
+  if (c.pouch + c.mag <= Math.max(4, (c.pouchMax || 0) * 0.25) && tU - HB.hintT > 40) { HB.hintT = tU; toast('⚠️', 'Quedan pocos cartuchos: registra a un caído (Y).'); }
   if (tU - HB.smokeT > 25 && hbSmokeSeg(c.x, c.z, c.x, c.z, tU)) { HB.smokeT = tU; toast('💨', 'El humo te oculta de los enemigos.'); }
   return r;
 };

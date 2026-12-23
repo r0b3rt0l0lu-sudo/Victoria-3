@@ -9,8 +9,8 @@
    GRANADAS  (época D y E: 2 y 3) G: lanzas una granada a la distancia de la mira (cae, rebota y explota a los 3,5 s: mata a < 3,5 u, hiere a < 7 u).
    BAYONETA  se empieza con ella calada; B: calar/descalar (más alcance y corre mejor con ella); E o clic central: golpe de bayoneta o de culata a < 3,6 u (85 % / 55 % de matar). Si te embisten, defiéndete así. */
 const SRE = {
-  A: {cap: 1, pouch: 40, cyc: 7.5, rel: 0, gren: 0}, B: {cap: 1, pouch: 45, cyc: 5.0, rel: 0, gren: 0},
-  C: {cap: 5, pouch: 65, cyc: 1.7, rel: 4.5, gren: 0}, D: {cap: 5, pouch: 80, cyc: 1.6, rel: 4.5, gren: 2}, E: {cap: 5, pouch: 70, cyc: 1.5, rel: 4.2, gren: 3}
+  A: {cap: 1, pouch: 16, cyc: 7.5, rel: 0, gren: 0}, B: {cap: 1, pouch: 22, cyc: 5.0, rel: 0, gren: 0},
+  C: {cap: 5, pouch: 40, cyc: 1.7, rel: 4.5, gren: 0}, D: {cap: 5, pouch: 45, cyc: 1.6, rel: 4.5, gren: 2}, E: {cap: 5, pouch: 40, cyc: 1.5, rel: 4.2, gren: 3}
 };
 const SR_EYE = {pie: 2.55, rodilla: 1.45, tumbado: 0.62}, SR_G = 16, SR_FUSE = 3.5;
 SOLD.gren = []; SOLD.melee = [];

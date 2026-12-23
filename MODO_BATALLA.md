@@ -280,5 +280,5 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 
 ## Humo y botín (`humo_botin.js`)
 - El humo de pólvora corta la vista de los soldados enemigos; si te pierden dentro de un banco de humo, solo te recuerdan ~2 s.
-- Cartuchera más corta (A 40, B 45, C 65, D 80, E 70). **Y** registra al caído más cercano (2,2 s, sin correr) y da cartuchos hasta el máximo inicial. Aviso cuando quedan ≤ 12.
+- Cartuchera más corta (A 16, B 22, C 40, D 45, E 40 + el cargador; ajustado midiendo batallas de 78–137 s). **Y** registra al caído más cercano (2,2 s, sin correr) y da el 25–55 % del máximo. Aviso al quedar el 25 %.
 - Las heridas persistentes (brazo, pierna, sangrado, vendaje con H) ya existían en `zonas_dano.js`/`soldado_real.js`.

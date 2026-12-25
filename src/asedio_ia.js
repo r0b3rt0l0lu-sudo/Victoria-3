@@ -22,5 +22,14 @@ function siaThink(V, b, all, dt) {
     });
   });
 }
+// artillería atacante: la mitad (al menos una pieza) se desplaza a batir la puerta y el puente del fuerte a ~230 u; el resto sigue en el frente. Se reparte por el id de cada batería.
+function siaArt(V, b, all, dt) {
+  if (V.over || b.prep || b.ended || V.replay || V.t < 30 || (V._siaA = (V._siaA || 0) + dt) < 6) return; V._siaA = 0; const ps = typeof playerSide === 'function' ? playerSide(b) : null;
+  ['A', 'B'].forEach(s => { if (s === ps) return; const f = (b.forts || []).find(q => q.hp > 0 && q.side !== s && q.kind === 'fort'); if (!f) return;
+    const arts = all.filter(o => o.side === s && o.type === 'art' && o.mode !== 'rout' && !o.d.cust), dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
+    arts.forEach((o, i) => { const siege = i % 2 === 0 || arts.length === 1; o._siege = siege; if (!siege || o.d.plan) return;
+      const d = Math.hypot(o.x - gx, o.y - gz); if (d > 300) { const px = gx + dir * 230, pz = gz + (i - arts.length / 2) * 14; o.d.plan = {k: 'attack', pts: [[px, pz]], i: 0, siege: 1}; o.skey = ''; }
+      else { const g = all.find(q => q.side === f.side && q.d.cust && q.d.cust.fort === f.id && q.mode !== 'rout'); if (g) { o.d.plan = {k: 'target', foe: g.d, pts: [], i: 0, siege: 1}; o.skey = ''; } } }); });
+}
 const _siaThink = tacThink;
-tacThink = function (V, b, all, dt) { const r = _siaThink.apply(this, arguments); try { siaThink(V, b, all, dt); } catch (e) { if (!SIA.err) { SIA.err = 1; console.warn('sia', e); } } return r; };
+tacThink = function (V, b, all, dt) { const r = _siaThink.apply(this, arguments); try { siaThink(V, b, all, dt); siaArt(V, b, all, dt); } catch (e) { if (!SIA.err) { SIA.err = 1; console.warn('sia', e); } } return r; };

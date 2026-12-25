@@ -20,7 +20,7 @@ function fvFlat(b, f) { const tf = battleTerrain(b); if (!tf || f._gy !== undefi
 const _b3HFV = b3H;
 b3H = function (tf, x, z) {
   const h = _b3HFV(tf, x, z), L = tf.fz; if (!L) return h;
-  for (let k = 0; k < L.length; k++) { const f = L[k], v = f._fv; if (!v || f.hp <= 0 || Math.abs(x - f.x) > f.w / 2 + 4 || Math.abs(z - f.y) > f.h / 2 + 4) continue;
+  for (let k = 0; k < L.length; k++) { const f = L[k], v = f._fv; if (!v || f.hp <= 0 || Math.abs(x - f.x) > f.w / 2 + 10 || Math.abs(z - f.y) > f.h / 2 + 10) continue;
     for (const w of v.walks) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1) return Math.max(h, w.y);
     for (const s of v.stairs) if (x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1) { const t = (s.ax === 'x' ? x : z) - s.p0, u = Math.min(1, Math.max(0, t / (s.p1 - s.p0))); return Math.max(h, s.y0 + (s.y1 - s.y0) * u); } }
   return h;
@@ -85,6 +85,7 @@ function fvBuild(S, b, f) {
   const rub = (cx, cz, n, sp) => { for (let k = 0; k < n; k++) box(cx + (hashf(cx * 7 + k) - 0.5) * sp, g0 - 0.3, cz + (hashf(cz * 3 + k + 9) - 0.5) * sp, 1.2 + hashf(k + 3) * 1.4, 0.5 + hashf(k + 5) * 0.9, 1.1 + hashf(k) * 1.2, C.rubble); };
   // pisos de habitación (visuales)
   v.rooms.forEach(R => bl(R.a0 + 0.1, R.a1 - 0.1, R.c0 + 0.1, R.c1 - 0.1, g0 + 0.015, g0 + 0.05, C.plank));
+  v.rooms.forEach(R => v.walks.push(Object.assign(wr(R.a0 + 0.1, R.a1 - 0.1, R.c0 + 0.1, R.c1 - 0.1), {y: g0 + 0.05, sec: -2, k: 'piso'})));
   // patio
   bl(-W / 2 + 2, W / 2 - 2, -H / 2 + 2, H / 2 - 2, g0 - 0.08, g0 - 0.03, C.dirt);
   // ----- 5. dibujo y colliders de los tramos -----
@@ -92,7 +93,7 @@ function fvBuild(S, b, f) {
     const gn = gone.has(s.id);
     if (s.cat === 'cur') {
       if (gn) { f._gaps.push({x: WX(s.ca), z: WZ(s.cc), gate: !!s.gate}); rub(WX(s.ca), WZ(s.cc), 4, s.len * 0.8); return; }
-      if (s.gate) { const horiz = false; bl(s.a0 + 1.2, s.a0 + 1.7, s.c0, s.c1, g0, g0 + 4.4, C.wood); ol(s.a0 + 1.2, s.a0 + 1.7, s.c0, s.c1, g0, 4.2, 'puerta', {secId: s.id}); bl(s.a0, s.a1, s.c0, s.c1, g0 + 4.4, g0 + WK + 1.2, C.stone3);
+      if (s.gate) { const horiz = false; if (f._open) { bl(s.a0 - 2.8, s.a0 + 1.2, s.c0, s.c0 + 0.45, g0, g0 + 4.4, C.wood); bl(s.a0 - 2.8, s.a0 + 1.2, s.c1 - 0.45, s.c1, g0, g0 + 4.4, C.wood); } else bl(s.a0 + 1.2, s.a0 + 1.7, s.c0, s.c1, g0, g0 + 4.4, C.wood); ol(s.a0 + 1.2, s.a0 + 1.7, s.c0, s.c1, g0, 4.2, 'puerta', {secId: s.id, pass: !!f._open}); bl(s.a0, s.a1, s.c0, s.c1, g0 + 4.4, g0 + WK + 1.2, C.stone3);
         ol(s.a0, s.a1, s.c0, s.c1, g0 + 4.4, WK + 1.2 - 4.4, 'muro_fuerte', {pass: true, elev: 1, secId: s.id}); bl(s.a0, s.a1, s.c0 - 0.5, s.c0, g0, g0 + 4.4, C.stone); bl(s.a0, s.a1, s.c1, s.c1 + 0.5, g0, g0 + 4.4, C.stone); return; }
       // cuerpo + parapeto con merlones; el adarve es la cara superior del cuerpo
       const o = s.out, inner = o > 0 ? [s.ax === 'c' ? s.a0 : s.c0] : [s.ax === 'c' ? s.a1 : s.c1];
@@ -147,7 +148,7 @@ function fvBuild(S, b, f) {
     gaps.filter(([lo, hi]) => hi > T0 && lo < T1).sort((p, q) => p[0] - q[0]).forEach(([lo, hi]) => { seg(cur, Math.max(cur, lo)); cur = Math.max(cur, hi); }); seg(cur, T1); });
   // ----- 8. foso, puente, pozo, cobertizos, cajas y barriles -----
   [[0, -H / 2 - 6, W + 14, 5], [0, H / 2 + 6, W + 14, 5], [dir * (W / 2 + 6), 0, 5, H + 14], [-dir * (W / 2 + 6), 0, 5, H + 14]].forEach(([ox, oz, sx, sz]) => box(X + ox, g0 - 0.45, Z + oz, sx, 0.45, sz, 0x4a3c28));
-  if (!dead && !gone.has(secs.find(s => s.gate).id)) bl(W / 2 + 3.5, W / 2 + 9, -3.4, 3.4, g0 - 0.05, g0 + 0.25, C.wood2);
+  if (!dead && !gone.has(secs.find(s => s.gate).id)) bl(W / 2 + 3.5, W / 2 + 9, -3.4, 3.4, g0 - 0.05, g0 + 0.25, C.wood2); if (!dead) v.walks.push(Object.assign(wr(W / 2 + 3.5, W / 2 + 9, -3.4, 3.4), {y: g0 + 0.25, sec: -3, k: 'puente'}));
   cyl(WX(20), g0, WZ(0), 1.7, 1.0, C.stone2); cyl(WX(20), g0 + 1.0, WZ(0), 1.2, 0.05, 0x1c2a33); ol(18.3, 21.7, -1.7, 1.7, g0, 1.0, 'pozo');
   for (let k = 0; k < 2; k++) { const c0 = k ? 22 : -46, c1 = k ? 46 : -22; [[-71, c0 + 0.5], [-71, c1 - 0.5], [-59.5, c0 + 0.5], [-59.5, c1 - 0.5]].forEach(([a, c]) => cyl(WX(a), g0, WZ(c), 0.25, 3.2, C.wood)); bl(-72.2, -58.4, c0, c1, g0 + 3.2, g0 + 3.55, C.hay); bl(-71.5, -59, c0 + 2, c0 + 5, g0, g0 + 1.0, C.hay); ol(-71.5, -59, c0 + 2, c0 + 5, g0, 1.0, 'caja', {soft: 0.6}); v.rects.push([-72.2, -58.4, c0, c1]); }
   const free = (a, c, m) => v.rects.every(q => !(a > q[0] - m && a < q[1] + m && c > q[2] - m && c < q[3] + m)) && !(Math.abs(c) < 10 && a > 44) && !(Math.abs(a - 20) < 5 && Math.abs(c) < 5) && !flights.some(fl => (fl.ax === 'a' ? a > Math.min(fl.a0, fl.a1) - 3 && a < Math.max(fl.a0, fl.a1) + 3 && (fl.k === 'R' ? c > 44 : c < -44) : (fl.k === 'F' ? a > 64 : a < -64) && c > Math.min(fl.c0, fl.c1) - 3 && c < Math.max(fl.c0, fl.c1) + 3));
@@ -171,6 +172,7 @@ function fvBuild(S, b, f) {
   seq.forEach((p, i) => p.idx = i); v.seq = seq; v.gate = secs.find(s => s.gate); v.secs = secs; v.dir = dir; v.g0 = g0; v.intr = 0; v.assign = new Map(); v.used = new Set(); v.towers = towers;
   v.doorA = {x: WX(-5), z: WZ(-8)};
   f._fv = v; (S.tf.fz || (S.tf.fz = [])).includes(f) || S.tf.fz.push(f);
+  if (f._open && v.gate && !f._gaps.some(q => q.gate)) f._gaps.push({x: WX(v.gate.ca), z: WZ(v.gate.cc), gate: true, open: true});
   f._guardOpen = f._gaps.length > 0;
   return {boxes, cyls, cones, obs, secs: secs.length, gone: gone.size, dir, X, Z, W, H, r, dead};
 }
@@ -202,7 +204,7 @@ tacAssaultStep = function (V, b, all, step) {
   _tacAssaultStepFV(V, b, all, step);
   (b.forts || []).forEach(f => { if (f.kind !== 'fort' || f.hp <= 0) return;
     if (!f._assault) { f._sapT = 0; f._barT = 0; if (!f._barMan) f._bar = 0; if (f._fuse && !f._fuse.arm) f._fuse = null; return; }
-    if (!f._bar && (f._barT = (f._barT || 0) + step) > 4) { f._bar = 1; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '🚪 La guarnición atranca la puerta con vigas y barriles: los zapadores tardarán más.'}); }       // puerta atrancada: la IA lo hace sola a los 4 s de asalto
+    if (!f._bar && !f._open && (f._barT = (f._barT || 0) + step) > 4) { f._bar = 1; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '🚪 La guarnición atranca la puerta con vigas y barriles: los zapadores tardarán más.'}); }       // puerta atrancada: la IA lo hace sola a los 4 s de asalto
     if (typeof MS !== 'undefined' && MS.on && MS.f === f) return;
     f._sapT = (f._sapT || 0) + step; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
     if (!f._fuse && f._sapT > (f._bar ? 34 : 22) && (f._gaps || []).length < 2) { f._fuse = {t: 0, x: gx, z: gz}; (b.log = b.log || []).push({k: 'flank', d: b.day, t: '💣 Los zapadores del atacante colocan una carga en la puerta del fuerte.'}); try { bvBanner(V, '💣 ¡Los zapadores colocan una carga en la puerta!', f.side === 'A' ? 'B' : 'A', ''); } catch (e) { } }
@@ -294,6 +296,17 @@ window.addEventListener('keydown', e => {
     if ((e.key || '').toLowerCase() !== 'l' || /input|select|textarea/i.test((e.target && e.target.tagName) || '') || !SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || SOLD.ctrl.sp || !B3.S) return; const c = SOLD.ctrl, me = soldBlock(R.bviz); if (!me) return;
     const f = (B3.S.tf.fz || []).find(q => q._fv && q.hp > 0 && q.side === me.side); if (!f) return; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
     if (Math.hypot(c.x - gx, c.z - gz) > 10) { toast('🚪', 'Acércate a la puerta (menos de 10 u) para atrancarla con L.'); return; }
-    f._bar = f._bar ? 0 : 1; f._barMan = f._bar; toast('🚪', f._bar ? 'Puerta atrancada: los zapadores enemigos tardarán más en volarla.' : 'Puerta desatrancada.');
+    f._bar = f._bar ? 0 : 1; f._barMan = f._bar; if (f._bar && f._open) { f._open = 0; B3.S.fortSig = null; } toast('🚪', f._bar ? 'Puerta atrancada: los zapadores enemigos tardarán más en volarla.' : 'Puerta desatrancada.');
+  } catch (er) { }
+}, true);
+
+// jugador defensor: K junto a la puerta (< 10 u) la abre o la cierra. Abierta deja pasar a todos (también a los atacantes) y cuenta como brecha; atrancada no se puede abrir.
+window.addEventListener('keydown', e => {
+  try {
+    if ((e.key || '').toLowerCase() !== 'k' || e.ctrlKey || e.metaKey || e.altKey || /input|select|textarea/i.test((e.target && e.target.tagName) || '') || !SOLD.on || !SOLD.ctrl || SOLD.ctrl.dead || SOLD.ctrl.sp || !B3.S) return; const c = SOLD.ctrl, me = soldBlock(R.bviz); if (!me) return;
+    const f = (B3.S.tf.fz || []).find(q => q._fv && q.hp > 0 && q.side === me.side); if (!f) return; const dir = f.side === 'A' ? 1 : -1, gx = f.x + dir * f.w / 2, gz = f.y;
+    if (Math.hypot(c.x - gx, c.z - gz) > 10) { toast('🚪', 'Acércate a la puerta (menos de 10 u) para abrirla o cerrarla con K.'); return; }
+    if (!f._open && f._bar) { toast('🚪', 'La puerta está atrancada: desatrácala primero (L).'); return; }
+    f._open = f._open ? 0 : 1; B3.S.fortSig = null; toast('🚪', f._open ? 'Puerta abierta: pueden entrar y salir… también los enemigos.' : 'Puerta cerrada.'); e.preventDefault(); e.stopImmediatePropagation();
   } catch (er) { }
 }, true);

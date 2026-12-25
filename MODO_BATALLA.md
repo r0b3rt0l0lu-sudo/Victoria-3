@@ -285,3 +285,8 @@ Mayús + WASD empuja la pieza (≈1,1 u/s adelante/atrás, 0,7 de lado, hasta 15
 
 ## Bayoneta: los soldados ya no «siguen disparando» (npc_combate.js)
 Si te ven a ≤ 6 u acuchillan aunque estén apuntando o recargando; a ≤ 28 u cargan a la bayoneta (si llevas la tuya calada, estás a < 14 u o acabas de golpear), salvo los tímidos (15 %) y los clavados por el fuego. Antes solo cambiaban a bayoneta al terminar de apuntar.
+
+## Fuertes: suelo, puerta y artillería de asedio
+- Las plantas de las habitaciones y el puente del portón son suelo caminable (entran en `b3H` vía `v.walks`; el margen de búsqueda del fuerte pasó de 4 a 10 u para cubrir el puente).
+- **K** junto a la puerta (< 10 u, bando defensor) la abre/cierra. Abierta: no bloquea, las hojas se pliegan hacia dentro, cuenta como brecha (la IA atacante asalta con más oleadas y no necesita volarla) y la guarnición no la atranca sola. L atranca (cierra y bloquea) como antes.
+- Artillería atacante (IA): las baterías pares se adelantan a ~230 u de la puerta del fuerte y la baten; las impares siguen en el frente.

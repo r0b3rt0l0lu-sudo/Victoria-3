@@ -296,3 +296,8 @@ Si te ven a ≤ 6 u acuchillan aunque estén apuntando o recargando; a ≤ 28 u 
 - Jugador, soldados y bloques no pisan el cauce (`covPush`, `bvTerrAt`); los bloques rodean hasta el paso. Los puentes tienen modelo 3D (tablero, barandillas, pilotes).
 - Pontones: los tienden 8 zapadores (modelo `zapador`, animación de marcha y de cavar) que llegan de retaguardia, trabajan en la cabeza del puente y se retiran. La IA atacante los construye si hay pocos pasos (`fmAi`). Tardan ×1.7 más que antes.
 - Código: `src/rio_zapadores.js`; generación en `terreno2.js` y `pueblos.js`.
+
+## Rigor histórico
+- Cada escenario histórico se libra en la provincia del mundo más cercana al lugar real (tabla `HIST` en `src/rigor_historico.js`, con lon/lat). Ejemplos: Waterloo → Bélgica, Borodinó → Moscú, Stalingrado → Don y Kuban, Ayacucho → Perú, El Alamein → Egipto.
+- El título usa el nombre real del lugar y los pueblos del mapa llevan primero los nombres reales de la batalla (Hougoumont, La Haye Sainte, Plancenoit, Floing, Bazeilles…); los que sobran conservan nombres de la región.
+- Batallas libres/aleatorias: siguen eligiendo provincia por bioma.

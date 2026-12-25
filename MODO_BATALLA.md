@@ -290,3 +290,9 @@ Si te ven a ≤ 6 u acuchillan aunque estén apuntando o recargando; a ≤ 28 u 
 - Las plantas de las habitaciones y el puente del portón son suelo caminable (entran en `b3H` vía `v.walks`; el margen de búsqueda del fuerte pasó de 4 a 10 u para cubrir el puente).
 - **K** junto a la puerta (< 10 u, bando defensor) la abre/cierra. Abierta: no bloquea, las hojas se pliegan hacia dentro, cuenta como brecha (la IA atacante asalta con más oleadas y no necesita volarla) y la guarnición no la atranca sola. L atranca (cierra y bloquea) como antes.
 - Artillería atacante (IA): las baterías pares se adelantan a ~230 u de la puerta del fuerte y la baten; las impares siguen en el frente.
+
+## Río con física, puentes y zapadores
+- El río mide 42-58 u de ancho y tiene cauce hundido con agua animada (shader de corriente). Solo se cruza por puentes (1-2 por mapa, 26 u de ancho) o por los vados históricos de los escenarios con vado.
+- Jugador, soldados y bloques no pisan el cauce (`covPush`, `bvTerrAt`); los bloques rodean hasta el paso. Los puentes tienen modelo 3D (tablero, barandillas, pilotes).
+- Pontones: los tienden 8 zapadores (modelo `zapador`, animación de marcha y de cavar) que llegan de retaguardia, trabajan en la cabeza del puente y se retiran. La IA atacante los construye si hay pocos pasos (`fmAi`). Tardan ×1.7 más que antes.
+- Código: `src/rio_zapadores.js`; generación en `terreno2.js` y `pueblos.js`.

@@ -79,8 +79,8 @@ function applySite(b, tf, H, bio) {
   if (k === 'puente' || k === 'vado') {
     const rx = cx + (k === 'puente' ? 80 : 95) * (H(902) < 0.5 ? -1 : 1);
     tf.river = {x: rx, amp: k === 'puente' ? 22 : 34, ph: H(903) * 6.28, w: k === 'puente' ? 13 : 17, fords: []};
-    if (k === 'puente') { tf.river.fords.push({y: clamp(cy + (H(904) - 0.5) * 30, 130, Hh - 130), w: 56, br: true, town: true}); if (H(905) < 0.6) tf.river.fords.push({y: cy < Hh / 2 ? Hh - 120 : 120, w: 70, br: false}); }
-    else { tf.river.fords.push({y: clamp(cy, 150, Hh - 150), w: 130, br: false, town: true}); tf.marsh.push({x: rx - 70, y: cy - 150, rx: 62, ry: 34, rot: 0}, {x: rx + 70, y: cy + 150, rx: 62, ry: 34, rot: 0}); }
+    if (k === 'puente') { tf.river.fords.push({y: clamp(cy + (H(904) - 0.5) * 30, 130, Hh - 130), w: 26, br: true, town: true}); }
+    else { tf.river.fords.push({y: clamp(cy, 150, Hh - 150), w: 70, br: false, town: true}); tf.marsh.push({x: rx - 70, y: cy - 150, rx: 62, ry: 34, rot: 0}, {x: rx + 70, y: cy + 150, rx: 62, ry: 34, rot: 0}); }
     tf.stream = null; tf.villages = tf.villages.filter(v => v === town || !(Math.abs(v.x - tacRiverX(tf, v.y)) < 50));
   } else if (k === 'altura') {
     tf.hills = tf.hills.filter(h => Math.hypot(h.x - cx, h.y - cy) > 160); const hx = clamp(cx + dd * 170, 160, W - 160), h0 = {x: hx, y: cy + (H(906) - 0.5) * 60, rx: 190, ry: 120, rot: (H(907) - 0.5) * 0.5, side: defSide};
